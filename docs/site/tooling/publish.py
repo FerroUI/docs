@@ -4,10 +4,7 @@ import argparse, html, json, pathlib, re, shutil, tempfile
 
 VERSION = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?$')
 # GitHub Pages publishes sites of up to 1 GB; stay below it with a margin.
-# Raised from 850 MB to 990 MB for FerroUI 0.6.0: its API reference has 20,322 pages per version
-# (8,089 in 0.5.0), so 0.6.0 and next together are 934 MB. This is a temporary margin of about
-# 1 % under the cap until each version is made smaller; then the limit goes back to 850 MB.
-BUDGET = 990_000_000
+BUDGET = 850_000_000
 
 def version_key(version):
     match = VERSION.fullmatch(version)

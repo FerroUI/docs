@@ -13,5 +13,9 @@ for example in json.loads((content/'examples.json').read_text()):
     manifest=f'[package]\nname = "ferroui-example-{example["id"]}"\nversion = "0.1.0"\nedition = "2021"\n\n[workspace]\n\n[dependencies]\nferroui = {dependency}\n'
     readme=f'# {example["title"]}\n\nFerroUI {version}, framework commit {provenance["frameworkCommit"]}.\n\nInstall the Rust and native build requirements for your platform, then run `cargo run`.\nEdit `src/View.xaml` to change the view.\nThis desktop project uses the same XAML as the real WASM documentation preview; its application lifetime is the desktop equivalent.\n'
     with zipfile.ZipFile(destination/(example['id']+'.zip'),'w',zipfile.ZIP_DEFLATED) as archive:
-        for name,text in {'Cargo.toml':manifest,'README.md':readme,'src/main.rs':source,'src/View.xaml':example['xaml']+'\n'}.items():archive.writestr(name,text)
+        # A fixed time for every entry: writestr would stamp the time of the build, and the same
+        # example would make a different archive in every build.
+        for name,text in {'Cargo.toml':manifest,'README.md':readme,'src/main.rs':source,'src/View.xaml':example['xaml']+'\n'}.items():
+            entry=zipfile.ZipInfo(name,date_time=(1980,1,1,0,0,0));entry.compress_type=zipfile.ZIP_DEFLATED;entry.external_attr=0o644<<16
+            archive.writestr(entry,text)
 print('Packaged complete desktop projects for every live example')

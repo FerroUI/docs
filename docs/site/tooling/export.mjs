@@ -35,7 +35,7 @@ for (const source of sources) for (const file of (await files(source)).filter((f
   routes.push(route);
   entries.push({ id: route || 'home', title, url, markdownUrl, section: route.split('/')[0] || 'start', summary: text.replace(/[`#*<>]/g, '').split('\n').find((l) => l.length > 50)?.slice(0, 240) || title });
 }
-const symbols = JSON.parse(await fs.readFile(path.join(site, 'public/generated/symbols.json'), 'utf8'));
+const symbols = JSON.parse(await fs.readFile(path.join(site, '.cache/symbols.json'), 'utf8'));
 const byCrate = new Map();
 for (const symbol of symbols) {
   (byCrate.get(symbol.crate) || (byCrate.set(symbol.crate, []), byCrate.get(symbol.crate))).push({ ...symbol, url: base + '/' + symbol.url });

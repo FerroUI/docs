@@ -9,7 +9,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: documentation-pages
+  # One run at a time per branch: deployments from main never overlap, and a validation run of a
+  # branch (which does not deploy) does not wait for them.
+  group: documentation-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,6 +35,19 @@ jobs:
     uses: ./.github/workflows/documentation.yml
     with:
       version: ${{ matrix.version }}
+
+  size:
+    name: Size of the versions
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: docs-site-*
+          path: snapshots
+      - name: Size report
+        run: python3 docs/site/tooling/size-report.py snapshots/docs-site-* | tee -a "$GITHUB_STEP_SUMMARY"
 
   publish:
     name: Deploy to GitHub Pages
@@ -75,6 +90,8 @@ jobs:
                   site.rename(releases / version)
           assemble(root / 'docs-site-next', releases, 'pages', os.environ['DOCS_PREFIX'])
           PY
+      - name: Size report of the assembled site
+        run: python3 docs/site/tooling/size-report.py pages --versions | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: pages

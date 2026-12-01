@@ -210,8 +210,9 @@ const report = { schemaVersion: 1, version, frameworkCommit: commit, documentati
 report.contentDigest=digest((await Promise.all((await files(content)).sort().map(async file=>path.relative(content,file)+':'+digest(await fs.readFile(file))))).join('\n'));
 report.documentationDirty=Boolean(execFileSync('git',['status','--porcelain','--','docs/site','docs/content','samples/Docs.Browser'],{cwd:root,encoding:'utf8'}).trim());
 await write(path.join(site, '.cache/api-pages.json'), JSON.stringify([...pages.values()].map(({ id,name,kind,crate,url,members,source,docs })=>({ id,name,kind,crate,url,summary:docs.split('\n')[0],source,members:members.map(({name,url})=>({name,url})) }))));
-await write(path.join(site, 'public/generated/coverage.json'), JSON.stringify(report, null, 2));
-await write(path.join(site, 'public/generated/symbols.json'), JSON.stringify([...symbols.values()].map(({ docs, ...s }) => ({ ...s, summary: docs?.split('\n')[0] || '' }))));
+// The report is published once, as agents/provenance.json (export.mjs); the full symbol list feeds the
+// per-crate agent shards. Neither is copied into the site a second time.
+await write(path.join(site, '.cache/symbols.json'), JSON.stringify([...symbols.values()].map(({ docs, ...s }) => ({ ...s, summary: docs?.split('\n')[0] || '' }))));
 await write(path.join(site, '.cache/build.json'), JSON.stringify(report, null, 2));
 await write(path.join(site, '.cache/excluded-api.json'), JSON.stringify(excluded,null,2));
 if (process.env.DOCS_STRICT === '1' && (!pages.size || !controls.length)) throw new Error('Publication requires compiler API and registered control metadata');
