@@ -55,10 +55,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         const result = await this.engine.search(query, { filters });
         // Task queries should lead to explanations, rather than be dominated by
         // repeated property names in generated builder/trait reference pages.
+        // A page has one section, so the sections are a compound `any` filter: a plain
+        // array asks Pagefind for pages in all of them, which is none.
         const task = !section && !/::|\(|\)/.test(query)
-          ? await this.engine.search(query, { filters: { ...filters, section: ['guides','controls','start','xaml','design','platforms','tools','ecosystem','declarative'] } })
+          ? await this.engine.search(query, { filters: { ...filters, section: { any: ['guides','controls','start','xaml','design','platforms','tools','ecosystem','declarative'] } } })
           : null;
-        const data = await Promise.all([...(task?.results.slice(0,12) || []), ...result.results.slice(0,35)].map((r: any) => r.data()));
+        // The candidates the ranking below sees: the first results of each search and every result
+        // tied with the last of them, so that which pages take part does not depend on how Pagefind
+        // orders equal scores. 30 task results leave room for the guides among the many control
+        // pages that mention the same words.
+        const leading = (results: any[], count: number) => results.filter((r: any, i: number) => i < count || (count > 0 && results[count - 1] && r.score === results[count - 1].score));
+        const candidates = [...leading(task?.results || [], 30), ...leading(result.results, 35)];
+        const data = await Promise.all(candidates.map(async (r: any) => ({ ...(await r.data()), pagefindScore: r.score || 0 })));
         if (token !== this.token) return;
         const context = (item: any) => new URL(item.url,location.href).pathname.slice(this.dataset.base!.replace(/\/[^/]+$/,'').length+1).split('/');
         const score = (item: any) => {
@@ -71,7 +79,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           const taskWeight = task ? ({guides:30,start:30,xaml:30,design:30,controls:20,platforms:15,ecosystem:15,tools:15,declarative:30} as Record<string,number>)[kind] || 0 : 0;
           return exact + taskWeight + overlap;
         };
-        data.sort((a: any,b: any) => score(b)-score(a));
+        // Score, then Pagefind's score, then title, then URL: the same index always gives the same order.
+        const text = (value: unknown) => String(value || '');
+        const compare = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
+        data.sort((a: any,b: any) => score(b)-score(a) || b.pagefindScore-a.pagefindScore || compare(text(a.meta.title), text(b.meta.title)) || compare(text(a.url), text(b.url)));
         list.replaceChildren();
         const seen = new Set();
         for (const item of data) {

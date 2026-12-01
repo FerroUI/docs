@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
     "generate": "node tooling/prepare.mjs",
-    "build": "npm run generate && astro build && node tooling/export.mjs && python3 tooling/package-examples.py && pagefind --site dist",
+    "build": "npm run generate && astro build && node tooling/export.mjs && python3 tooling/package-examples.py && node tooling/search-index.mjs dist",
     "check": "astro check",
     "test": "node --test tooling/*.test.mjs",
     "test:browser": "playwright test",

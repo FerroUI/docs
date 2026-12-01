@@ -8,9 +8,11 @@ import { exclusion } from './surface.mjs';
 import { gzipSync } from 'node:zlib';
 import { controlIdentity } from './controls.mjs';
 
+// Sorted like io.mjs: the API extractions of the targets are merged in this order, so it decides
+// which target's signature a page shows and the order of its members and platforms.
 export async function files(directory) {
   const result = [];
-  try { for (const entry of await fs.readdir(directory, { withFileTypes: true })) { const p = path.join(directory, entry.name); if (entry.isDirectory()) result.push(...await files(p)); else result.push(p); } }
+  try { for (const entry of (await fs.readdir(directory, { withFileTypes: true })).sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0))) { const p = path.join(directory, entry.name); if (entry.isDirectory()) result.push(...await files(p)); else result.push(p); } }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   return result;
 }
