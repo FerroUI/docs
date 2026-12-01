@@ -9,7 +9,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: documentation-pages
+  # One run at a time per branch: deployments from main never overlap, and a validation run of a
+  # branch (which does not deploy) does not wait for them.
+  group: documentation-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
