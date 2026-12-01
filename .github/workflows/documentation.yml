@@ -30,7 +30,10 @@ jobs:
           - { name: macos, os: macos-15, target: '', packages: '' }
           - { name: linux, os: ubuntu-latest, target: '', packages: 'ferroui-x11,ferroui-wayland,ferroui-freedesktop,ferroui-linuxframebuffer,ferroui-headless,ferroui-headless-vnc' }
           - { name: windows, os: windows-latest, target: '', packages: 'ferroui-win32,ferroui-winui' }
-          - { name: ios, os: macos-15, target: aarch64-apple-ios, packages: ferroui-ios }
+          # The iOS API is a cross-compiled extraction that needs the Apple SDK, not an arm64 host. The
+          # arm64 macOS runners are often unavailable ("not acquired ... due to capacity constraints"),
+          # so this job runs on the Intel image; the macOS job keeps arm64 for its host-target API.
+          - { name: ios, os: macos-15-intel, target: aarch64-apple-ios, packages: ferroui-ios }
           - { name: android, os: ubuntu-latest, target: aarch64-linux-android, packages: ferroui-android }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
