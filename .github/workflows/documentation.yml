@@ -160,6 +160,8 @@ jobs:
         run: |
           node docs/site/tooling/verify.mjs
           npm run check --prefix docs/site
+      - name: Size report
+        run: python3 docs/site/tooling/size-report.py docs/site/dist --title '${{ inputs.version }}' >> "$GITHUB_STEP_SUMMARY"
       - name: Browser engines
         run: cd docs/site && npx playwright install --with-deps chromium firefox webkit
       - name: Browser behavior and responsive navigation
