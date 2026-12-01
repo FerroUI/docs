@@ -27,5 +27,11 @@ export default defineConfig({
     expressiveCode: { themes: ['github-light', 'github-dark'] },
     tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
   })],
-  vite: { resolve: { alias: { '@components': new URL('./src/components', import.meta.url).pathname } } },
+  // Every page links the shared stylesheets and scripts instead of inlining small ones: the API
+  // reference has about 20,000 pages, and inlined copies cost about 4 kB on each of them.
+  build: { inlineStylesheets: 'never' },
+  vite: {
+    resolve: { alias: { '@components': new URL('./src/components', import.meta.url).pathname } },
+    build: { assetsInlineLimit: 0 },
+  },
 });
