@@ -55,8 +55,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         const result = await this.engine.search(query, { filters });
         // Task queries should lead to explanations, rather than be dominated by
         // repeated property names in generated builder/trait reference pages.
+        // A page has one section, so the sections are a compound `any` filter: a plain
+        // array asks Pagefind for pages in all of them, which is none.
         const task = !section && !/::|\(|\)/.test(query)
-          ? await this.engine.search(query, { filters: { ...filters, section: ['guides','controls','start','xaml','design','platforms','tools','ecosystem','declarative'] } })
+          ? await this.engine.search(query, { filters: { ...filters, section: { any: ['guides','controls','start','xaml','design','platforms','tools','ecosystem','declarative'] } } })
           : null;
         // The candidates the ranking below sees: the first results of each search and every result
         // tied with the last of them, so that which pages take part does not depend on how Pagefind
