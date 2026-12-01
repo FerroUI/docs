@@ -47,7 +47,7 @@ jobs:
           pattern: docs-site-*
           path: snapshots
       - name: Size report
-        run: python3 docs/site/tooling/size-report.py snapshots/docs-site-* >> "$GITHUB_STEP_SUMMARY"
+        run: python3 docs/site/tooling/size-report.py snapshots/docs-site-* | tee -a "$GITHUB_STEP_SUMMARY"
 
   publish:
     name: Deploy to GitHub Pages
@@ -91,7 +91,7 @@ jobs:
           assemble(root / 'docs-site-next', releases, 'pages', os.environ['DOCS_PREFIX'])
           PY
       - name: Size report of the assembled site
-        run: python3 docs/site/tooling/size-report.py pages --versions >> "$GITHUB_STEP_SUMMARY"
+        run: python3 docs/site/tooling/size-report.py pages --versions | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: pages
