@@ -40,9 +40,13 @@ A style setter is one value source among several. A local value or animation may
 
 A control theme packages the styling and template for a control. A template defines the visuals a control creates; replacing it can remove necessary named parts, focus indicators, or visual states. Begin with the current theme's implementation when creating a substantial replacement.
 
+The setters of a control theme apply to the control, not to the elements of its template. To set an element inside the template, add a nested style that selects it, `^ /template/ TypeName`. (Before 0.6, an element of a template could also receive the setters of its templated parent's theme, so a theme whose target is a base class of an element in its own template may look different after an upgrade.)
+
 ## Light and dark
 
 Use theme resources instead of literal foreground/background pairs for ordinary controls. Test changing the requested theme variant at runtime. A component reads the variant with `use_theme_variant()` and a theme resource with `use_resource_as`, and a `ThemeVariantScope` element switches the variant of a part of the tree. A custom brush that looks acceptable on a light background may erase text or focus feedback in dark mode.
+
+When the user turns on high contrast, the WinUI theme switches to its high contrast variant with the system's colours; see [check high contrast]({{BASE}}/design/accessibility/#check-high-contrast).
 
 For platform materials such as Mica or native blur, consult the platform guide. A browser-rendered preview is not proof of native material behavior.
 
@@ -67,6 +71,36 @@ Theme trimming reads a typed key exactly, as what follows `keys::` in a path, an
 - [`FluentTheme`]({{BASE}}/api/ferroui-themes-fluent/struct-fluenttheme/) — Fluent theme setup.
 - [`style`]({{BASE}}/api/ferroui-view/prelude/style/function-style/) and [`use_theme_variant`]({{BASE}}/api/ferroui-view/hooks/function-use_theme_variant/) — styles and variants from declarative Rust.
 - [Resources]({{BASE}}/xaml/resources/), [custom controls]({{BASE}}/design/custom-controls/), and [accessibility]({{BASE}}/design/accessibility/).
+
+## Trim the theme of a Rust-only application
+
+An application whose compiled XAML constructs a theme links only the parts of the theme it needs, without any setting. An application written only in Rust constructs its theme in code, and `WinUITheme::new()` is every part of the theme. Let the build compute the parts instead: it reads the classes, keys, and builder calls your sources name (`text_block()` is `TextBlock`), and writes a table the code constructs the theme with.
+
+```rust
+// build.rs; Cargo.toml has ferroui-build under [build-dependencies]
+// and ferroui-markup-xaml under [dependencies], because the table names the type of a part.
+fn main() {
+    ferroui_build::Build::from_env().type_system(ferroui_build::TypeSystem::Model).theme("WinUITheme").run();
+}
+```
+
+```rust
+// main.rs
+use ferroui_view::prelude::*;
+
+ferroui_markup_xaml::include_compiled_xaml!();
+use compiled_markup::THEME_PARTS_FERROUI_THEMES_WINUI_WINUITHEME as THEME_PARTS;
+
+fn main() {
+    launch_themed(
+        || ferroui_themes_winui::WinUITheme::with_parts(None, THEME_PARTS).as_style(),
+        || rsx! { Window { title: "Hello", width: 400.0, height: 240.0, TextBlock { text: "Hello, World!" } } },
+        |_| {},
+    );
+}
+```
+
+The declarative hello world samples go from 31.8 MB to 19.4 MB this way (stripped, macOS), the size of their XAML version. The table is named after the theme's full class name in upper case. A control that your code creates only from data, with no name in the sources, must be listed in `[package.metadata.ferroui] theme-roots`; `$OUT_DIR/xaml/theme_roots.txt` shows what the build found. See section 3 of the [theme authoring guide](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/xaml-themes.md).
 
 ## Check dynamically loaded controls in a trimmed app
 

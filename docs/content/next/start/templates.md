@@ -23,7 +23,7 @@ cargo run
 
 The generator asks for each option it needs. Leave out the template name to choose from a list. The first build downloads a prebuilt Skia and compiles HarfBuzz, so it takes longer than later builds.
 
-The single-crate templates depend on the latest published FerroUI release, currently 0.5.0, so they do not include APIs that exist only on the development branch.
+The single-crate templates depend on a published FerroUI release, so they do not include APIs that exist only on the development branch. At the time of the 0.6.0 release they still pin 0.5.0; to start on 0.6.0, change every FerroUI crate of the generated project to `=0.6.0` as described in [update FerroUI](#update-ferroui) and read [what's new in 0.6]({{BASE}}/releases/whats-new/#migrate-from-05).
 
 ## Choose a template
 
@@ -126,13 +126,13 @@ In a single-crate project, every FerroUI crate is pinned to one exact version, b
 
 ```toml
 [dependencies]
-ferroui-base = { version = "=0.5.0", features = ["markup-functions"] }
-ferroui-controls = "=0.5.0"
-ferroui-desktop = "=0.5.0"
+ferroui-base = { version = "=0.6.0", features = ["markup-functions"] }
+ferroui-controls = "=0.6.0"
+ferroui-desktop = "=0.6.0"
 # and every other ferroui-* crate
 
 [build-dependencies]
-ferroui-build = "=0.5.0"
+ferroui-build = "=0.6.0"
 ```
 
 Read [Versions & migration]({{BASE}}/releases/versions/) before moving to a new release.

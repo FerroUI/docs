@@ -48,6 +48,16 @@ Give inputs meaningful labels and actions specific names. Icon-only buttons need
 
 Walk through every task using only the keyboard. Check tab order, arrow navigation in selection controls, Enter and Escape behavior, and whether focus remains visible. After closing a dialog or popup, restore focus to a sensible location.
 
+## Check high contrast
+
+Windows high contrast themes and the macOS "Increase contrast" setting are reported to the application with the system colours of the active scheme (`PlatformColorValues::system_colors`). The WinUI theme follows them while its `UseSystemHighContrast` property is on, the default: it switches to its high contrast variant and takes its `SystemColor*Color` resources from the system. A theme of your own can name the variant to use with `ThemeVariant::set_high_contrast_variant`.
+
+Turn high contrast on and walk through your main screens. Literal colours do not follow the system palette, so a brush written as `#1E293B` can disappear against a contrast theme's background; use theme resources for ordinary controls. In tests, `DefaultPlatformSettings::set_color_values` simulates the setting.
+
+## Keep masked text private
+
+A `TextBox` with a `PasswordChar` keeps its real text from accessibility clients, input methods, the browser DOM, the primary selection, and the clipboard: copy and cut do nothing while the text is masked, and it exposes neither the value nor the text pattern. Releases before 0.6.0 did not; see advisory [GHSA-grfr-rvxp-m75w](https://github.com/wieslawsoltes/FerroUI/security/advisories/GHSA-grfr-rvxp-m75w). An unmasked `TextBox` provides the UI Automation text pattern, so screen readers can read the text at the caret.
+
 ## Layout and text
 
 Allow text to grow and wrap. Test with long localized strings and increased display scaling. Avoid fixed-height containers that clip input text, error messages, or focus outlines.

@@ -33,7 +33,24 @@ fn main() {
 
 `Editor` stands for the application's root component. An application written with XAML and an application class uses the same lifetime directly: the [HelloWorld entry point](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/HelloWorld/program.rs) (`cargo run -p hello-world`) calls `AppBuilder::configure`, selects the platform, and starts the classic desktop lifetime. Keep the application's initialization responsible for its theme and resources, then assign the main window when framework setup completes.
 
+`WinUITheme::new()` links every part of the theme. To link only the parts your views use, let the build script compute them and construct the theme with `WinUITheme::with_parts`; see [trim the theme of a Rust-only application]({{BASE}}/design/themes/#trim-the-theme-of-a-rust-only-application).
+
 For a two-window editor, use one shared service/model layer and give each `Window` its own view. Closing an auxiliary window should not accidentally discard shared documents. Choose and test the lifetime's shutdown behavior deliberately.
+
+## Render with Vello instead of Skia
+
+Skia is the default renderer. A desktop application can use Vello instead and link no Skia: select one of the Vello features of `ferroui-desktop`, or of `ferroui-view` for a declarative application, in place of the Skia default.
+
+```toml
+[dependencies]
+# A declarative application: Vello's GPU mode instead of the `desktop` feature.
+ferroui-view = { version = "=0.6.0", features = ["vello-gpu"] }
+
+# An application that uses the desktop crate directly.
+ferroui-desktop = { version = "=0.6.0", default-features = false, features = ["vello-gpu"] }
+```
+
+`vello` is Vello's CPU mode; `vello-hybrid` and `vello-gpu` are its GPU modes. With one of them, `use_platform_detect` (and `launch` in `ferroui-view`) selects Vello. The FerroUI samples measured for size build either way: `cargo run -p hello-world-hooks --no-default-features --features vello-gpu`. Vello is experimental; compare the pictures and frame times of your own screens before shipping with it.
 
 ## Platform setup
 
