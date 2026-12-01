@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/wieslawsoltes/FerroUI.git",
-  "next": "00ce4476c21bc279c167ba972390d0175b3afd79",
+  "next": "ae141d440ccfa3a1989255e0d76348e941823f91",
   "releases": {
-    "0.5.0": "d503df2befa756e681fcdc6250e9552dc7388bea"
+    "0.6.0": "20effafc0955225a17b5ebe77108d9ddfaa9cadf"
   }
 }

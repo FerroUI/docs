@@ -42,6 +42,19 @@ Decide whether returning to a page recreates it or restores an existing view mod
 
 The browser has its own history and URL. If users must bookmark a location, map routes to that URL explicitly. A native page stack alone does not establish a browser deep-link contract.
 
+To make the browser's Back and Forward buttons move through your application's routes, keep a `BrowserNavigationHistory` of `ferroui-browser` for as long as the router lives. `push` records a route you opened, and the callback receives the destination route and the change of position when the user goes back or forward; render that route there. The address of the page does not change, and after a reload the history goes on from the current entry.
+
+```rust
+use ferroui_browser::BrowserNavigationHistory;
+
+let history = BrowserNavigationHistory::new("/", |route, _delta| show_route(route))?;
+// When the application opens a route itself:
+history.push("/people/42")?;
+show_route("/people/42");
+```
+
+`show_route` stands for your application's own rendering of a route. Both calls return a JavaScript error if another router already owns the page's history.
+
 ## Lifetimes and cleanup
 
 Cancel obsolete loads, release subscriptions, and stop timers when leaving a view. If views are intentionally cached, distinguish being retained from being active. A cached view should not continue expensive work merely because an object still owns it.
@@ -73,6 +86,38 @@ fn Home() -> Element {
 ```
 
 `Home`, `Person`, and `NotFound` are the application's components. The stack holds paths, so a details page receives a record identifier, not a control. `navigate_back`, `navigate_and_reset`, `can_go_back`, and `current` complete the handle; [lists, async data & routing]({{BASE}}/declarative/patterns/) describes the patterns. Another route mounts its view anew and removes the previous view with its state, so state that outlives navigation lives above the router.
+
+### Use typed routes
+
+A route can be a Rust type that declares its pattern, with its parameters as fields:
+
+```rust
+use ferroui_view::prelude::*;
+
+#[derive(Route)]
+#[route("/people/:id")]
+struct PersonRoute {
+    id: u32,
+}
+
+fn routes() -> Vec<RouteDef> {
+    vec![
+        route("/", |_| text_block().text("Home").into()),
+        typed_route::<PersonRoute>(|person| text_block().text(format!("Person {}", person.id)).into()),
+        route("*", |m| text_block().text(format!("Nothing at {}", m.path())).into()),
+    ]
+}
+
+#[component(rerender)]
+fn Open() -> Element {
+    let router = use_router();
+    rsx! { Button { on_click: move |_| router.navigate_to(&PersonRoute { id: 42 }), "Open person 42" } }
+}
+```
+
+A parameter with no field, a field with no parameter, or a value type without `FromStr` and `Display` does not compile. Paths stay the entries of the stack, so typed and text routes share a router and a deep link is an ordinary path. A deep link whose value does not parse (`/people/abc`) does not match the typed route: the router goes on to the next route, usually the last `route("*", ..)`.
+
+Text routes are the form for a pattern that is not known when the crate compiles.
 
 ## Connect a routed view model
 

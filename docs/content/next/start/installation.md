@@ -8,7 +8,7 @@ sidebar:
 FerroUI is a cross-platform UI framework for Rust. An application is an ordinary Rust project: install the platform toolchain, then write views declaratively in Rust with `ferroui-view` (builders, `rsx!`, signals, and components with hooks) or in XAML compiled to Rust. Both use the same controls, property system, bindings, and themes, and can be mixed in one application.
 
 :::note[You are reading next]
-These pages track development on the FerroUI main branch. This build uses framework version `{{PACKAGE_VERSION}}`; publication is independent of that manifest value. Use the 0.5.0 release for production, and keep every FerroUI dependency at exactly the same version.
+These pages track development on the FerroUI main branch. This build uses framework version `{{PACKAGE_VERSION}}`; publication is independent of that manifest value. Use the 0.6.0 release for production, and keep every FerroUI dependency at exactly the same version.
 :::
 
 ## Requirements
@@ -57,26 +57,28 @@ Use a published version instead when you need the release contract.
 
 ## Use a published version
 
-Name a specific published version rather than mixing minor versions. For declarative Rust views with the published 0.5.0 release:
+Name a specific published version rather than mixing minor versions. For declarative Rust views with the published 0.6.0 release:
 
 ```toml
 [dependencies]
-ferroui-view = { version = "=0.5.0", features = ["desktop"] }
+ferroui-view = { version = "=0.6.0", features = ["desktop"] }
 ```
 
-Add `ferroui-base` at the same version when your code names its types directly, such as `ferroui_base::layout::Orientation`, and a theme crate such as `ferroui-themes-winui` when you choose a theme other than Fluent. The features `xaml`, `treedatagrid`, `color-picker`, `dialogs`, `reactiveui`, and `hot-reload` of `ferroui-view` add XAML inside components, the builders of the other control crates, and hot reload of `rsx!` literals.
+To leave Skia out and render with Vello, select `vello`, `vello-hybrid`, or `vello-gpu` instead of `desktop`; see [desktop]({{BASE}}/platforms/desktop/#render-with-vello-instead-of-skia).
+
+Add `ferroui-base` at the same version when your code names its types directly, such as `ferroui_base::layout::Orientation`, and a theme crate such as `ferroui-themes-winui` when you choose a theme other than Fluent. The features `xaml`, `treedatagrid`, `color-picker`, `dialogs`, `repeater`, `inking`, `reactiveui`, and `hot-reload` of `ferroui-view` add XAML inside components, the builders of the other control crates, and hot reload of `rsx!` literals.
 
 An application that compiles XAML or builds its window with the application model names the crates individually:
 
 ```toml
 [dependencies]
-ferroui-base = "=0.5.0"
-ferroui-controls = "=0.5.0"
-ferroui-desktop = "=0.5.0"
-ferroui-themes-fluent = "=0.5.0"
+ferroui-base = "=0.6.0"
+ferroui-controls = "=0.6.0"
+ferroui-desktop = "=0.6.0"
+ferroui-themes-fluent = "=0.6.0"
 ```
 
-The facade crate `ferroui` re-exports common functionality; its default configuration includes desktop support and the Fluent theme, for example `ferroui = { version = "=0.5.0", features = ["xaml"] }`. XAML build output names individual framework crates, so projects compiling markup should use those direct dependencies too. The libraries for MVVM applications and the developer tools are crates of the same release: add `ferroui-reactiveui-controls` or `ferroui-diagnostics` at `=0.5.0`, or enable the facade features `reactiveui` and `diagnostics`.
+The facade crate `ferroui` re-exports common functionality; its default configuration includes desktop support and the Fluent theme, for example `ferroui = { version = "=0.6.0", features = ["xaml"] }`. XAML build output names individual framework crates, so projects compiling markup should use those direct dependencies too. The libraries for MVVM applications and the developer tools are crates of the same release: add `ferroui-reactiveui-controls` or `ferroui-diagnostics` at `=0.6.0`, or enable the facade features `reactiveui` and `diagnostics`.
 
 To try unpublished APIs, use the exact source checkout above or the Git revision supplied by a downloadable example. The version picker separates published snapshots from development documentation.
 

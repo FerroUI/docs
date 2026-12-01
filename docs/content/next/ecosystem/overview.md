@@ -19,8 +19,11 @@ FerroUI's ecosystem includes reusable packages as well as the core UI framework.
 | ProTranslate | Localization catalogs, formats, build integration, studio tooling | ProTranslateDemo |
 | StaticViewLocator | Build-time view location and registration | StaticViewLocatorDemo |
 | Designer Studio | XAML authoring and reusable design engines | DesignerStudio |
+| Code editor (`ferroui-edit`, `ferroui-textmate`) | A code editor with TextMate highlighting, folding, completion, and snippets | EditorDemo |
+| Web fonts (`ferroui-fonts-web`) | `@font-face` faces loaded on demand from WOFF and WOFF2 files | ferroui-fonts-web crate tests |
+| 3D (`ferroui-media3d`) | Scenes with cameras, lights, and materials, with hit testing and interactive elements | ControlCatalog (Viewport3D, Interaction3D) |
 
-Unpublished packages belong to `next` and must not be represented as installable stable dependencies. Individual ecosystem packages may have narrower platform support than the controls at the center of FerroUI.
+Unpublished packages belong to `next` and must not be represented as installable stable dependencies. The ribbon library (`components/FerroRibbon`) and the C ABI (`ferroui-capi`) are part of the FerroUI repository but are not published to crates.io in 0.6.0; build them from a checkout of the release tag. Individual ecosystem packages may have narrower platform support than the controls at the center of FerroUI.
 
 Start from the matching sample, keep dependency versions aligned, and consult the [API crate index]({{BASE}}/api/) for exact signatures and features.
 

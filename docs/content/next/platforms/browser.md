@@ -18,6 +18,17 @@ node scripts/browser/serve.mjs target/browser/control-catalog-browser
 
 The setup script pins Emscripten, Rust, and wasm-bindgen together. The build script compiles the browser platform's JavaScript, links the module, and assembles the host page and assets. Serve the output over HTTP; opening an HTML file directly does not reproduce browser module loading.
 
+## Choose the renderer
+
+A browser module renders with Skia by default. To build a module that links no Skia, use Vello: the `browser-vello` feature of the `ferroui` facade, or `ferroui-browser` with its default features off and its `vello` feature:
+
+```toml
+[dependencies]
+ferroui-browser = { version = "=0.6.0", default-features = false, features = ["vello"] }
+```
+
+`ferroui-browser` needs one of its `skia` or `vello` features. When default features are off, for example through a workspace dependency declared with `default-features = false`, name one explicitly. The media browser crates (`ferroui-media-browser`, `ferroui-media-video-browser`, `ferroui-media-camera-browser`) have the same two features. In a page, Vello draws effects, lighting, shadows, 3D scenes, and video frames on the GPU through WebGL2. From the FerroUI repository, `scripts/build-browser.sh --no-default-features` builds a module with Vello alone.
+
 ## Host a view
 
 The host creates the generated module, attaches it to `FerroExports`, then invokes the application's exported entry point. The application starts a single-view browser lifetime in a named host element. Include fonts explicitly because the renderer cannot assume desktop system-font discovery.
@@ -40,7 +51,7 @@ Native windows, operating-system materials, unrestricted file access, and some p
 
 After the catalog opens, type in a text field, select an item, resize the viewport, and refresh the page. Check that fonts and the WASM module load from the deployed base path, not just the development server's root. A missing asset request is a hosting/path problem; a working canvas with missing semantic controls is an accessibility configuration problem.
 
-Use the [browser catalog host](https://github.com/wieslawsoltes/FerroUI/tree/{{COMMIT}}/samples/ControlCatalog.Browser) for the entry point and assets. If your application uses bookmarks or URL navigation, wire that explicitly; see [navigation]({{BASE}}/guides/navigation/).
+Use the [browser catalog host](https://github.com/wieslawsoltes/FerroUI/tree/{{COMMIT}}/samples/ControlCatalog.Browser) for the entry point and assets. If your application uses bookmarks or URL navigation, wire that explicitly; see [navigation]({{BASE}}/guides/navigation/#browser-considerations). `BrowserNavigationHistory` connects the browser's Back and Forward buttons to the routes of your application.
 
 ## Public APIs and controls
 
