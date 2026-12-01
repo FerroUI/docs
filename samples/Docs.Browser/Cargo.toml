@@ -30,6 +30,7 @@ ferroui-controls-inking.workspace = true
 ferroui-controls-repeater.workspace = true
 
 [target.'cfg(target_os = "emscripten")'.dependencies]
-ferroui-browser.workspace = true
+# The workspace dependency has no default features from FerroUI 0.6.0: name the backend.
+ferroui-browser = { workspace = true, features = ["skia"] }
 ferroui-fonts-inter.workspace = true
 wasm-bindgen.workspace = true
