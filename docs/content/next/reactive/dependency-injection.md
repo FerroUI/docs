@@ -66,6 +66,12 @@ In a declarative application, resolve services at startup in the same way and gi
 
 When using the `splat` adapter, complete registration before resolving services and install the adapter before ReactiveUI initialization. Changes to that adapter's registrations can replace its built provider; do not use registration changes as a normal UI state mechanism.
 
+## Splat, the service locator of ReactiveUI
+
+ReactiveUI resolves its own services, such as the view locator and the schedulers, through Splat (`ferroui-splat`). `AppLocator` is its per-thread locator: `register`, `register_constant`, and `register_lazy_singleton` add a service by its type, and `get_service::<T>()` resolves it.
+
+To resolve from one container, enable the `splat` feature of `ferroui-dependency-injection` and install the adapter before ReactiveUI registers its defaults: `MicrosoftDependencyResolver::use_splat(services)` makes the service collection Splat's resolver, so ReactiveUI's registrations and the application's live in one place. Complete registration before resolving, as described above.
+
 ## Public APIs
 
 - [`ServiceCollection`]({{BASE}}/api/ferroui-dependency-injection/struct-servicecollection/) — service registration.

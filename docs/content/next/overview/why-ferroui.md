@@ -37,11 +37,11 @@ The two forms share the controls, styles, resources, and bindings. A component c
 
 ## GPU rendering
 
-Rendering goes through a compositor with its own render thread on the desktop. Layout and recording happen on the UI thread; the render thread draws the committed frame, so drawing does not block input. Effects run as GPU shaders, composition animations run on the render thread, and 3D scenes draw on the GPU in every backend. Skia is the reference renderer (Graphite on Metal; Ganesh on OpenGL, ANGLE, WebGL, and Vulkan; or software), and every other backend is measured against it.
+Rendering goes through a compositor with its own render thread on the desktop. Layout and recording happen on the UI thread; the render thread draws the committed frame, so drawing does not block input. Effects run as GPU shaders, composition animations run on the render thread, and 3D scenes draw on the GPU. Skia is the reference renderer (Graphite on Metal; Ganesh on OpenGL, ANGLE, WebGL, and Vulkan; or software), and every other backend is measured against it.
 
 ## Size and start-up, measured
 
-Every FerroUI application links the framework, so the framework treats hello world as the floor of every application and holds it with measurements. Themes are compiled and trimmed to the parts an application uses, type tables are registered only where something looks types up by name, and shipped builds abort on panic instead of unwinding. In 0.6.0, hello world built with the `dist` profile is 15.92 MB on macOS (stripped), and the first paint of a sampled first start went from 814 ms to 137 ms over the release. A local performance gate holds frame cost, start-up, and size for every change to the framework. See [binary size and build profiles]({{BASE}}/performance/build-profiles/).
+Every FerroUI application links the framework, so the framework treats hello world as the floor of every application and holds it with measurements. Themes are compiled and trimmed to the parts an application uses, type tables are registered only where something looks types up by name, and shipped builds abort on panic instead of unwinding. In 0.6.0, hello world built with the `dist` profile is 15.92 MB on macOS (stripped), and the first paint of a sampled first start went from 814 ms to 137 ms over the release. A local performance gate holds frame cost, start-up, and size for every change to the framework. See [binary size]({{BASE}}/performance/size/).
 
 ## Safe Rust APIs
 

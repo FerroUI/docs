@@ -279,7 +279,7 @@ fn main() {
 }
 ```
 
-The declarative versions of hello world go from 31.8 MB to 19.4 MB (stripped, macOS), the size of the XAML version. An application that keeps `WinUITheme::new()` is unchanged. See [styles and themes]({{BASE}}/concepts/styling/#trim-the-theme-of-a-rust-only-application).
+The declarative versions of hello world go from 31.8 MB to 19.4 MB (stripped, macOS), the size of the XAML version. An application that keeps `WinUITheme::new()` is unchanged. See [styles and themes]({{BASE}}/theming/trimming/#trim-a-rust-only-application).
 
 ## A security fix for masked text boxes
 

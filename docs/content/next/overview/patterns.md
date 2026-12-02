@@ -91,7 +91,7 @@ impl MainWindow {
 }
 ```
 
-The `app-codebehind` project template has the complete class declaration and build script. Guides: [compile or load XAML]({{BASE}}/xaml/compilation/), [project templates]({{BASE}}/start/templates/).
+The `app-codebehind` project template has the complete class declaration and build script. Guide: [classes and code-behind]({{BASE}}/xaml/code-behind/).
 
 ## Compiled bindings with x:Bind
 
@@ -105,7 +105,7 @@ The `app-codebehind` project template has the complete class declaration and bui
 </StackPanel>
 ```
 
-The mode defaults to `OneTime`; `OneWay` and `TwoWay` follow changes. x:Bind also binds events to methods, calls functions in paths, and supports `x:Phase` and `x:Load`. Guide: [compile or load XAML]({{BASE}}/xaml/compilation/).
+The mode defaults to `OneTime`; `OneWay` and `TwoWay` follow changes. x:Bind also binds events to methods, calls functions in paths, and supports `x:Phase` and `x:Load`. Guide: [compiled bindings and x:Bind]({{BASE}}/xaml/x-bind/).
 
 ## Reactive streams with Rx and DynamicData
 
@@ -132,7 +132,7 @@ let subscription = source
     .subscribe_next(|_| {});
 ```
 
-Guides: [MVVM with ReactiveUI]({{BASE}}/guides/mvvm/), [lists & collections]({{BASE}}/guides/collections/).
+Guides: [Rx, DynamicData & ReactiveUI]({{BASE}}/reactive/overview/), [lists & collections]({{BASE}}/guides/collections/).
 
 ## Dependency injection
 
@@ -151,7 +151,7 @@ let provider = services.build_service_provider(ServiceProviderOptions {
 let clock = provider.get_required_service::<dyn Clock>()?;
 ```
 
-Guide: [dependency injection]({{BASE}}/reactive/dependency-injection/).
+Guide: [dependency injection and Splat]({{BASE}}/reactive/dependency-injection/).
 
 ## Behaviors and triggers
 
@@ -231,7 +231,7 @@ router("/", vec![
 ])
 ```
 
-In MVVM, a screen owns a ReactiveUI `RoutingState` and a `RoutedViewHost` shows the view of the current view model. Guide: [navigation]({{BASE}}/guides/navigation/).
+In MVVM, a screen owns a ReactiveUI `RoutingState` and a `RoutedViewHost` shows the view of the current view model. Guides: [navigation]({{BASE}}/guides/navigation/), [ReactiveUI views & routing]({{BASE}}/reactive/reactiveui/).
 
 ## Continue
 

@@ -22,7 +22,7 @@ Every FerroUI crate of an application names the same version. See [versions & mi
 | Direct2D | Opt-in | Direct2D on Direct3D 11, DirectWrite, and WIC on Windows 10 1709 and later; requires a hardware Direct3D 11 device and has no CPU fallback. |
 | ProGPU | In development for 0.7 | Not part of the main branch yet: there is no crate or feature to enable. The GPU shader of the 3D executors is a port of ProGPU's mesh shader. |
 
-See [choose a renderer]({{BASE}}/platforms/desktop/#render-with-vello-instead-of-skia) for the features that select each one.
+See [choose a renderer]({{BASE}}/rendering/overview/) for the features that select each one.
 
 ## Platforms and verification
 
@@ -47,15 +47,15 @@ These parts are in the FerroUI repository and are not published to crates.io. Us
 
 | Part | Location |
 | --- | --- |
-| The C ABI (`ferroui-capi`) and its generated bindings | `src/FerroUI.CApi`, samples in `samples/CApi` |
-| The docking library (`ferrodock-*`) | `src/Dock`, sample in `samples/Dock` |
-| The ribbon library (FerroRibbon) | `components/FerroRibbon`, a workspace of its own |
+| [The C ABI]({{BASE}}/interop/c-abi/) (`ferroui-capi`) and its generated bindings | `src/FerroUI.CApi`, samples in `samples/CApi` |
+| [The docking library]({{BASE}}/catalog/dock/) (`ferrodock-*`) | `src/Dock`, sample in `samples/Dock` |
+| [The ribbon library]({{BASE}}/catalog/ribbon/) (FerroRibbon) | `components/FerroRibbon`, a workspace of its own |
 | The on-screen keyboard (FerroBoard) | `components/FerroBoard` |
 
 ## Areas with a narrower scope
 
 - **Portable media** (video, camera, QR) is an initial implementation: shared frame leases with Apple and browser providers, while other native providers and release checks are open. See the [media guide]({{BASE}}/catalog/media/).
-- **3D** covers the steps the 3D plan records as done: `Viewport3D` and the Media3D model on the GPU in every backend, hit testing, and interactive elements. Browser WebGPU is not part of it.
+- **3D** covers the steps the 3D plan records as done: `Viewport3D` and the Media3D model on the GPU in the Skia and Vello backends, hit testing, and interactive elements. Browser WebGPU is not part of it.
 - **WinUI controls** are ported control by control; what remains for each, including the parts of `SwipeControl` not yet ported, is recorded in the [WinUI controls record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/winui-controls.md).
 - **Hot reload** of XAML and Rust functions is a development engine; `rsx!` literal reload is a feature of `ferroui-view`.
 

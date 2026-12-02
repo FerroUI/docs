@@ -126,6 +126,8 @@ The reactive, dependency injection, and localization core crates do not depend o
 
 An application selects its platform and renderer on the application builder. `use_platform_detect` from `ferroui-desktop` picks the windowing backend of the operating system and the renderer that the crate's features select: Skia by default, Vello with the `vello` features, Quartz on macOS with `quartz`, and Direct2D on Windows with `direct2d`. The declarative entry point `ferroui_view::launch` calls it for you. A mobile or browser host names its platform crate instead: `ferroui-ios`, `ferroui-android`, or `ferroui-browser`.
 
+See [choose a renderer]({{BASE}}/rendering/overview/) and the [platform pages]({{BASE}}/platforms/desktop/).
+
 ## Continue
 
 - [Inside the framework]({{BASE}}/overview/internals/): the property system, events, layout, styling, the compositor, backends, text, threading, and size design.

@@ -20,7 +20,7 @@ impl LayoutableImpl for Badge {
 
 Objects are reference counted and owned by the thread that created them. `Ref<T>` is a strong handle; it upcasts for free (`.upcast()`) and downcasts with `.cast::<T>()` or tests with `.is::<T>()`. Parents and back pointers are `WeakRef<T>`, children are strong, so a tree is released when its root is. A class is initialized once per thread, base classes first, when it is first used: its properties are registered and its static constructor runs.
 
-Design record: [the porting guide, "Classes"](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/PORTING-GUIDE.md#classes).
+See [objects and properties]({{BASE}}/concepts/properties/). Design record: [the porting guide, "Classes"](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/PORTING-GUIDE.md#classes).
 
 ## The property system and the value store
 
@@ -54,7 +54,7 @@ Design records: [the porting guide, "Properties"](https://github.com/wieslawsolt
 
 A routed event travels the tree with one of three strategies (`RoutingStrategies`): `DIRECT` raises it on its source only, `TUNNEL` travels from the root down to the source, and `BUBBLE` travels from the source up to the root. Input events such as `PointerPressed` and `KeyDown` tunnel first and then bubble, so a parent can observe or stop input before its child handles it. `add_handler` listens to the direct and bubble routes of unhandled events; `add_handler_with` selects the routes and, with `handled_events_too`, also receives events that a handler already marked handled.
 
-Input arrives from the platform as raw events. The input manager routes them to the pointer, keyboard, and touch devices, which hit-test the visual tree, track capture and the pointer-over state, and raise the routed events (`PointerPressed`, `KeyDown`, `TextInput`, and the rest) on the element they target. The focus manager keeps the focused element per focus scope, and keyboard navigation moves focus with Tab and the arrow keys. Gesture recognizers turn pointer sequences into taps, holds, pinches, and scrolls.
+Input arrives from the platform as raw events. The input manager routes them to the pointer, keyboard, and touch devices, which hit-test the visual tree, track capture and the pointer-over state, and raise the routed events (`PointerPressed`, `KeyDown`, `TextInput`, and the rest) on the element they target. The focus manager keeps the focused element per focus scope, and keyboard navigation moves focus with Tab and the arrow keys. Gesture recognizers turn pointer sequences into taps, holds, pinches, and scrolls. See [input and routed events]({{BASE}}/concepts/input/).
 
 ## The layout passes
 
@@ -79,7 +79,7 @@ The five themes are written in XAML and compiled to Rust when the theme crate is
 - **Deferred resources.** Brush and alias resources are rows in static tables that are built the first time a resource is looked up, so start-up does not construct resources no control asks for.
 - **Units and trimming.** Each control's document is a unit with a recorded graph of the keys and types it defines and uses. The build of an application computes the units its markup and code reach and constructs the theme with only those parts; the linker removes the rest.
 
-Design record: [compiled XAML themes](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/xaml-themes.md).
+See [styles and templates]({{BASE}}/concepts/styling/) and [theme trimming]({{BASE}}/theming/trimming/). Design record: [compiled XAML themes](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/xaml-themes.md).
 
 ## The visual tree, the compositor, and the render thread
 
@@ -92,7 +92,7 @@ The compositor has two halves:
 
 On the desktop the server compositor runs on a render thread driven by the display's render timer, under a compositor lock; the UI thread commits and goes back to input. Render resources that cross the boundary (brushes, pens, geometries, bitmaps, glyph runs) are immutable and thread-safe. `FERROUI_RENDER_THREAD=0` keeps rendering on the UI thread, which is useful when diagnosing. The headless platform renders on its UI thread, and the browser renders on the page's main thread unless the application is built with threads, in which case rendering moves to a worker that owns the canvas.
 
-Design records: [the render thread](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/render-thread.md) and [the browser render worker](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/browser-render-worker.md).
+See [rendering and the compositor]({{BASE}}/concepts/compositor/). Design records: [the render thread](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/render-thread.md) and [the browser render worker](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/browser-render-worker.md).
 
 ## Drawing contexts and the backend contracts
 
@@ -105,9 +105,9 @@ Controls draw through `DrawingContext`: rectangles, ellipses, geometry, glyph ru
 | `IFontManagerImpl` | Lists installed fonts, matches families, and falls back by character |
 | `ITextShaperImpl` | Shapes text into glyphs |
 
-Every rendering feature is drawn on the GPU in each backend. A drawing context that lacks a capability reports it, and only then does the compositor draw the CPU reference of that feature instead. Effects follow the model of WinUI's effect factory: a program is compiled once and receives its uniforms per draw. Backends also import external GPU objects, such as video and camera frames, as textures without a copy through the CPU.
+Every rendering feature is drawn on the GPU by the Skia and Vello backends. A drawing context that lacks a capability reports it, and only then does the compositor draw the CPU reference of that feature instead. Effects follow the model of WinUI's effect factory: a program is compiled once and receives its uniforms per draw. Backends also import external GPU objects, such as video and camera frames, as textures without a copy through the CPU.
 
-Design record: [GPU rendering in every backend](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/gpu-rendering.md).
+See [choose a renderer]({{BASE}}/rendering/overview/). Design record: [GPU rendering in every backend](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/gpu-rendering.md).
 
 ## Text shaping and layout
 
@@ -119,13 +119,13 @@ Text goes through three stages:
 
 The Skia backend renders glyphs with the platform's text rendering settings: ClearType contrast and gamma on Windows, greyscale antialiasing on high-density displays, and color emoji.
 
-Design record: [text rendering](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/text-rendering.md).
+See [fonts]({{BASE}}/text/fonts/) and [shaping and rendering]({{BASE}}/text/shaping/). Design record: [text rendering](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/text-rendering.md).
 
 ## Threading and the dispatcher
 
 Framework objects belong to the UI thread. The dispatcher of that thread runs jobs by priority (`DispatcherPriority`): `SEND` and `NORMAL` work, data binding, rendering (`RENDER`), `LOADED`, `INPUT`, and `BACKGROUND` and the idle priorities, from highest to lowest. Work from another thread reaches the UI thread through `Dispatcher::ui_thread().post(action, priority)`, whose closure must be `Send`.
 
-Asynchronous work is a future driven by the dispatcher. `spawn_local` and `start_local` run a future on the UI thread and return a `JoinHandle`; the future continues at the priority of the job that awaited it. Blocking work runs on another thread, and its plain-data result comes back to the UI thread to update controls. See [async work]({{BASE}}/guides/async/).
+Asynchronous work is a future driven by the dispatcher. `spawn_local` and `start_local` run a future on the UI thread and return a `JoinHandle`; the future continues at the priority of the job that awaited it. Blocking work runs on another thread, and its plain-data result comes back to the UI thread to update controls. See [threads and the dispatcher]({{BASE}}/concepts/threading/) and [async work]({{BASE}}/guides/async/).
 
 ## Memory and size design
 
@@ -136,7 +136,7 @@ The framework is designed so that what an application does not use is not linked
 - **Generic code is thin.** A typed accessor converts at the edge and calls one shared implementation, so a property type does not copy the property core.
 - **Errors are `Result`, panics are bugs.** No production path uses a panic for an expected error, so shipped builds use `panic = "abort"` and carry no unwind tables. The `dist` profile adds full link-time optimization and strips symbols.
 
-Design record: [binary size](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/binary-size.md). To apply the same settings to your application, see [build profiles]({{BASE}}/performance/build-profiles/).
+Design record: [binary size](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/binary-size.md). To apply the same settings to your application, see [binary size]({{BASE}}/performance/size/) and [build profiles]({{BASE}}/performance/build-profiles/).
 
 ## Continue
 
