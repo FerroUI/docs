@@ -1,0 +1,66 @@
+---
+title: "Rendering and the compositor"
+description: "How controls draw, what the compositor does with the drawing, composition visuals and animations, effects, and custom GPU content."
+---
+
+Controls do not draw to the screen directly. Each visual records what it draws, the compositor keeps the recorded drawing in a tree of composition visuals, and a render thread draws that tree with the selected rendering backend. This split lets the framework redraw only what changed, animate on the render thread, and use the same control code on every backend.
+
+## How a control draws
+
+Most controls draw nothing themselves: their templates are made of borders, text blocks, shapes, images, and presenters that draw. A control that draws its own content overrides `render` and uses the `DrawingContext`:
+
+```rust
+use ferroui_base::media::{Brushes, DrawingContext, IBrush};
+use ferroui_base::{Rect, Size, VisualImpl};
+use std::rc::Rc;
+
+impl VisualImpl for Meter {
+    fn render(this: &Self, context: &mut DrawingContext) {
+        let bounds = this.bounds();
+        let track: Rc<dyn IBrush> = Brushes::light_gray();
+        let fill: Rc<dyn IBrush> = Brushes::steel_blue();
+        context.fill_rectangle(&track, Rect::from_size(Size::new(bounds.width, bounds.height)), 4.0);
+        context.fill_rectangle(&fill, Rect::from_size(Size::new(bounds.width * this.value(), bounds.height)), 4.0);
+    }
+}
+```
+
+`Meter` and its `value` stand for your control and its property. The drawing context offers rectangles, ellipses, lines, geometry, formatted text, glyph runs, and images, with brushes, pens, transforms, clips, opacity masks, and layers (`push_transform`, `push_clip`, `push_opacity`). The drawing is recorded, not executed: `render` runs again only when the control is invalidated, so register the properties that change the drawing with `affects_render`.
+
+## What the compositor does
+
+For every visual, the compositor keeps a composition visual with the visual's transform, opacity, clip, effect, and recorded drawing. When something changes, only the changed composition visuals are updated and committed in a batch. The render thread applies the batch, computes the region of the window that changed, and asks the backend to redraw only that region.
+
+| You change | Work in the next frame |
+| --- | --- |
+| A property that affects rendering | The control records its drawing again |
+| `RenderTransform` or `Opacity` | Only the composition visual's transform or opacity changes; nothing is recorded again |
+| A property that affects measure | Layout runs for the affected branch, then recording for what moved or changed |
+| Nothing | No frame is drawn |
+
+## Composition animations
+
+Animations of the composition layer run on the render thread. They keep running smoothly while the UI thread is busy, because no UI-thread work is needed per frame. `ElementComposition::get_element_visual` returns the composition visual of an element. Its properties, such as offset, scale, rotation, and opacity, take key-frame and expression animations (`create_expression_animation` on the compositor), and implicit animations (`create_implicit_animation_collection`) start an animation whenever a property changes. Transitions and key-frame animations of styles run on the UI thread through the property system and suit values that layout or bindings depend on.
+
+## Effects
+
+`Visual.Effect` applies an effect to a visual and its children: blur, drop shadow, and the shader effects of the effects library. Effects are compiled once per device and drawn on the GPU in every backend. See [effects and materials]({{BASE}}/theming/effects/).
+
+## Custom GPU content
+
+Three ways bring your own GPU work into a window:
+
+- **A custom composition visual** (`Compositor::create_custom_visual` with a `CompositionCustomVisualHandler`) draws with the drawing context on the render thread, each frame it is invalidated, without UI-thread work.
+- **`OpenGlControlBase`** gives a control an OpenGL context on platforms with OpenGL; the graphics contract crates `ferroui-opengl`, `ferroui-metal`, and `ferroui-vulkan` expose the platform devices to code that draws with them.
+- **Imported GPU frames.** The media controls hand video and camera frames to the compositor as shared GPU textures, which the backends draw without copying them through memory.
+
+## The render thread
+
+On the desktop, the render thread is the default: the UI thread records and commits, and the render thread draws. Set `FERROUI_RENDER_THREAD=0` to keep rendering on the UI thread while diagnosing a problem. In the browser, a page renders on its main thread unless the application is built with threads. See [threads and the dispatcher]({{BASE}}/concepts/threading/) and [inside the framework]({{BASE}}/overview/internals/#the-visual-tree-the-compositor-and-the-render-thread).
+
+## Public APIs
+
+- [`DrawingContext`]({{BASE}}/api/ferroui-base/media/struct-drawingcontext/) — drawing from `render`.
+- [`Visual`]({{BASE}}/api/ferroui-base/struct-visual/) — `render`, `invalidate_visual`, `effect`, `render_transform`, `opacity`.
+- [`Compositor`]({{BASE}}/api/ferroui-base/rendering/composition/struct-compositor/) and [`CompositionVisual`]({{BASE}}/api/ferroui-base/rendering/composition/struct-compositionvisual/) — the composition layer.
+- [Rendering backends]({{BASE}}/rendering/overview/) — the renderer that draws the composed tree.
