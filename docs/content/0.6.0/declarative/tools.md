@@ -56,7 +56,7 @@ With the `desktop` feature, `open_inspector()` opens it in a window of its own; 
 
 ## Hot reload of XAML and Rust functions
 
-Separately from `rsx!` literals, the repository has an experimental development reload engine for runtime XAML and explicitly registered Rust functions. Its supported edits and limits are recorded in the FerroUI repository's [hot reload document](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/development/hot-reload.md).
+Beside `rsx!` literals, XAML documents and explicitly registered Rust functions reload through the development reload engine; see [hot reload]({{BASE}}/tools/hot-reload/).
 
 ## Public APIs
 

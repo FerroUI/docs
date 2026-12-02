@@ -70,11 +70,11 @@ The same view in XAML:
 | --- | --- |
 | [Get started]({{BASE}}/start/installation/) | Install the toolchain, run a sample, and create a project |
 | How it works | Understand why FerroUI is built the way it is, its [architecture]({{BASE}}/overview/architecture/), its [internals]({{BASE}}/overview/internals/), and the [programming patterns]({{BASE}}/overview/patterns/) it supports |
-| [Concepts]({{BASE}}/concepts/application-model/) | Learn the application model, properties, layout, input, styling, resources, binding, threading, and the compositor |
+| [Concepts]({{BASE}}/concepts/application-model/) | Learn the application model, [properties]({{BASE}}/concepts/properties/), layout, input, styling, resources, binding, threading, and the compositor |
 | [Declarative Rust]({{BASE}}/declarative/overview/) and [XAML]({{BASE}}/xaml/overview/) | Write views in either form and combine them |
-| [Data & actions]({{BASE}}/guides/mvvm/) | Connect state, commands, forms, lists, and navigation |
+| [Data & actions]({{BASE}}/guides/mvvm/) and [reactive libraries]({{BASE}}/reactive/overview/) | Connect state, commands, forms, lists, and navigation |
 | [Controls]({{BASE}}/controls/) | Find a control and the libraries built on the control set |
-| Theming, rendering, platforms, and text | Choose a theme and a renderer, and ship on each platform |
+| [Theming]({{BASE}}/theming/themes/), [rendering]({{BASE}}/rendering/overview/), [platforms]({{BASE}}/platforms/desktop/), and [text]({{BASE}}/text/fonts/) | Choose a theme and a renderer, and ship on each platform |
 | [Reference]({{BASE}}/api/) | Look up every public Rust API and every registered control property |
 
 ## Versions
