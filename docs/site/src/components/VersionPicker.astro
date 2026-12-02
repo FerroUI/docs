@@ -23,6 +23,10 @@ const root = import.meta.env.BASE_URL.replace(/\/$/, '').replace(/\/[^/]+$/, '')
         if (response.ok && (await response.json()).includes(slug)) {
           location.assign(destination + slug + location.hash); return;
         }
+        // A page that moved in the other version is found under its new address.
+        const moved = await fetch(`${destination}agents/redirects.json`);
+        const target = moved.ok ? (await moved.json())[slug.replace(/\/$/, '')] : undefined;
+        if (target) { location.assign(`${destination}${target}/${location.hash}`); return; }
       } catch { /* The version landing page remains the fallback. */ }
       location.assign(destination + `?unavailable=${encodeURIComponent(slug)}`);
     });

@@ -5,7 +5,26 @@ description: "Find a control, inspect effective property values, and diagnose la
 
 Use developer tools when the UI differs from the values you expect. Inspect the actual control, its current properties, and its parents before changing layout or binding code.
 
-## Start with the catalog
+## Open the developer tools with F12
+
+`ferroui-diagnostics` is the in-application developer tools: press F12 in a window of an application that attaches them. They show the logical and visual trees and a combined tree with the parts of each template, the properties of the selected control with where each value comes from and an editor for it, the styles and setters that apply, its layout, and the routed events as they travel. Attach them once the application is set up, for example in debug builds only:
+
+```rust
+use ferroui_diagnostics::DevToolsExtensions;
+
+let builder = builder.after_setup(|builder| {
+    #[cfg(debug_assertions)]
+    if let Some(application) = builder.instance() {
+        application.attach_dev_tools();
+    }
+});
+```
+
+The facade has them as its `diagnostics` feature. The desktop ControlCatalog attaches them with `cargo run -p control-catalog-desktop --features diagnostics`.
+
+## Inspect remotely with the Chrome DevTools Protocol
+
+### Start with the catalog
 
 For the local Chrome DevTools Protocol endpoint:
 
@@ -51,4 +70,4 @@ Use CDP sessions for protocol-based inspection or the [MCP integration]({{BASE}}
 - [`DevToolsServer`]({{BASE}}/api/ferroui-devtools/struct-devtoolsserver/) — opt-in application endpoint.
 - [`inspector`]({{BASE}}/api/ferroui-view/inspect/function-inspector/) and [`mounted_trees`]({{BASE}}/api/ferroui-view/inspect/function-mounted_trees/) — the component inspector.
 - [`Control`]({{BASE}}/api/ferroui-controls/struct-control/) and [`FerroObject`]({{BASE}}/api/ferroui-base/struct-ferroobject/) — control and effective property APIs.
-- [Troubleshooting by symptom]({{BASE}}/tools/troubleshooting/), [bindings]({{BASE}}/guides/binding/), and [styles]({{BASE}}/design/themes/).
+- [Troubleshooting by symptom]({{BASE}}/tools/troubleshooting/), [bindings]({{BASE}}/concepts/binding/), and [styles]({{BASE}}/concepts/styling/).

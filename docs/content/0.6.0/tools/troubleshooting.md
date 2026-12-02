@@ -44,7 +44,7 @@ Suppose `Text="{Binding DisplayName}"` shows nothing:
 4. Set an initial value before showing the view. If it appears once but never changes, inspect notifications.
 5. If edits should flow back, verify the setter and `Mode=TwoWay`.
 
-This isolates display, source lookup, and notification failures without rewriting the view. Continue with [binding diagnostics]({{BASE}}/guides/binding/) when the source is the problem.
+This isolates display, source lookup, and notification failures without rewriting the view. Continue with [binding diagnostics]({{BASE}}/concepts/binding/) when the source is the problem.
 
 ## Follow the relevant contract
 

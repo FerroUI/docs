@@ -45,5 +45,5 @@ Test touch target size, software keyboard occlusion, scrolling while text is foc
 
 - [UserControl]({{BASE}}/controls/reference/usercontrol/) — reusable content without desktop window assumptions.
 - [ScrollViewer]({{BASE}}/controls/reference/scrollviewer/), [TextBox]({{BASE}}/controls/reference/textbox/), and [Button]({{BASE}}/controls/reference/button/) — a form that remains usable with the software keyboard open.
-- [Adaptive layout]({{BASE}}/design/layout/), [accessibility]({{BASE}}/design/accessibility/), and [async lifetimes]({{BASE}}/guides/async/).
+- [Adaptive layout]({{BASE}}/concepts/layout/), [accessibility]({{BASE}}/accessibility/overview/), and [async lifetimes]({{BASE}}/guides/async/).
 - [Public API index]({{BASE}}/api/) — check each entry's extracted platform availability before using a platform-specific method.

@@ -56,16 +56,16 @@ What has a text form in XAML also has a typed form in the builders. The compiler
 | What | Typed | Text | Guide |
 | --- | --- | --- | --- |
 | Style selector | `style(of::<Button>().class("accent").pressed())` | `style("Button.accent:pressed")` | [Styling]({{BASE}}/declarative/styling/) |
-| Grid rows and columns | `row_definitions([auto(), star(1.0), px(40.0)])` | `row_definitions("Auto,*,40")` | [Layout]({{BASE}}/design/layout/) |
+| Grid rows and columns | `row_definitions([auto(), star(1.0), px(40.0)])` | `row_definitions("Auto,*,40")` | [Layout]({{BASE}}/concepts/layout/) |
 | Path geometry | `path!("M0 0L10 10z")`, `path_data()` | `Geometry::parse(..)` | [Patterns]({{BASE}}/declarative/patterns/) |
 | Key gesture | `ctrl(KeyCode::S).shift()` | `KeyGesture::parse("Ctrl+Shift+S")` | [Patterns]({{BASE}}/declarative/patterns/) |
 | Transform | `translate(10.0, 5.0).rotate(45.0)` | `TransformOperations::parse(..)` | [Patterns]({{BASE}}/declarative/patterns/) |
 | Shadow, effect | `shadow(0.0, 2.0, 4.0, color)`, `blur(5.0)` | `BoxShadows::parse(..)`, `Effect::parse(..)` | [Patterns]({{BASE}}/declarative/patterns/) |
 | Brush | `rgb(0x1E293B)`, `linear_gradient(..)` | `"#1E293B"` | [Patterns]({{BASE}}/declarative/patterns/) |
-| Binding to a view model | `Person::NAME.two_way()` | a `Binding` with a path | [Binding]({{BASE}}/guides/binding/) |
+| Binding to a view model | `Person::NAME.two_way()` | a `Binding` with a path | [Binding]({{BASE}}/concepts/binding/) |
 | Route | `#[derive(Route)]`, `navigate_to(&route)` | `route("/people/:id", ..)` | [Navigation]({{BASE}}/guides/navigation/) |
-| Resource reference | `.dynamic_resource(property, keys::Name)` | the same with `"Name"` | [Themes]({{BASE}}/design/themes/) |
-| Control theme, dictionary | `control_theme::<T>()`, `resource_dictionary()` | XAML | [Custom controls]({{BASE}}/design/custom-controls/) |
+| Resource reference | `.dynamic_resource(property, keys::Name)` | the same with `"Name"` | [Themes]({{BASE}}/concepts/styling/) |
+| Control theme, dictionary | `control_theme::<T>()`, `resource_dictionary()` | XAML | [Custom controls]({{BASE}}/catalog/custom-controls/) |
 
 ## Pick a property update pattern
 
@@ -142,7 +142,7 @@ Keep application records and durable services outside transient view state. When
 - [Components and hooks]({{BASE}}/declarative/components/): state across runs, effects, context, the reconciler.
 - [Lists, async data, and routing]({{BASE}}/declarative/patterns/): keyed lists, `use_future`, error boundaries, the router.
 - [Styles, themes, and motion]({{BASE}}/declarative/styling/), and [components with XAML]({{BASE}}/declarative/xaml-interop/).
-- [Arrange controls]({{BASE}}/design/layout/) and [load data without blocking]({{BASE}}/guides/async/).
+- [Arrange controls]({{BASE}}/concepts/layout/) and [load data without blocking]({{BASE}}/guides/async/).
 - Explore [SevenGuis](https://github.com/wieslawsoltes/FerroUI/tree/{{COMMIT}}/samples/SevenGuis) for equivalent builder, macro, and hook implementations of the seven 7GUIs tasks.
 
 ## Public APIs and controls

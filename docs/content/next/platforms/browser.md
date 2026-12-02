@@ -27,7 +27,7 @@ A browser module renders with Skia by default. To build a module that links no S
 ferroui-browser = { version = "=0.6.0", default-features = false, features = ["vello"] }
 ```
 
-`ferroui-browser` needs one of its `skia` or `vello` features. When default features are off, for example through a workspace dependency declared with `default-features = false`, name one explicitly. The media browser crates (`ferroui-media-browser`, `ferroui-media-video-browser`, `ferroui-media-camera-browser`) have the same two features. In a page, Vello draws effects, lighting, shadows, 3D scenes, and video frames on the GPU through WebGL2. From the FerroUI repository, `scripts/build-browser.sh --no-default-features` builds a module with Vello alone.
+`ferroui-browser` needs one of its `skia` or `vello` features. When default features are off, for example through a workspace dependency declared with `default-features = false`, name one explicitly. The media browser crates (`ferroui-media-browser`, `ferroui-media-video-browser`, `ferroui-media-camera-browser`) have the same two features. In a page, Vello draws effects, lighting, shadows, 3D scenes, and video frames on the GPU through WebGL2. From the FerroUI repository, `scripts/build-browser.sh --no-default-features` builds a module with Vello alone. See [Vello]({{BASE}}/rendering/vello/#browser-applications-without-skia).
 
 ## Host a view
 
@@ -35,13 +35,17 @@ The host creates the generated module, attaches it to `FerroExports`, then invok
 
 The view of that lifetime is a control, written in XAML or in declarative Rust. A component becomes a control with `ComponentHost::with_view(|| rsx! { App {} })`, which the lifetime can show like any other content; `launch` itself is the desktop entry point. The controls a component creates are the same in the browser as on the desktop.
 
+## Fonts
+
+A browser has no system fonts that the renderer can read. Register the fonts the application uses: an embedded collection such as the Inter family (`with_inter_font`), files the host page provides, or [web fonts]({{BASE}}/text/fonts/#web-fonts) loaded with `@font-face`. Include fonts for every script the application shows.
+
 ## Threads
 
 The default build does not require cross-origin isolation. The optional threaded renderer uses browser workers and requires the appropriate browser capabilities and isolation. GitHub Pages cannot set arbitrary response headers; the catalog has a service-worker-assisted isolation path. Documentation examples use the non-threaded mode to avoid reloading the documentation shell.
 
 ## Size and startup
 
-Load the runtime only when a visitor needs it. Share modules between examples, keep optional assets out of the initial module, and measure compressed transfer size and startup separately. Browser graphics modules are substantial; a tiny HTML host does not imply a tiny download.
+See [binary size]({{BASE}}/performance/size/#browser-modules) for the browser profile and the settings that make a module smaller. Load the runtime only when a visitor needs it. Share modules between examples, keep optional assets out of the initial module, and measure compressed transfer size and startup separately. Browser graphics modules are substantial; a tiny HTML host does not imply a tiny download.
 
 ## Limitations
 
@@ -62,4 +66,4 @@ Use the [browser catalog host](https://github.com/wieslawsoltes/FerroUI/tree/{{C
 
 ## Browser media
 
-The [media guide]({{BASE}}/ecosystem/media/) explains which controls need browser providers and what to verify on a deployed page. Test camera consent and start/stop from your own host in a secure context, such as HTTPS or localhost. The documentation playground does not start media devices.
+The [media guide]({{BASE}}/catalog/media/) explains which controls need browser providers and what to verify on a deployed page. Test camera consent and start/stop from your own host in a secure context, such as HTTPS or localhost. The documentation playground does not start media devices.

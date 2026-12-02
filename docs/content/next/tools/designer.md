@@ -46,5 +46,5 @@ A preview is most useful when it preserves the application's actual types. Do no
 ## Relevant public controls and guides
 
 - [Grid]({{BASE}}/controls/reference/grid/), [StackPanel]({{BASE}}/controls/reference/stackpanel/), and [TextBox]({{BASE}}/controls/reference/textbox/) — common form building blocks.
-- [XAML syntax]({{BASE}}/xaml/overview/), [resources]({{BASE}}/xaml/resources/), and [layout]({{BASE}}/design/layout/).
+- [XAML syntax]({{BASE}}/xaml/overview/), [resources]({{BASE}}/concepts/resources/), and [layout]({{BASE}}/concepts/layout/).
 - [Testing]({{BASE}}/tools/testing/) — verify the result outside the designer.

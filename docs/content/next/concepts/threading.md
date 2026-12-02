@@ -1,0 +1,82 @@
+---
+title: "Threads and the dispatcher"
+description: "The UI thread, the dispatcher and its priorities, futures on the dispatcher, timers, work on other threads, and the render thread."
+---
+
+FerroUI has one UI thread per application. Controls, their properties, bindings, and view models that controls bind to belong to that thread. The dispatcher of the UI thread runs everything that touches them: input, layout, rendering, bindings, timers, and your own jobs and futures.
+
+## The rule
+
+Read and write controls only on the UI thread. Do work that blocks, such as file and network I/O or heavy computation, somewhere else, and bring its result back to the UI thread as plain data. A handler that blocks the UI thread freezes input, layout, and the next frame together.
+
+`Dispatcher::ui_thread().check_access()` tells whether the current thread is the UI thread; `verify_access()` panics when it is not, which is useful in debug assertions.
+
+## Post a job to the UI thread
+
+From any thread, `post` queues a closure on the UI thread at a priority. The closure must be `Send`, so it carries data, not controls:
+
+```rust
+use ferroui_base::threading::{Dispatcher, DispatcherPriority};
+
+let message = String::from("Download finished");
+Dispatcher::ui_thread().post(
+    move || show_status(&message),
+    DispatcherPriority::NORMAL,
+);
+```
+
+`show_status` stands for application code that runs on the UI thread and updates a view model or a control. `invoke_async` does the same and returns an operation that can be awaited, aborted, or re-prioritized.
+
+## Priorities
+
+The dispatcher runs the highest-priority job first. From highest to lowest: `SEND`, `NORMAL`, `DATA_BIND`, `RENDER`, `LOADED`, `INPUT`, `BACKGROUND`, and the idle priorities (`CONTEXT_IDLE`, `APPLICATION_IDLE`, `SYSTEM_IDLE`). Most application work uses `NORMAL`; use `BACKGROUND` for work that should wait until input and rendering are done.
+
+## Futures on the dispatcher
+
+Asynchronous Rust code runs on the UI thread as a future driven by the dispatcher. `spawn_local` queues the future; `start_local` polls it at once, until its first `await`. Both are called on the UI thread and return a `JoinHandle` that can be awaited for the result or aborted; dropping the handle lets the task continue. From another thread, `spawn` takes a `Send` closure that makes the future on the UI thread.
+
+```rust
+use ferroui_base::threading::Dispatcher;
+
+let task = Dispatcher::ui_thread().spawn_local(async move {
+    let results = service.search(query).await;
+    apply_results(results);
+});
+let cancel = task.abort_handle();
+// Keep `cancel` with the view and call `cancel.abort()` when the view closes.
+```
+
+A future spawned from a dispatcher job continues at that job's priority after each `await`. The future runs on the UI thread, so it may touch controls between awaits, but a blocking call inside it still blocks the UI thread. In a component, `use_future` runs a future that restarts when its dependencies change; see [lists, async data & routing]({{BASE}}/declarative/patterns/).
+
+## Work on another thread
+
+Run blocking work on a worker and await its result on the UI thread. `ferroui_system::threading::tasks::run` runs a `Send` closure on a new thread and resolves on the thread that started it:
+
+```rust
+use ferroui_system::{threading::tasks, ObservableError};
+
+async fn total(values: Vec<u64>) -> Result<u64, ObservableError> {
+    tasks::run(move || Ok(values.into_iter().sum::<u64>())).await
+}
+```
+
+The closure and its data must be `Send`: do not move a `Ref` to a control, an `Rc` view model, or a service provider into it. See [async work]({{BASE}}/guides/async/) for cancellation, progress, and stale results.
+
+## Timers
+
+`DispatcherTimer` raises its `tick` on the UI thread at an interval. `DispatcherTimer::run(action, interval, priority)` repeats while the action returns `true`, and `run_once` runs once after the interval; both return a `Subscription` that stops the timer when dropped.
+
+## Thread-local state
+
+Property definitions, class registrations, styles, the reactive schedulers, and the service locator of ReactiveUI are per thread, because the object model is reference counted and single-threaded. An application has one UI thread; a test can create its own.
+
+## The render thread
+
+On the desktop, frames are drawn on a render thread that the framework owns. The UI thread lays out, records the drawing of changed visuals, and commits a batch; the render thread composes and draws it. Application code never runs on the render thread, and nothing in the public API needs to be thread-safe for it. Composition animations, which run on the render thread, are defined on the UI thread and handed over in a batch. See [the compositor]({{BASE}}/concepts/compositor/).
+
+## Public APIs
+
+- [`Dispatcher`]({{BASE}}/api/ferroui-base/threading/struct-dispatcher/) — `ui_thread`, `post`, `invoke_async`, `spawn_local`, `start_local`, `check_access`.
+- [`DispatcherPriority`]({{BASE}}/api/ferroui-base/threading/struct-dispatcherpriority/) — job priorities.
+- [`JoinHandle`]({{BASE}}/api/ferroui-system/task/struct-joinhandle/) — the outcome of a future.
+- [`DispatcherTimer`]({{BASE}}/api/ferroui-base/threading/struct-dispatchertimer/) — timers on the UI thread.

@@ -13,6 +13,11 @@ const content=JSON.parse(await fs.readFile(path.join(dist,'agents/content.json')
 const symbols=JSON.parse(await fs.readFile(path.join(dist,'agents/symbols.json'),'utf8'));
 const excluded=new Set(JSON.parse(await fs.readFile(path.join(site,'.cache/excluded-api.json'),'utf8')).map(p=>p.id));
 const knownRoutes=new Set(JSON.parse(await fs.readFile(path.join(dist,'agents/routes.json'),'utf8')));
+const redirects=JSON.parse(await fs.readFile(path.join(dist,'agents/redirects.json'),'utf8'));
+for(const [from,to] of Object.entries(redirects)){
+  if(!knownRoutes.has(to+'/'))errors.push(`Redirect to a missing page: ${from} -> ${to}`);
+  if(!await exists(path.join(dist,from,'index.html')))errors.push(`Missing redirect page: ${from}`);
+}
 const navigation=new Set(topicsFor(version).flatMap(group=>group.items.map(([,route])=>route+'/')));
 for(const page of content.pages){
   if(!['api','controls'].includes(page.section)&&!['home','topics/'].includes(page.id)&&!navigation.has(page.id))errors.push(`Authored page missing from topic navigation: ${page.id}`);

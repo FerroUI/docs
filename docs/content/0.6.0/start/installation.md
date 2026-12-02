@@ -69,7 +69,7 @@ Upgrading from 0.5? Read [what's new in 0.6]({{BASE}}/releases/whats-new/#migrat
 - [Create a project from a template]({{BASE}}/start/templates/), the quickest way to start your own application.
 - [Create your first application]({{BASE}}/start/first-application/) with a component, then the same screen in XAML.
 - [Learn the declarative API]({{BASE}}/declarative/overview/): builders, `rsx!`, and signals.
-- [Understand the application model]({{BASE}}/guides/architecture/).
+- [Understand the application model]({{BASE}}/concepts/application-model/).
 - [Build for the browser]({{BASE}}/platforms/browser/).
 
 ## Confirm your setup

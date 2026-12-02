@@ -42,7 +42,7 @@ Braces introduce a markup extension. `{Binding Name}` creates a binding instead 
 
 A Rust type being public is not enough to make it available to XAML. Register its framework and markup metadata, and register the relevant assembly/namespace information. The runtime loader and build-time compiler both rely on those declarations.
 
-Continue with [compilation and loading]({{BASE}}/xaml/compilation/) and [resources]({{BASE}}/xaml/resources/).
+Continue with [compilation and loading]({{BASE}}/xaml/compilation/) and [resources]({{BASE}}/concepts/resources/).
 
 ## Read a view as a control tree
 
@@ -50,7 +50,7 @@ In the first example, the `StackPanel` owns two children. `Spacing` affects the 
 
 The same tree in `rsx!` reads `StackPanel { spacing: 12.0, TextBlock { name: "Heading", text: "A real control tree" } Button { "Continue" } }`: property names become snake case, and attached properties keep their owner (`Grid.Row="1"` is `Grid.row: 1`).
 
-Try changing `Spacing` to `24` and the button's `Content` to “Save.” Use the [playground]({{BASE}}/start/playground/) to see the result. Then add a `TextBox` and follow the [binding guide]({{BASE}}/guides/binding/) to connect input to a value.
+Try changing `Spacing` to `24` and the button's `Content` to “Save.” Use the [playground]({{BASE}}/start/playground/) to see the result. Then add a `TextBox` and follow the [binding guide]({{BASE}}/concepts/binding/) to connect input to a value.
 
 ## Fix common markup mistakes
 

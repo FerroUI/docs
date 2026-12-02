@@ -65,6 +65,8 @@ For a release, add its full release commit to `releases` in `framework.json` and
 
 Lead with the task and its prerequisites. Explain the expected result and the likely failures. Link to the exact public API and control pages; implementation design records stay in the FerroUI repository. Add a new guide to `src/data/navigation.ts`; the verifier fails for an authored page that is missing from the navigation.
 
+When a page moves, record its old route in the version's `redirects.json` (`"old/route": "new/route"`). The export writes a small page at the old address that sends the reader on, the version picker follows the same map, and the verifier checks that every target exists. A diagram is inline SVG in an MDX page, inside `<figure class="diagram">` with a `<figcaption>`; the classes of `theme.css` (`box`, `accent`, `lane`, `arrow`, `small`, `label`) follow the light and dark themes, and the Markdown export keeps the caption. Describe the same content in the text after the figure.
+
 Add an example to the version's `examples.json` and use `<LiveSample id="..." />` in MDX. The same source feeds the editor, the runtime, the download, and the Markdown export. The editor accepts a bounded vocabulary of registered controls and resources; it cannot compile Rust or load external assets. Link to a complete FerroUI sample for native-only behavior.
 
 ## Publishing

@@ -3,7 +3,7 @@ title: "Create a project from a template"
 description: "Start a FerroUI application, control library, or cross-platform repository with the official templates, then add windows, controls, and resources."
 ---
 
-The [FerroUI templates](https://github.com/FerroUI/templates) create a working project in one command. They use [cargo-generate](https://github.com/cargo-generate/cargo-generate) and are the quickest way to start: each project already has its theme, build script, tests, and [build profiles]({{BASE}}/tools/build-profiles/).
+The [FerroUI templates](https://github.com/FerroUI/templates) create a working project in one command. They use [cargo-generate](https://github.com/cargo-generate/cargo-generate) and are the quickest way to start: each project already has its theme, build script, tests, and [build profiles]({{BASE}}/performance/build-profiles/).
 
 ## Create your first project
 
@@ -23,7 +23,7 @@ cargo run
 
 The generator asks for each option it needs. Leave out the template name to choose from a list. The first build downloads a prebuilt Skia and compiles HarfBuzz, so it takes longer than later builds.
 
-The single-crate templates depend on a published FerroUI release, so they do not include APIs that exist only on the development branch. At the time of the 0.6.0 release they still pin 0.5.0; to start on 0.6.0, change every FerroUI crate of the generated project to `=0.6.0` as described in [update FerroUI](#update-ferroui) and read [what's new in 0.6]({{BASE}}/releases/whats-new/#migrate-from-05).
+The single-crate templates depend on a published FerroUI release, so they do not include APIs that exist only on the development branch. They depend on FerroUI 0.6.0. When you move a generated project to a later release, change every FerroUI crate together as described in [update FerroUI](#update-ferroui).
 
 ## Choose a template
 
@@ -73,7 +73,7 @@ cargo run --profile fast-release  # try optimized code locally
 cargo build --profile dist        # build what you ship
 ```
 
-The shipped executable is in `target/dist/`. [Build profiles]({{BASE}}/tools/build-profiles/) explains what each profile does and when to keep unwinding.
+The shipped executable is in `target/dist/`. [Build profiles]({{BASE}}/performance/build-profiles/) explains what each profile does and when to keep unwinding.
 
 ## Add a window, control, or resources
 
@@ -150,4 +150,4 @@ git add FerroUI Cargo.toml Cargo.lock && git commit
 
 - [Your first application]({{BASE}}/start/first-application/) explains the code a template gives you.
 - [Choose controls]({{BASE}}/guides/choosing-controls/) to build the first screen.
-- [Build profiles]({{BASE}}/tools/build-profiles/) prepares the application for shipping.
+- [Build profiles]({{BASE}}/performance/build-profiles/) prepares the application for shipping.
