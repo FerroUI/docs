@@ -1,0 +1,61 @@
+---
+title: "Vello"
+description: "Render with Vello instead of Skia: the CPU, hybrid, and GPU modes, desktop and browser builds without Skia, and what to check before shipping."
+---
+
+`ferroui-vello` renders with the renderers of the Vello project: a CPU renderer, a hybrid renderer that prepares on the CPU and rasterizes on the GPU, and a GPU compute renderer. An application built with Vello links no Skia, on the desktop and in the browser. Vello is an alternative to the default Skia renderer; its state for this version is on the [status page]({{BASE}}/overview/status/#renderers).
+
+## The three modes
+
+| Mode | Renderer | Needs | Feature |
+| --- | --- | --- | --- |
+| CPU | `vello_cpu` | Nothing | `vello` |
+| Hybrid | `vello_gpu` | wgpu without compute shaders, or WebGL2 in the browser | `vello-hybrid` |
+| GPU | `vello` | wgpu with compute shaders: Metal, Vulkan, or Direct3D 12 | `vello-gpu` |
+
+`VelloOptions::rendering_modes` sets the order in which the modes are tried; the default is hybrid, then GPU, then CPU, among the modes the build includes. A window is drawn in the first mode its device supports. Bitmaps, render targets in memory, and the headless platform draw in the CPU mode, which is deterministic and needs no device.
+
+## Desktop applications without Skia
+
+Select a Vello feature instead of Skia. With the declarative API:
+
+```toml
+[dependencies]
+ferroui-view = { version = "=0.6.0", features = ["vello-gpu"] }
+```
+
+With the desktop crate:
+
+```toml
+[dependencies]
+ferroui-desktop = { version = "=0.6.0", default-features = false, features = ["vello-gpu"] }
+```
+
+`use_platform_detect` (and `launch` in `ferroui-view`) then installs Vello with HarfBuzz. The FerroUI samples build either way, for example `cargo run -p hello-world-hooks --no-default-features --features vello-gpu`.
+
+## Browser applications without Skia
+
+In the browser, Vello draws in the hybrid mode on WebGL2 with `vello_gpu`'s own WebGL renderer, or in the CPU mode into a 2D canvas. Build a module without Skia with the `browser-vello` feature of the facade, or with `ferroui-browser` and its `vello` feature:
+
+```toml
+[dependencies]
+ferroui-browser = { version = "=0.6.0", default-features = false, features = ["vello"] }
+```
+
+A module built with both renderers chooses at start with `BrowserPlatformOptions::renderer` (`BrowserRenderer::Skia` or `BrowserRenderer::Vello`). The media browser crates have the same `skia` and `vello` features. The GPU mode needs WebGPU, which the Emscripten target does not offer, so a browser build uses the hybrid and CPU modes.
+
+On WebGL2, Vello draws on the GPU what a user interface needs beyond paths: color matrix layers, lighting, blend modes and other two-source pixel operations, matrix convolution, luminance masks, shader effects, box shadows, 3D scenes, video and camera frames, and page transitions. For example, a lit scene with 12 lights takes 3.2 ms a frame in WebGL2 in headless Chrome against 135.6 ms in the CPU mode, and a box shadow scene draws its frames in a median 5.4 ms on the GPU against 17.2 ms on the CPU.
+
+## Text, fonts, and effects
+
+Text is shaped by HarfBuzz, as with Skia, and glyph metrics come from the base library's font tables, so layout is the same under either renderer. On the desktop, fonts come from the system through `fontique`; in the browser there are no system fonts, and the application registers its fonts, as it does with Skia. Custom shader effects provide WGSL for Vello beside SkSL for Skia; for WebGL2 the build translates it ahead of time. See [effects and materials]({{BASE}}/theming/effects/#write-your-own-effect).
+
+## Before you ship with Vello
+
+Compare the pictures and frame times of your heaviest screens with Skia on your target platforms. The [Vello backend record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/vello-backend.md) lists what each mode draws, the measured differences from Skia, and the open work, and the [Vello performance record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/vello-performance.md) has the frame time comparisons.
+
+## Public APIs
+
+- [`ferroui-vello`]({{BASE}}/api/ferroui-vello/) — `VelloApplicationExtensions::use_vello`, `VelloOptions`, `VelloRenderingMode`.
+- [`BrowserPlatformOptions`]({{BASE}}/api/ferroui-browser/struct-browserplatformoptions/) — the browser renderer.
+- [Choose a renderer]({{BASE}}/rendering/overview/).
