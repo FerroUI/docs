@@ -1,0 +1,133 @@
+---
+title: "Architecture"
+description: "The layers of FerroUI, how a property change becomes pixels on the screen, and which crates implement each layer."
+---
+
+FerroUI is a stack of layers with narrow contracts between them. An application talks to the upper layers: views, controls, themes, and bindings. The lower layers, the compositor and the platform and rendering backends, are selected once when the application starts and are the same for every view.
+
+## The layers
+
+<figure class="diagram">
+<svg viewBox="0 0 760 392" role="img" aria-labelledby="layers-title layers-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="layers-title">The layers of FerroUI</title>
+<desc id="layers-desc">From top to bottom: the application; the declarative Rust layer and XAML; themes; controls; the base library with properties, layout, input, styling, and binding; the compositor; and, side by side at the bottom, rendering backends and platform backends.</desc>
+<rect class="accent" x="10" y="10" width="740" height="46" rx="8"/>
+<text class="label" x="24" y="31">Your application</text>
+<text class="small" x="24" y="47">Views, view models, services, resources</text>
+<rect class="box" x="10" y="64" width="366" height="46" rx="8"/>
+<text class="label" x="24" y="85">Declarative Rust</text>
+<text class="small" x="24" y="101">Builders, rsx!, signals, components: ferroui-view</text>
+<rect class="box" x="384" y="64" width="366" height="46" rx="8"/>
+<text class="label" x="398" y="85">XAML</text>
+<text class="small" x="398" y="101">Compiled or loaded, x:Bind: ferroui-markup-xaml, ferroui-build</text>
+<rect class="box" x="10" y="118" width="740" height="46" rx="8"/>
+<text class="label" x="24" y="139">Themes</text>
+<text class="small" x="24" y="155">WinUI 3, Fluent, Material 3 Expressive, macOS 26, Simple: control themes, templates, resources</text>
+<rect class="box" x="10" y="172" width="740" height="46" rx="8"/>
+<text class="label" x="24" y="193">Controls</text>
+<text class="small" x="24" y="209">The control set, the application model, automation peers; TreeDataGrid, charts, repeater, inking, media, 3D, editor</text>
+<rect class="box" x="10" y="226" width="740" height="46" rx="8"/>
+<text class="label" x="24" y="247">Base library</text>
+<text class="small" x="24" y="263">Objects and properties, trees, routed events, input, layout, styling, resources, binding, animation, text</text>
+<rect class="box" x="10" y="280" width="740" height="46" rx="8"/>
+<text class="label" x="24" y="301">Compositor</text>
+<text class="small" x="24" y="317">Composition visuals on the UI thread, the server compositor on the render thread, effects, animations</text>
+<rect class="box" x="10" y="334" width="366" height="46" rx="8"/>
+<text class="label" x="24" y="355">Rendering backends</text>
+<text class="small" x="24" y="371">Skia, Vello, Quartz, Direct2D; HarfBuzz text shaping</text>
+<rect class="box" x="384" y="334" width="366" height="46" rx="8"/>
+<text class="label" x="398" y="355">Platform backends</text>
+<text class="small" x="398" y="371">macOS, Windows, X11, Wayland, framebuffer, iOS, Android, browser</text>
+</svg>
+<figcaption>The layers of FerroUI, from the application down to the rendering and platform backends.</figcaption>
+</figure>
+
+From the top:
+
+- **Your application** holds views, view models, services, and resources. It chooses a theme, a platform, and a renderer on its application builder, or lets `launch` and `use_platform_detect` choose the defaults.
+- **Declarative Rust and XAML** are two ways to build the same control tree. The declarative layer mounts elements and patches them when state changes; the XAML compiler turns markup into Rust code that creates and populates controls. Neither has controls of its own.
+- **Themes** are compiled XAML: a control theme and a template for every control, with resources for light, dark, and high contrast variants. An application links only the parts of a theme its views use.
+- **Controls** are classes on the object model: `Button`, `TextBox`, `ListBox`, `Window`, and the rest, with their automation peers. Control libraries such as the TreeDataGrid or the charts are separate crates on the same base.
+- **The base library** (`ferroui-base`) is the object model: properties with priorities, the logical and visual trees, routed events, input and focus, layout, styling, resources, data binding, animation, text layout, and the drawing API.
+- **The compositor** turns what the visuals drew into a tree of composition visuals, commits it in batches, and draws each frame on a render thread.
+- **Rendering backends** implement the drawing contracts on a graphics library, and **platform backends** implement windows, input, and the graphics surface on an operating system.
+
+The upper layers never name a backend. A control draws through `DrawingContext`, and a window asks the platform for its implementation through the contracts of `ferroui-base`, so the same control runs on every backend.
+
+## How a frame is produced
+
+<figure class="diagram">
+<svg viewBox="0 0 760 252" role="img" aria-labelledby="frame-title frame-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="frame-title">From a property change to pixels</title>
+<desc id="frame-desc">On the UI thread: a property changes, the change invalidates measure, arrange, or rendering, the layout pass measures and arranges, visuals record their drawing, and the compositor commits a batch. On the render thread: the server compositor applies the batch and the rendering backend draws and presents the frame.</desc>
+<defs><marker id="frame-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+<text class="label" x="14" y="20">UI thread</text>
+<rect class="lane" x="6" y="28" width="748" height="96" rx="10"/>
+<rect class="box" x="18" y="46" width="128" height="62" rx="8"/>
+<text class="label" x="30" y="70">Change</text>
+<text class="small" x="30" y="90">A property is set</text>
+<rect class="box" x="166" y="46" width="128" height="62" rx="8"/>
+<text class="label" x="178" y="70">Invalidate</text>
+<text class="small" x="178" y="90">Measure, arrange, visual</text>
+<rect class="box" x="314" y="46" width="128" height="62" rx="8"/>
+<text class="label" x="326" y="70">Layout</text>
+<text class="small" x="326" y="90">Measure, then arrange</text>
+<rect class="box" x="462" y="46" width="128" height="62" rx="8"/>
+<text class="label" x="474" y="70">Record</text>
+<text class="small" x="474" y="90">Visuals draw render data</text>
+<rect class="accent" x="610" y="46" width="132" height="62" rx="8"/>
+<text class="label" x="622" y="70">Commit</text>
+<text class="small" x="622" y="90">A batch of changes</text>
+<line class="arrow" x1="146" y1="77" x2="164" y2="77" marker-end="url(#frame-arrow)"/>
+<line class="arrow" x1="294" y1="77" x2="312" y2="77" marker-end="url(#frame-arrow)"/>
+<line class="arrow" x1="442" y1="77" x2="460" y2="77" marker-end="url(#frame-arrow)"/>
+<line class="arrow" x1="590" y1="77" x2="608" y2="77" marker-end="url(#frame-arrow)"/>
+<text class="label" x="14" y="150">Render thread</text>
+<rect class="lane" x="6" y="158" width="748" height="84" rx="10"/>
+<rect class="accent" x="610" y="170" width="132" height="62" rx="8"/>
+<text class="label" x="622" y="194">Compose</text>
+<text class="small" x="622" y="214">Server compositor</text>
+<rect class="box" x="462" y="170" width="128" height="62" rx="8"/>
+<text class="label" x="474" y="194">Draw, present</text>
+<text class="small" x="474" y="214">Rendering backend</text>
+<line class="arrow" x1="676" y1="108" x2="676" y2="168" marker-end="url(#frame-arrow)"/>
+<line class="arrow" x1="610" y1="201" x2="592" y2="201" marker-end="url(#frame-arrow)"/>
+</svg>
+<figcaption>A property change travels through invalidation, layout, and recording on the UI thread; the render thread composes and draws the committed frame.</figcaption>
+</figure>
+
+1. **A property changes.** A binding, a handler, an animation, or a style sets a value. The property system resolves the effective value from its sources and raises a change notification only when the effective value changes.
+2. **The change invalidates what depends on it.** A property registered as affecting measure, arrange, or rendering marks the control: `invalidate_measure`, `invalidate_arrange`, or `invalidate_visual`. The layout manager queues the control, and the renderer marks the visual dirty. Nothing is laid out or drawn yet, so a burst of changes costs one frame.
+3. **The frame starts on the UI thread.** The media context runs the work of one frame: it advances the animation clock, runs the layout pass, and runs the callbacks that must happen just before rendering.
+4. **Layout measures and arranges.** Each queued control is measured with the space its parent offers, then arranged in its final rectangle. Only invalid branches are visited.
+5. **Visuals record their drawing.** Each dirty visual runs its `render` override against a `DrawingContext`, which records the drawing as render data of its composition visual. Recording draws nothing.
+6. **The compositor commits a batch.** The changes of the frame, new render data, transforms, opacity, clips, and effects, become one batch handed to the server compositor.
+7. **The render thread draws.** The server compositor applies the batch, computes the dirty region, runs composition animations, and has the rendering backend draw the visible tree into the window's surface and present it.
+
+On the desktop the server compositor runs on a render thread, so the UI thread is free for input while a frame is drawn. In the browser the page renders on its main thread by default, and an opt-in threaded build renders from a worker. The [compositor]({{BASE}}/overview/internals/#the-visual-tree-the-compositor-and-the-render-thread) section of the internals page describes the split in detail.
+
+## How the crates map to the layers
+
+| Layer | Crates |
+| --- | --- |
+| Application entry | `ferroui` (the facade with a prelude and features), `ferroui-desktop` (platform detection with the default renderer) |
+| Declarative Rust | `ferroui-view`, `ferroui-view-macros` |
+| XAML | `ferroui-markup`, `ferroui-markup-xaml`, `ferroui-markup-xaml-loader`, `ferroui-build`, `ferroui-build-scan`, `xamlx`, `ferroui-markup-xaml-winui` |
+| Themes | `ferroui-themes-winui`, `ferroui-themes-fluent`, `ferroui-themes-material`, `ferroui-themes-macos`, `ferroui-themes-simple`, `ferroui-fonts-inter` |
+| Controls | `ferroui-controls`, `ferroui-dialogs`, `ferroui-controls-treedatagrid`, `ferroui-controls-charts`, `ferroui-controls-livecharts`, `ferroui-controls-color-picker`, `ferroui-controls-repeater`, `ferroui-controls-inking`, `ferroui-edit`, `ferroui-media3d`, the media control crates, and the WinUI control crates (`ferroui-controls-flip-view`, `-items-view`, `-teaching-tip`, `-password-box`, `-split-menu`, `-icons`) |
+| Base library | `ferroui-base`, `ferroui-system` |
+| Rendering and text | `ferroui-skia`, `ferroui-vello`, `ferroui-quartz`, `ferroui-direct2d`, `ferroui-harfbuzz`, `ferroui-render3d`, and the graphics contracts `ferroui-metal`, `ferroui-opengl`, `ferroui-vulkan` |
+| Platforms | `ferroui-native` (macOS), `ferroui-win32`, `ferroui-winui`, `ferroui-x11`, `ferroui-wayland`, `ferroui-linuxframebuffer`, `ferroui-freedesktop`, `ferroui-ios`, `ferroui-android`, `ferroui-browser`, `ferroui-headless`, `ferroui-headless-vnc` |
+| Libraries beside the stack | Reactive and MVVM (`ferroui-reactive`, `ferroui-dynamic-data`, `ferroui-reactiveui`, `ferroui-reactiveui-controls`, `ferroui-splat`, `ferroui-dependency-injection`), behaviors (`ferroui-xaml-behaviors` and its parts), localization (`ferroui-protranslate` and its parts), text (`ferroui-pretext`, `ferroui-fonts-web`), tools (`ferroui-diagnostics`, `ferroui-devtools`, `ferroui-mcp`, `ferroui-hot-reload`, the designer crates) |
+
+The reactive, dependency injection, and localization core crates do not depend on the user interface, so view models and services built on them are tested without a window. The [crate index]({{BASE}}/reference/crates/) lists every package by purpose, and the [API reference]({{BASE}}/api/) documents each one.
+
+## Selecting backends
+
+An application selects its platform and renderer on the application builder. `use_platform_detect` from `ferroui-desktop` picks the windowing backend of the operating system and the renderer that the crate's features select: Skia by default, Vello with the `vello` features, Quartz on macOS with `quartz`, and Direct2D on Windows with `direct2d`. The declarative entry point `ferroui_view::launch` calls it for you. A mobile or browser host names its platform crate instead: `ferroui-ios`, `ferroui-android`, or `ferroui-browser`.
+
+## Continue
+
+- [Inside the framework]({{BASE}}/overview/internals/): the property system, events, layout, styling, the compositor, backends, text, threading, and size design.
+- [Programming patterns]({{BASE}}/overview/patterns/).
+- [Application model]({{BASE}}/concepts/application-model/).

@@ -1,0 +1,20 @@
+{
+ "design/accessibility": "accessibility/overview",
+ "design/custom-controls": "catalog/custom-controls",
+ "design/layout": "concepts/layout",
+ "design/themes": "concepts/styling",
+ "ecosystem/behaviors": "behaviors/overview",
+ "ecosystem/charts": "catalog/charts",
+ "ecosystem/dependency-injection": "reactive/dependency-injection",
+ "ecosystem/dock": "catalog/dock",
+ "ecosystem/localization": "localization/overview",
+ "ecosystem/media": "catalog/media",
+ "ecosystem/overview": "reference/crates",
+ "ecosystem/prepared-text": "text/prepared-text",
+ "ecosystem/treedatagrid": "catalog/treedatagrid",
+ "guides/architecture": "concepts/application-model",
+ "guides/binding": "concepts/binding",
+ "tools/build-profiles": "performance/build-profiles",
+ "tools/performance": "performance/measure",
+ "xaml/resources": "concepts/resources"
+}

@@ -49,7 +49,7 @@ Register the application's types before loading markup. Give the view the model 
 </StackPanel>
 ```
 
-Typing should change the model and the second label. If it does not, check `DataContext`, the registered getter/setter, and `SearchText` notifications in that order. The [binding guide]({{BASE}}/guides/binding/) includes a runnable named-control example to isolate binding behavior from model registration.
+Typing should change the model and the second label. If it does not, check `DataContext`, the registered getter/setter, and `SearchText` notifications in that order. The [binding guide]({{BASE}}/concepts/binding/) includes a runnable named-control example to isolate binding behavior from model registration.
 
 ## 3. Initialize ReactiveUI with the application
 
@@ -73,7 +73,7 @@ If the markup uses reactive controls, also call `ferroui_reactiveui_controls::re
 | Need | Use | Next guide |
 | --- | --- | --- |
 | A Save or Search action | `ReactiveCommand`, adapted for a control's `Command` property | [Commands]({{BASE}}/guides/commands/) |
-| A value calculated from other properties | `when_any_value` and `to_property` | [Binding]({{BASE}}/guides/binding/) |
+| A value calculated from other properties | `when_any_value` and `to_property` | [Binding]({{BASE}}/concepts/binding/) |
 | A filtered or sorted list | `SourceCache` and a notifying output collection | [Collections]({{BASE}}/guides/collections/) |
 | A request that completes later | A task, loading/error state, and cancellation | [Async work]({{BASE}}/guides/async/) |
 | A view chosen from a view-model type | View registration and `ViewModelViewHost` | [Navigation]({{BASE}}/guides/navigation/) |
@@ -92,7 +92,7 @@ A component mounted under a view with a data context reads it with `use_data_con
 
 ## Bind a view model from builders
 
-For a view model used from Rust views, `#[derive(ViewModel)]` declares each property once, and `Person::NAME.two_way()` binds it with no path text. See [typed bindings]({{BASE}}/guides/binding/). A ReactiveUI view model keeps its own setters and binds with `ModelProperty::with_raised_name`, whose name the compiler cannot check.
+For a view model used from Rust views, `#[derive(ViewModel)]` declares each property once, and `Person::NAME.two_way()` binds it with no path text. See [typed bindings]({{BASE}}/concepts/binding/). A ReactiveUI view model keeps its own setters and binds with `ModelProperty::with_raised_name`, whose name the compiler cannot check.
 
 ## Run the complete application
 

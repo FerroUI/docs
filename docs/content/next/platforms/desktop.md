@@ -33,7 +33,7 @@ fn main() {
 
 `Editor` stands for the application's root component. An application written with XAML and an application class uses the same lifetime directly: the [HelloWorld entry point](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/HelloWorld/program.rs) (`cargo run -p hello-world`) calls `AppBuilder::configure`, selects the platform, and starts the classic desktop lifetime. Keep the application's initialization responsible for its theme and resources, then assign the main window when framework setup completes.
 
-`WinUITheme::new()` links every part of the theme. To link only the parts your views use, let the build script compute them and construct the theme with `WinUITheme::with_parts`; see [trim the theme of a Rust-only application]({{BASE}}/design/themes/#trim-the-theme-of-a-rust-only-application).
+`WinUITheme::new()` links every part of the theme. To link only the parts your views use, let the build script compute them and construct the theme with `WinUITheme::with_parts`; see [trim the theme of a Rust-only application]({{BASE}}/concepts/styling/#trim-the-theme-of-a-rust-only-application).
 
 For a two-window editor, use one shared service/model layer and give each `Window` its own view. Closing an auxiliary window should not accidentally discard shared documents. Choose and test the lifetime's shutdown behavior deliberately.
 
@@ -60,7 +60,7 @@ X11 is the default detected Linux desktop path; Wayland is an explicit choice in
 
 ## Package deliberately
 
-Ship with the `dist` profile, and define it in your own application: Cargo does not take profiles from a dependency. See [Build profiles]({{BASE}}/tools/build-profiles/). Bundle fonts and application resources under stable asset identities. Native library requirements depend on the selected platform and renderer; test the packaged application on a clean machine rather than only from the development checkout.
+Ship with the `dist` profile, and define it in your own application: Cargo does not take profiles from a dependency. See [Build profiles]({{BASE}}/performance/build-profiles/). Bundle fonts and application resources under stable asset identities. Native library requirements depend on the selected platform and renderer; test the packaged application on a clean machine rather than only from the development checkout.
 
 ## Native integrations
 

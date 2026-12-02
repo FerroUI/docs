@@ -87,13 +87,13 @@ let view = rsx! {
 The typed forms cover:
 
 - **Selectors:** `of::<Button>().class("accent").pressed()`, with `is_type`, `nesting`, `any`, `any_of`, and a method per declared pseudo-class. See [styles, themes & motion]({{BASE}}/declarative/styling/).
-- **Grid definitions:** `row_definitions([auto(), star(1.0), px(40.0)])`, which update existing definitions in place. See [layout]({{BASE}}/design/layout/).
+- **Grid definitions:** `row_definitions([auto(), star(1.0), px(40.0)])`, which update existing definitions in place. See [layout]({{BASE}}/concepts/layout/).
 - **Path geometry:** `path!("M...")` checks path data at compile time and keeps it as static data; `path_data()` builds a path from values.
 - **Setter values:** `ctrl(KeyCode::S)`, `translate(x, y).rotate(deg)`, `shadow(..)`, `blur(..)`, `drop_shadow(..)`, `rgb(..)`, `argb(..)`, `linear_gradient(..)`. See [patterns]({{BASE}}/declarative/patterns/).
-- **View model bindings:** `#[derive(ViewModel)]` declares accessors, change notification, and a typed property from one field, bound as `Person::NAME.two_way()`, with no reflection and no path text. See [data binding]({{BASE}}/guides/binding/).
+- **View model bindings:** `#[derive(ViewModel)]` declares accessors, change notification, and a typed property from one field, bound as `Person::NAME.two_way()`, with no reflection and no path text. See [data binding]({{BASE}}/concepts/binding/).
 - **Routes:** `#[derive(Route)]` with `#[route("/people/:id")]` checks the pattern against the fields at compile time; use it with `typed_route`, `navigate_to`, and `current_route`. See [navigation]({{BASE}}/guides/navigation/).
-- **Resource keys:** each theme crate has a generated `keys` module with the value type of each key, used as `.dynamic_resource(property, keys::Name)`. Theme trimming reads typed keys as exact roots. See [styles and themes]({{BASE}}/design/themes/).
-- **Control themes in Rust:** `control_theme::<T>()`, `control_template`, `.template_bind(..)`, and `resource_dictionary()` produce the same objects as compiled XAML. See [custom controls]({{BASE}}/design/custom-controls/).
+- **Resource keys:** each theme crate has a generated `keys` module with the value type of each key, used as `.dynamic_resource(property, keys::Name)`. Theme trimming reads typed keys as exact roots. See [styles and themes]({{BASE}}/concepts/styling/).
+- **Control themes in Rust:** `control_theme::<T>()`, `control_template`, `.template_bind(..)`, and `resource_dictionary()` produce the same objects as compiled XAML. See [custom controls]({{BASE}}/catalog/custom-controls/).
 
 [Components with XAML]({{BASE}}/declarative/xaml-interop/) has a table that maps each XAML form to its builder. The examples in these guides are compiled in the FerroUI repository's tests, so they follow the API.
 
@@ -181,7 +181,7 @@ When the user turns on a high contrast theme on Windows, or "Increase contrast" 
 - `ThemeVariant::set_high_contrast_variant` lets a theme of your own name the variant to use while high contrast is on.
 - `DefaultPlatformSettings::set_color_values` simulates the setting, which is useful in tests.
 
-Check your own templates and brushes in high contrast. A literal colour stays the same when the system changes its palette; a theme resource follows it. See [keyboard & accessibility]({{BASE}}/design/accessibility/#check-high-contrast).
+Check your own templates and brushes in high contrast. A literal colour stays the same when the system changes its palette; a theme resource follows it. See [keyboard & accessibility]({{BASE}}/accessibility/overview/#check-high-contrast).
 
 ## More WinUI
 
@@ -281,7 +281,7 @@ fn main() {
 }
 ```
 
-The declarative versions of hello world go from 31.8 MB to 19.4 MB (stripped, macOS), the size of the XAML version. An application that keeps `WinUITheme::new()` is unchanged. See [styles and themes]({{BASE}}/design/themes/#trim-the-theme-of-a-rust-only-application).
+The declarative versions of hello world go from 31.8 MB to 19.4 MB (stripped, macOS), the size of the XAML version. An application that keeps `WinUITheme::new()` is unchanged. See [styles and themes]({{BASE}}/concepts/styling/#trim-the-theme-of-a-rust-only-application).
 
 ## A security fix for masked text boxes
 
@@ -309,7 +309,7 @@ These numbers come from the release's changelog, measured on macOS on Apple sili
 - A style written as text no longer keeps every control: a declarative application went from 30.5 MB to 23.1 MB.
 - The declarative hello worlds with a trimmed theme went from 31.8 MB to 19.4 MB.
 
-Some costs were kept on purpose for these gains, such as one extra call in a boxed value comparison; the changelog lists them under "Known trades". See [performance & size]({{BASE}}/tools/performance/) to measure your own application.
+Some costs were kept on purpose for these gains, such as one extra call in a boxed value comparison; the changelog lists them under "Known trades". See [performance & size]({{BASE}}/performance/measure/) to measure your own application.
 
 ## Migrate from 0.5
 
@@ -353,6 +353,6 @@ Rebuild and open views whose styles reach into templates, because control theme 
 - **3D** covers the steps recorded as done in the 3D plan; ProGPU and browser WebGPU are not in this release.
 - **The C ABI and FerroRibbon are not published** to crates.io; build them from the repository.
 - **Partially ported controls.** `SwipeControl` lacks the execute expression and clip animation of its items, dismissal by a tap outside or a key, and touchpad panning. Several WinUI Gallery pages stay partial, with the reasons recorded.
-- **The project templates** still pin 0.5.0; see [project templates]({{BASE}}/start/templates/) for updating a generated project.
+- **The project templates** pinned 0.5.0 when 0.6.0 was released; they were moved to 0.6.0 the same day. See [project templates]({{BASE}}/start/templates/).
 
 See the [full changelog](https://github.com/wieslawsoltes/FerroUI/blob/v0.6.0/CHANGELOG.md), [versions and migration]({{BASE}}/releases/versions/), and the [release history]({{BASE}}/releases/history/).

@@ -21,7 +21,7 @@ fn main() {
 }
 ```
 
-FerroUI has themes for five design languages, each covering every control with light and dark variants: WinUI 3, Fluent, Material 3 Expressive, macOS 26, and Simple. See [styles and themes]({{BASE}}/design/themes/) for what a theme supplies.
+FerroUI has themes for five design languages, each covering every control with light and dark variants: WinUI 3, Fluent, Material 3 Expressive, macOS 26, and Simple. See [styles and themes]({{BASE}}/concepts/styling/) for what a theme supplies.
 
 ## Add styles with selectors
 
@@ -124,13 +124,13 @@ let card = border()
 - A key that does not exist does not compile, and neither does a key whose value does not convert to the property. A color key on a brush property becomes a brush.
 - `use_theme_resource(keys::Name)` reads a typed key in a component, which then runs again when it changes.
 - A key with no single value type (a converter, a template, a geometry) is checked as a key only. Use it through its text, `keys::Name.name()`.
-- Typed keys are exact roots of [theme trimming]({{BASE}}/design/themes/). Avoid `use keys::*`, which hides which keys the application names.
+- Typed keys are exact roots of [theme trimming]({{BASE}}/concepts/styling/). Avoid `use keys::*`, which hides which keys the application names.
 
 Text keys are the right form for a key from data or from a dictionary of your own.
 
 ## Write a control theme or a dictionary in Rust
 
-`control_theme::<T>()` and `resource_dictionary()` make the same objects as compiled XAML. See [custom controls]({{BASE}}/design/custom-controls/) for a templated control with its whole theme in Rust.
+`control_theme::<T>()` and `resource_dictionary()` make the same objects as compiled XAML. See [custom controls]({{BASE}}/catalog/custom-controls/) for a templated control with its whole theme in Rust.
 
 ```rust
 use ferroui_base::styling::ThemeVariant;
@@ -194,4 +194,4 @@ Flyouts are not controls, so they are made with their own API and given to `flyo
 - [`use_theme_variant`]({{BASE}}/api/ferroui-view/hooks/function-use_theme_variant/), [`use_resource`]({{BASE}}/api/ferroui-view/hooks/function-use_resource/), [`use_resource_as`]({{BASE}}/api/ferroui-view/hooks/function-use_resource_as/), and [`use_parent_property`]({{BASE}}/api/ferroui-view/hooks/function-use_parent_property/) — theme variant and resources.
 - [`transition`]({{BASE}}/api/ferroui-view/prelude/animation/function-transition/), [`transitions`]({{BASE}}/api/ferroui-view/prelude/animation/function-transitions/), [`animation`]({{BASE}}/api/ferroui-view/prelude/animation/function-animation/), and [`use_animation`]({{BASE}}/api/ferroui-view/prelude/animation/function-use_animation/) — motion.
 - [`Style`]({{BASE}}/api/ferroui-base/styling/struct-style/) and [`ThemeVariant`]({{BASE}}/api/ferroui-base/styling/struct-themevariant/) — the styling model shared with XAML.
-- [Styles and themes]({{BASE}}/design/themes/) and [resources]({{BASE}}/xaml/resources/) explain precedence and scope.
+- [Styles and themes]({{BASE}}/concepts/styling/) and [resources]({{BASE}}/concepts/resources/) explain precedence and scope.

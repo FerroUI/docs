@@ -63,7 +63,7 @@ Change a label in XAML and rebuild. Then introduce an unknown member and confirm
 - [`XamlLoadError`]({{BASE}}/api/ferroui-markup-xaml/struct-xamlloaderror/) — load diagnostics.
 - [`Build`]({{BASE}}/api/ferroui-build/struct-build/) — application build integration.
 - [TextBlock]({{BASE}}/controls/reference/textblock/) — the example root.
-- [Resources]({{BASE}}/xaml/resources/) and [binding]({{BASE}}/guides/binding/).
+- [Resources]({{BASE}}/concepts/resources/) and [binding]({{BASE}}/concepts/binding/).
 
 ## Migrate to compiled bindings by default
 

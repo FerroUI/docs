@@ -27,7 +27,11 @@ test('real WASM loads on demand and edited or invalid XAML has the correct lifec
  await expect(sample.frameLocator('iframe').locator('canvas').first()).toBeVisible();
  await sample.getByRole('button',{name:'Reset',exact:true}).click();
  await expect(sample.locator('.sample-error')).toBeHidden();
+ await page.goto('concepts/binding/');
+ await expect(page.getByRole('heading',{name:'Bind controls to application state'})).toBeVisible();
+ // A page that moved keeps its old address.
  await page.goto('guides/binding/');
+ await expect(page).toHaveURL(/\/concepts\/binding\/$/);
  await expect(page.getByRole('heading',{name:'Bind controls to application state'})).toBeVisible();
 });
 

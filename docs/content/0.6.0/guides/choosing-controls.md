@@ -26,7 +26,7 @@ Choose by the data and interaction you need, then customize appearance through s
 
 A custom template changes presentation while retaining the control's behavior. A custom control changes or extends behavior. Prefer the existing control when it already supplies the necessary input, focus, selection, and accessibility model.
 
-Browse the [complete control reference]({{BASE}}/controls/) or start with [layout]({{BASE}}/design/layout/).
+Browse the [complete control reference]({{BASE}}/controls/) or start with [layout]({{BASE}}/concepts/layout/).
 
 ## Example: choose controls for a search screen
 
@@ -34,10 +34,10 @@ Use a [TextBox]({{BASE}}/controls/reference/textbox/) for the query, a [Button](
 
 If every result needs aligned columns, editing, and sorting, consider [TreeDataGrid]({{BASE}}/controls/reference/treedatagrid/). If each result is a short title and subtitle, keep the simpler list with a data template.
 
-Continue with [binding]({{BASE}}/guides/binding/), [commands]({{BASE}}/guides/commands/), and [collections]({{BASE}}/guides/collections/) to connect these controls to the same model.
+Continue with [binding]({{BASE}}/concepts/binding/), [commands]({{BASE}}/guides/commands/), and [collections]({{BASE}}/guides/collections/) to connect these controls to the same model.
 
 ## Show an identity or page through results
 
 - Use [**PersonPicture**]({{BASE}}/api/ferroui-controls/struct-personpicture/) for a photo with initials or a placeholder as fallback. Give the adjacent person label meaningful text; an avatar alone is often ambiguous. See the [PersonPicture example](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/ControlCatalog/Pages/PersonPicturePage.xaml).
 - Use [**PagerControl**]({{BASE}}/api/ferroui-controls/struct-pagercontrol/) when results come in explicit pages. Set `NumberOfPages` and read or bind the zero-based `SelectedPageIndex`; load the page data in your model. A PagerControl does not retrieve data. See the [PagerControl example](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/ControlCatalog/Pages/PagerControlPage.xaml).
-- Use [media controls]({{BASE}}/ecosystem/media/) when the content needs playback, explicit camera capture, or live QR detection.
+- Use [media controls]({{BASE}}/catalog/media/) when the content needs playback, explicit camera capture, or live QR detection.

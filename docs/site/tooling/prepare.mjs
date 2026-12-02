@@ -199,7 +199,7 @@ for (const t of controls) {
   if (t.events.length) text += '\n## Events\n\n' + t.events.map((e) => `- \`${e}\``).join('\n') + '\n';
   if (c.accessibility) text += `\n## Keyboard and accessibility\n\n${c.accessibility}\n`;
   if (c.pitfalls) text += `\n## Common mistakes\n\n${c.pitfalls}\n`;
-  text += `\n## Related guidance\n\n- [Choose the right control](${base}/guides/choosing-controls/)\n- [Layout](${base}/design/layout/)\n- [Styles and themes](${base}/design/themes/)\n`;
+  text += `\n## Related guidance\n\n- [Choose the right control](${base}/guides/choosing-controls/)\n- [Layout](${base}/concepts/layout/)\n- [Styles and templates](${base}/concepts/styling/)\n- [Themes](${base}/theming/themes/)\n`;
   if (p) text += `- [Full Rust API](${base}/${p.url})\n`;
   if (!example) text += '\nThis reference describes the framework API. For platform-dependent controls, exercise the matching native sample before relying on browser behavior.\n';
   await write(path.join(docs, `controls/reference/${routeFor(t)}/index.${example ? 'mdx' : 'md'}`), text);

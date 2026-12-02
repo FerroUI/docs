@@ -62,4 +62,4 @@ Use the [browser catalog host](https://github.com/wieslawsoltes/FerroUI/tree/{{C
 
 ## Browser media
 
-The [media guide]({{BASE}}/ecosystem/media/) explains which controls need browser providers and what to verify on a deployed page. Test camera consent and start/stop from your own host in a secure context, such as HTTPS or localhost. The documentation playground does not start media devices.
+The [media guide]({{BASE}}/catalog/media/) explains which controls need browser providers and what to verify on a deployed page. Test camera consent and start/stop from your own host in a secure context, such as HTTPS or localhost. The documentation playground does not start media devices.

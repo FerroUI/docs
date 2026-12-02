@@ -58,7 +58,7 @@ Use rerendering when the tree naturally follows ordinary Rust branching. Use dir
 
 ## Adapt layout and async expectations
 
-A `Button` is a framework control, so CSS selectors and DOM event APIs do not apply. Use [styles]({{BASE}}/design/themes/) and [layout panels]({{BASE}}/design/layout/). Hooks and effects run synchronously with reactive updates; they are not React concurrent rendering or a worker pool.
+A `Button` is a framework control, so CSS selectors and DOM event APIs do not apply. Use [styles]({{BASE}}/concepts/styling/) and [layout panels]({{BASE}}/concepts/layout/). Hooks and effects run synchronously with reactive updates; they are not React concurrent rendering or a worker pool.
 
 Keep expensive work out of component bodies. Use `use_future` with `suspense` ([async data]({{BASE}}/declarative/patterns/)) or an application service, and show loading, empty, error, and success states. [Async work]({{BASE}}/guides/async/) explains thread ownership and stale results.
 
