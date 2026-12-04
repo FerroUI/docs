@@ -7,7 +7,7 @@ On Windows, `use_platform_detect` selects the Win32 platform, `ferroui-win32`. I
 
 ## Requirements
 
-Build with the MSVC toolchain. The default renderer uses ANGLE, which needs `libclang` at build time. The `vulkan` feature builds Skia from source. The [Direct2D renderer]({{BASE}}/rendering/native/#direct2d-on-windows) needs the Windows SDK's shader compiler.
+Build with the MSVC toolchain. The default renderer uses ANGLE, which needs `libclang` at build time. The `vulkan` feature builds Skia from source. The [Direct2D renderer]({{BASE}}/rendering/direct2d/) needs the Windows SDK's shader compiler.
 
 ## Rendering and composition
 

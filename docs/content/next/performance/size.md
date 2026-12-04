@@ -29,7 +29,7 @@ In 0.6.0, hello world in the `dist` profile is 15.92 MB on macOS (stripped), and
 | Depend only on the themes and libraries you use | A theme or library that is not named is not linked |
 | Leave developer tools and the run-time XAML loader out of the shipped build | They keep every unit of every theme and the tables of types |
 | `opt-level = "z"` for theme crates in `dist` | Compiled theme markup runs once at start-up and takes less space |
-| [Vello]({{BASE}}/rendering/vello/) or a [native renderer]({{BASE}}/rendering/native/) | No Skia: on Windows, HelloWorld with Direct2D is 31.98 % smaller than with Skia |
+| [Vello]({{BASE}}/rendering/vello/), [Quartz]({{BASE}}/rendering/quartz/), or [Direct2D]({{BASE}}/rendering/direct2d/) | No Skia: on Windows, HelloWorld with Direct2D is 31.98 % smaller than with Skia |
 | `opt-level = "s"` for the whole program | About 15 % smaller, for about 19 % more processor time in layout and rendering; not set by default |
 
 Measure the build you ship, not a debug build:

@@ -179,12 +179,13 @@ const sharedTopics: TopicGroup[] = [
     id: 'rendering',
     pillar: 'rendering-platforms',
     title: 'Rendering',
-    description: 'Choose a renderer: Skia, Vello, or the native Quartz and Direct2D renderers.',
+    description: 'Choose a renderer: Skia, Vello, Quartz, or Direct2D.',
     items: [
       ['Choose a renderer', 'rendering/overview'],
       ['Skia', 'rendering/skia'],
       ['Vello', 'rendering/vello'],
-      ['Quartz & Direct2D', 'rendering/native'],
+      ['Quartz', 'rendering/quartz'],
+      ['Direct2D', 'rendering/direct2d'],
     ],
   },
   {
@@ -277,8 +278,15 @@ export function topicsFor(version: string): TopicGroup[] {
     if (group.id === 'rendering') {
       return {
         ...group,
-        description: 'Choose a renderer: Skia, Vello, ProGPU, or the native Quartz and Direct2D renderers.',
-        items: [...group.items, ['ProGPU', 'rendering/progpu']],
+        description: 'Choose a renderer: Skia, Vello, ProGPU, Quartz, or Direct2D.',
+        items: [
+          ['Choose a renderer', 'rendering/overview'],
+          ['Skia', 'rendering/skia'],
+          ['Vello', 'rendering/vello'],
+          ['ProGPU', 'rendering/progpu'],
+          ['Quartz', 'rendering/quartz'],
+          ['Direct2D', 'rendering/direct2d'],
+        ],
       };
     }
     if (group.id === 'interop') {
