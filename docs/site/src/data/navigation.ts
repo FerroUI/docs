@@ -22,7 +22,7 @@ const sharedTopics = [
  {id:'reference',title:'Reference & releases',description:'Look up public APIs and crates, check version guarantees, and read where FerroUI comes from.',items:[['Public Rust API','api'],['Control reference','controls/reference'],['Crate index','reference/crates'],['Versions & migration','releases/versions'],['Release policy','releases/policy'],['Origins & attribution','start/origins'],['Contribute to the docs','tools/contributing']]},
 ];
 // Releases keep only the pages that apply to them; `next` adds guides for features landed on main
-// toward 0.7.0 (such as ProGPU).
+// toward 0.7.0 (ProGPU and C ABI host-driven embedding).
 export function topicsFor(version: string) {
  if (version !== 'next') return sharedTopics;
  return sharedTopics.map((group) => {
@@ -31,6 +31,13 @@ export function topicsFor(version: string) {
     ...group,
     description: 'Choose a renderer: Skia, Vello, ProGPU, or the native Quartz and Direct2D renderers.',
     items: [...group.items, ['ProGPU', 'rendering/progpu']],
+   };
+  }
+  if (group.id === 'interop') {
+   return {
+    ...group,
+    description: 'Use FerroUI from C and other languages through its C ABI, or embed views in a host window or Flutter app.',
+    items: [...group.items, ['Host-driven loop & embedding', 'interop/embedding']],
    };
   }
   return group;

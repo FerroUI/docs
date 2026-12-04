@@ -41,7 +41,7 @@ Most of them are in `ferroui-controls` and the default XML namespace. A few are 
 
 ## Templates and themes
 
-The templates of the WinUI controls are WinUI's own templates and theme resources, converted to FerroUI XAML in the [WinUI theme]({{BASE}}/theming/themes/). Use `WinUITheme` in an application that uses these controls. Some of them, such as `SwipeControl`, are also styled by the macOS and Material themes. Visual states, storyboards, and `VisualTransition`s run as WinUI defines them.
+The templates of the WinUI controls are WinUI's own templates and theme resources, converted to FerroUI XAML in the [WinUI theme]({{BASE}}/theming/themes/). Use `WinUITheme` in an application that uses these controls. Some of them, such as `SwipeControl`, are also styled by the macOS and Material themes. Visual states, storyboards, and `VisualTransition`s run as WinUI defines them. On `main`, `DataTemplateSelector` (`ItemTemplateSelector`, `ContentTemplateSelector`, `MenuItemTemplateSelector`) and `RichEditBox` paragraph lists (`ListType`, `MarkerType`, list keyboard shortcuts) are also implemented alongside the WinUI Gallery's `ToggleSplitButton` and `CustomXamlConditionals` pages.
 
 ## Two navigation models
 

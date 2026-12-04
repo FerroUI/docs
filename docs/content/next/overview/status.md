@@ -47,12 +47,13 @@ These parts are in the FerroUI repository and are not published to crates.io. Us
 
 | Part | Location |
 | --- | --- |
-| [The C ABI]({{BASE}}/interop/c-abi/) (`ferroui-capi`) and its generated bindings | `src/FerroUI.CApi`, samples in `samples/CApi` |
 | [The ProGPU backend]({{BASE}}/rendering/progpu/) (`ferroui-progpu`) | `src/ProGPU/FerroUI.ProGPU`, submodule `third_party/ProGPU` |
 | [The docking library]({{BASE}}/catalog/dock/) (`ferrodock-*`) | `src/Dock`, sample in `samples/Dock` |
 | [The ribbon library]({{BASE}}/catalog/ribbon/) (FerroRibbon) | `components/FerroRibbon`, a workspace of its own |
 | [The on-screen keyboard]({{BASE}}/catalog/keyboard/) (FerroBoard) | `components/FerroBoard` |
 | Browser Brotli decoder (`ferroui-browser-brotli`) | `src/Browser/FerroUI.Browser.Brotli` |
+
+(`ferroui-capi` and `ferroui-osprey-native` are prepared for crates.io publication and GitHub Release prebuilt archives from 0.7.)
 
 ## Areas with a narrower scope
 
@@ -69,6 +70,10 @@ The main branch adds, since 0.6.0:
 - **Skia Graphite on Vulkan.** Opt-in `graphite-vulkan` feature of `ferroui-skia` draws with Graphite on Vulkan devices with Ganesh fallback (`FERROUI_SKIA_VULKAN=ganesh`) and deferred band recording.
 - **Cooperative live resize.** Atomic synchronous commit-and-render and stale-size frame gating across macOS Metal (Skia, ProGPU, Quartz Metal, Vello Metal, IOSurface) and Windows Direct2D.
 - **Vello device waits.** Non-blocking device polling so slow waits are not treated as lost GPU devices.
+- **C ABI publishing, embedding, and eight language bindings.** `ferroui-capi` and `ferroui-osprey-native` are prepared for crates.io and per-target prebuilt archives (CMake & pkg-config), with host-driven loops (`ferro_app_init_hosted`, `ferro_app_pump`), embedded host views (`ferro_view_create`), a Flutter embedding sample (`samples/CApi/flutter`), opt-in runtime XAML loading (`ferro_markup_load`), and generated Python, Swift, and Zig bindings beside C++, Go, Dart, C#, and Osprey. See [the C ABI]({{BASE}}/interop/c-abi/) and [host-driven loop & embedding]({{BASE}}/interop/embedding/).
+- **Brotli browser packaging and WebGL caveat control.** `scripts/build-browser.sh --brotli` (and `browser-brotli: true` in `.github/workflows/app.yml`) packages `.wasm.br` with streaming decode (`ferroui-browser-brotli`) and Cache Storage repeat-visit caching; `BrowserPlatformOptions::fail_if_major_performance_caveat` allows opting into software WebGL contexts.
+- **Conditional XAML namespaces.** Built-in (`IsTypePresent`, `IsPropertyPresent`, `IsApiContractPresent` and their negations) and custom (`IXamlCondition`) conditional namespaces work in both the compiler and runtime loader.
+- **`DataTemplateSelector` and `RichEditBox` lists.** `DataTemplateSelector` supports `ItemTemplateSelector`, `ContentTemplateSelector`, and `MenuItemTemplateSelector`; `RichEditBox` adds bulleted and numbered paragraph lists (`ListType`, `MarkerType`, list keyboard shortcuts).
 - **Size rules and deduplication.** Hard rules for binary size and browser modules, checked in CI: no embedded file of 256 kB or more outside tests, and no crate in two versions in the browser catalog, the desktop facade, or a component, unless recorded with its reason; compact XML namespace tables and `ferroui-base` generic deduplication.
 - **Inter font weights.** `ferroui-fonts-inter` has the feature `all-weights` (default), so an application that turns default features off leaves out Thin and Light; the feature `separate-assets` makes the faces files of a browser site instead of data in the module.
 - **Typed Fluent themes of two libraries.** `ColorPickerFluentTheme` and `TreeDataGridFluentTheme` construct the Fluent styles of the color picker and the TreeDataGrid in code without registering a loader table.

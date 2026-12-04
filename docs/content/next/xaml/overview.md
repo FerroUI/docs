@@ -38,6 +38,23 @@ Use property-element syntax for complex values:
 
 Braces introduce a markup extension. `{Binding Name}` creates a binding instead of assigning a literal string. `{StaticResource Key}` looks up a resource. Escape an initial brace with `{}` when the target should receive text beginning with a brace.
 
+## Conditional XAML namespaces
+
+:::note[New since 0.6.0]
+Both the XAML compiler and the runtime loader support WinUI-style conditional XML namespaces (`xmlns:prefix="uri?Condition(...)"`) so a single document can conditionally include elements or attributes:
+
+- **Built-in conditions:** `IsTypePresent(Type)`, `IsTypeNotPresent(Type)`, `IsPropertyPresent(Type, Property)`, `IsPropertyNotPresent(Type, Property)`, `IsApiContractPresent(FerroUI.ApiContract, major[, minor])`, and `IsApiContractNotPresent(...)`. Built-in conditions are evaluated against the type system in both compiled and runtime paths, so a false branch safely hides a type that is not present.
+- **Custom conditions:** write `xmlns:exp="https://github.com/ferroui?cond:FeatureFlagCondition(NewExperience)"`, implement `IXamlCondition`, and register it with `register_xaml_condition`. Results are cached per thread for each `(name, argument)` pair. In compiled XAML, both branches of a custom condition are compiled behind a runtime guard (`rt::xaml_condition`), so custom-condition branches must reference types that exist at compile time.
+- **Precedence:** if two active conditions set the same attribute, the last one wins; a conditional root element is an error.
+
+```xml
+<StackPanel xmlns="https://github.com/ferroui"
+            xmlns:newExp="https://github.com/ferroui?cond:FeatureFlagCondition(NewExperience)">
+  <newExp:InfoBar IsOpen="True" Severity="Success" Title="New experience enabled" />
+</StackPanel>
+```
+:::
+
 ## Register your Rust types
 
 A Rust type being public is not enough to make it available to XAML. Register its framework and markup metadata, and register the relevant assembly/namespace information. The runtime loader and build-time compiler both rely on those declarations.

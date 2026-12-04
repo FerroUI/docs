@@ -27,7 +27,12 @@ A browser module renders with Skia by default. To build a module that links no S
 ferroui-browser = { version = "=0.6.0", default-features = false, features = ["vello"] }
 ```
 
-`ferroui-browser` needs one of its `skia` or `vello` features. When default features are off, for example through a workspace dependency declared with `default-features = false`, name one explicitly. The media browser crates (`ferroui-media-browser`, `ferroui-media-video-browser`, `ferroui-media-camera-browser`) have the same two features. In a page, Vello draws effects, lighting, shadows, 3D scenes, and video frames on the GPU through WebGL2. From the FerroUI repository, `scripts/build-browser.sh --no-default-features` builds a module with Vello alone. See [Vello]({{BASE}}/rendering/vello/#browser-applications-without-skia).
+`ferroui-browser` needs one of its `skia`, `vello`, or `progpu` features. When default features are off, for example through a workspace dependency declared with `default-features = false`, name one explicitly. The media browser crates (`ferroui-media-browser`, `ferroui-media-video-browser`, `ferroui-media-camera-browser`) have the same `skia` and `vello` features. In a page, Vello draws effects, lighting, shadows, 3D scenes, and video frames on the GPU through WebGL2. From the FerroUI repository, `scripts/build-browser.sh --no-default-features` builds a module with Vello alone. See [Vello]({{BASE}}/rendering/vello/#browser-applications-without-skia).
+
+:::note[New since 0.6.0 · ProGPU WebGPU and WebGL caveat option]
+- **ProGPU WebGPU (`progpu` feature):** `BrowserRenderer::ProGpu` and `BrowserRenderingMode::WebGPU` render via a binary JS-WebGPU bridge without linking `wgpu` or `emdawnwebgpu`; see [ProGPU]({{BASE}}/rendering/progpu/).
+- **Software WebGL fallback:** `BrowserPlatformOptions::fail_if_major_performance_caveat` defaults to `true` (skipping software WebGL contexts in favor of `Software2D`). Set it to `false` when your application requires WebGL (for custom shaders or 3D content) even on devices where the browser flags a performance caveat.
+:::
 
 ## Host a view
 
@@ -43,9 +48,18 @@ A browser has no system fonts that the renderer can read. Register the fonts the
 
 The default build does not require cross-origin isolation. The optional threaded renderer uses browser workers and requires the appropriate browser capabilities and isolation. GitHub Pages cannot set arbitrary response headers; the catalog has a service-worker-assisted isolation path. Documentation examples use the non-threaded mode to avoid reloading the documentation shell.
 
-## Size and startup
+## Size, startup, and Brotli packaging
 
 See [binary size]({{BASE}}/performance/size/#browser-modules) for the browser profile and the settings that make a module smaller. Load the runtime only when a visitor needs it. Share modules between examples, keep optional assets out of the initial module, and measure compressed transfer size and startup separately. Browser graphics modules are substantial; a tiny HTML host does not imply a tiny download.
+
+:::note[New since 0.6.0 · Brotli packaging for gzip-only static hosts]
+Static hosts such as GitHub Pages serve `.wasm` files with gzip only. Packaging with `scripts/build-browser.sh <pkg> --brotli` (or setting `browser-brotli: true` in FerroUI's reusable `.github/workflows/app.yml`) compresses each module as `<module>.wasm.br` (brotli quality 11 by default; configurable with `--brotli-quality 1..11` and `--keep-raw-wasm`):
+
+- **Smaller wire transfer:** On ControlCatalog, brotli cuts transfer size from 15.79 MB (gzip -9) to 10.16 MB, bringing first frame 0.55–4 s earlier on 10–200 Mbit/s links.
+- **Streaming decode:** `ferroui-loader.js` streams `.wasm.br` directly into `WebAssembly.instantiateStreaming`, using the browser's built-in brotli `DecompressionStream` where available and falling back to the compact `ferroui-browser-brotli` WASM decoder (90 kB gzipped). Pages that import the module script directly wrap the factory with `withSiteModule`.
+- **Fast repeat visits:** Decoded modules are cached in Cache Storage (`ferroui-modules`) keyed by the content hash in `<meta name="ferroui-wasm-encoding">`, so repeat visits compile locally without re-downloading or re-decoding.
+- **When to leave it off:** On CDNs that negotiate `Content-Encoding: br` natively (such as Cloudflare Pages or Netlify), serve the plain `.wasm` without `--brotli`.
+:::
 
 ## Limitations
 
