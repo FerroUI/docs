@@ -36,7 +36,7 @@ For example, a search screen might contain a `TextBox`, a search `Button`, and a
 
 A desktop lifetime manages windows. Browser and mobile lifetimes host a view or top-level control. Keep shared content in a `UserControl` so each platform can provide the appropriate host.
 
-For a complete entry point, follow [Your first application]({{BASE}}/start/first-application/). For platform setup, see [Desktop]({{BASE}}/platforms/desktop/), [Browser]({{BASE}}/platforms/browser/), or [Mobile]({{BASE}}/platforms/mobile/).
+For a complete entry point, follow [Your first application]({{BASE}}/start/first-application/). For platform setup, see [Desktop]({{BASE}}/platforms/desktop/), [Browser]({{BASE}}/platforms/browser/), or [iOS]({{BASE}}/platforms/ios/), or [Android]({{BASE}}/platforms/android/).
 
 ## Framework objects and ordinary Rust objects
 

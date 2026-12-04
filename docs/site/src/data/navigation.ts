@@ -26,6 +26,7 @@ const sharedTopics: TopicGroup[] = [
     items: [
       ['Install & run', 'start/installation'],
       ['Your first application', 'start/first-application'],
+      ['Tutorial: To-Do app', 'guides/todo-tutorial'],
       ['Project templates', 'start/templates'],
       ['Declarative Rust or XAML?', 'start/choose-ui'],
       ['Interactive playground', 'start/playground'],
@@ -60,6 +61,7 @@ const sharedTopics: TopicGroup[] = [
       ['Data binding', 'concepts/binding'],
       ['Threads & the dispatcher', 'concepts/threading'],
       ['Rendering & the compositor', 'concepts/compositor'],
+      ['Custom drawing & GPU interop', 'concepts/custom-drawing'],
     ],
   },
   {
@@ -101,6 +103,8 @@ const sharedTopics: TopicGroup[] = [
       ['Forms & validation', 'guides/forms'],
       ['Lists & collections', 'guides/collections'],
       ['Navigation', 'guides/navigation'],
+      ['Dialogs, file pickers & notifications', 'guides/dialogs-and-files'],
+      ['Clipboard, drag-and-drop & system', 'guides/clipboard-and-dnd'],
       ['Async work & UI updates', 'guides/async'],
       ['Subscription lifetimes', 'guides/subscriptions'],
     ],
@@ -113,6 +117,7 @@ const sharedTopics: TopicGroup[] = [
     items: [
       ['Rx, DynamicData & ReactiveUI', 'reactive/overview'],
       ['ReactiveUI views & routing', 'reactive/reactiveui'],
+      ['Static View Locator', 'reactive/static-view-locator'],
       ['Dependency injection & Splat', 'reactive/dependency-injection'],
     ],
   },
@@ -194,10 +199,12 @@ const sharedTopics: TopicGroup[] = [
     title: 'Platforms',
     description: 'Run and ship on macOS, Windows, Linux, iOS, Android, the browser, and without a screen.',
     items: [
-      ['Desktop', 'platforms/desktop'],
+      ['Desktop overview', 'platforms/desktop'],
+      ['macOS', 'platforms/macos'],
       ['Windows', 'platforms/windows'],
       ['Linux', 'platforms/linux'],
-      ['iOS & Android', 'platforms/mobile'],
+      ['iOS', 'platforms/ios'],
+      ['Android', 'platforms/android'],
       ['Browser & WebAssembly', 'platforms/browser'],
       ['Headless & VNC', 'platforms/headless'],
     ],
@@ -220,6 +227,7 @@ const sharedTopics: TopicGroup[] = [
     description: 'Inspect, reload, test, and diagnose a running application, and edit XAML visually.',
     items: [
       ['Developer tools', 'tools/devtools'],
+      ['Chrome DevTools Protocol (CDP)', 'tools/cdp'],
       ['MCP & automation', 'tools/mcp'],
       ['Hot reload', 'tools/hot-reload'],
       ['Visual designer', 'tools/designer'],
@@ -234,6 +242,7 @@ const sharedTopics: TopicGroup[] = [
     description: 'Build profiles, panic strategy, binary size, and measuring an application.',
     items: [
       ['Build profiles', 'performance/build-profiles'],
+      ['Build speed & fast iteration', 'performance/build-speed'],
       ['Binary size', 'performance/size'],
       ['Measure performance & size', 'performance/measure'],
     ],

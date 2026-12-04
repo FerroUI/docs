@@ -46,7 +46,7 @@ Skia is the default renderer. A desktop application can render with Vello instea
 ferroui-view = { version = "=0.6.0", features = ["vello-gpu"] }
 ```
 
-See [choose a renderer]({{BASE}}/rendering/overview/), [Vello]({{BASE}}/rendering/vello/), [Quartz]({{BASE}}/rendering/quartz/), and [Direct2D]({{BASE}}/rendering/direct2d/).
+See [choose a renderer]({{BASE}}/rendering/overview/), [Vello]({{BASE}}/rendering/vello/), [Quartz]({{BASE}}/rendering/quartz/), and [Direct2D]({{BASE}}/rendering/direct2d/). For platform-specific options and packaging, see [macOS]({{BASE}}/platforms/macos/), [Windows]({{BASE}}/platforms/windows/), and [Linux]({{BASE}}/platforms/linux/).
 
 ## Each operating system
 

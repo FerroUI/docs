@@ -70,4 +70,5 @@ Use CDP sessions for protocol-based inspection or the [MCP integration]({{BASE}}
 - [`DevToolsServer`]({{BASE}}/api/ferroui-devtools/struct-devtoolsserver/) — opt-in application endpoint.
 - [`inspector`]({{BASE}}/api/ferroui-view/inspect/function-inspector/) and [`mounted_trees`]({{BASE}}/api/ferroui-view/inspect/function-mounted_trees/) — the component inspector.
 - [`Control`]({{BASE}}/api/ferroui-controls/struct-control/) and [`FerroObject`]({{BASE}}/api/ferroui-base/struct-ferroobject/) — control and effective property APIs.
+- [Chrome DevTools Protocol (CDP) & inspection]({{BASE}}/tools/cdp/) — full CDP setup and Playwright `connectOverCDP` automation.
 - [Troubleshooting by symptom]({{BASE}}/tools/troubleshooting/), [bindings]({{BASE}}/concepts/binding/), and [styles]({{BASE}}/concepts/styling/).

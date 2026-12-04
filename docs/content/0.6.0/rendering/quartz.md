@@ -72,4 +72,4 @@ For detailed coverage and benchmark notes, see [Quartz on iOS](https://github.co
 
 - [Choose a renderer]({{BASE}}/rendering/overview/) — compare Skia, Vello, Quartz, and Direct2D.
 - `QuartzApplicationExtensions::use_quartz`, `is_quartz_supported`, `QuartzFontManager`, `QuartzTextShaper`, `SharedMetalImage`, `metal_statistics`, and `metal_submission_count` in `ferroui-quartz`.
-- [Desktop platforms]({{BASE}}/platforms/desktop/) and [iOS & Android]({{BASE}}/platforms/mobile/).
+- [Desktop platforms]({{BASE}}/platforms/desktop/) and [macOS]({{BASE}}/platforms/macos/) and [iOS]({{BASE}}/platforms/ios/).
