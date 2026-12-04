@@ -5,18 +5,37 @@ description: "Use FerroUI from C and any language with a C foreign function inte
 
 `ferroui-capi` is one stable C ABI over FerroUI that every language with a foreign function interface can call. It exports `extern "C"` functions over integer handles, and the generated header `ferroui.h` is the contract every binding is written against.
 
-:::note[Built from the repository]
-`ferroui-capi` is in the FerroUI repository (`src/FerroUI.CApi`) and is not published to crates.io. Build it from a checkout at the commit of this documentation.
+:::note[New since 0.6.0 · published from 0.7]
+From 0.7, `ferroui-capi` is published on crates.io (with `include/ferroui.h` packaged inside) and shipped as prebuilt per-target archives on each GitHub release (`ferroui-capi-<version>-<target>.tar.gz` / `.zip`) containing the dynamic library (`libferroui.1.dylib`, `libferroui.so.1`, `ferroui_capi.dll`), full and by-use static libraries, C++ and Osprey bindings, CMake config (`FerroUIConfig.cmake`), and pkg-config files (`ferroui.pc`, `ferroui-static.pc`). Release CI verifies ABI backwards compatibility against `include/ferroui.h`.
 :::
 
-## Build the library
+## Build or consume the library
 
-```sh
-cargo build -p ferroui-capi                                          # with the desktop platform (Skia, the Fluent theme)
-cargo build -p ferroui-capi --no-default-features --features desktop # by use: only the classes a program registers
+From a prebuilt release archive with CMake:
+
+```cmake
+find_package(FerroUI 0.7 CONFIG REQUIRED) # pass CMAKE_PREFIX_PATH=<archive folder>
+target_link_libraries(app PRIVATE FerroUI::ferroui)        # dynamic (all classes)
+target_link_libraries(app PRIVATE FerroUI::ferroui_static) # static (all classes)
+target_link_libraries(app PRIVATE FerroUI::ferroui_by_use) # static (by use)
 ```
 
-The crate builds a dynamic library (`libferroui_capi.dylib`, `.so`, `ferroui_capi.dll`), a static library, and a Rust library. The header is `src/FerroUI.CApi/include/ferroui.h`, generated from the crate's sources by cbindgen and checked in CI.
+Or with pkg-config (`PKG_CONFIG_PATH=<archive folder>/lib/pkgconfig`):
+
+```sh
+cc app.c $(pkg-config --cflags --libs ferroui)        # dynamic
+cc app.c $(pkg-config --cflags --libs ferroui-static) # static
+```
+
+Or build directly from Rust / the repository:
+
+```sh
+cargo build -p ferroui-capi                                          # desktop platform (Skia, Fluent theme, type tables)
+cargo build -p ferroui-capi --no-default-features --features desktop # by use: only the classes a program registers
+cargo build -p ferroui-capi --features markup                        # adds ferro_markup_load / ferro_markup_find
+```
+
+The crate builds a dynamic library (`libferroui_capi.dylib`, `.so`, `ferroui_capi.dll`), a static library, and a Rust library. The header is `src/FerroUI.CApi/include/ferroui.h`, generated from the crate's sources by cbindgen and checked in CI. On Android, enable the `android` feature for hosted embedding.
 
 ## Hello, World! in C
 
@@ -88,6 +107,8 @@ Measured on Apple silicon (0.6.0, `cargo bench -p ferroui-capi --no-default-feat
 
 ## Public APIs
 
-- [Using FerroUI from other languages]({{BASE}}/interop/languages/) — generated bindings and language calling conventions.
+- [`ferroui-capi`]({{BASE}}/api/ferroui-capi/) — extracted API reference of the C ABI crate.
+- [Using FerroUI from other languages]({{BASE}}/interop/languages/) — generated bindings for eight languages and calling conventions.
 - [C ABI custom controls, Osprey, and shipping]({{BASE}}/interop/custom-controls/) — writing custom controls in C, Osprey bindings, and minimal static or single-app libraries.
+- [Host-driven loop, embedding, and markup]({{BASE}}/interop/embedding/) — embedding FerroUI inside host windows, Flutter, or another event loop, and loading XAML at run time.
 - The [C ABI reference](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi.md) of the FerroUI repository: every function, the statuses, callbacks, frames, signals, controls written in other languages, and performance.

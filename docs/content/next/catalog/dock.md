@@ -42,7 +42,11 @@ The sample's [layout persistence service](https://github.com/wieslawsoltes/Ferro
 
 Floating windows, focus restoration, dragging across displays, and scaling need native testing. Keep a keyboard-accessible way to activate and close documents. Test restoring an old layout when a monitor is missing or a previously registered tool no longer exists.
 
-The compact browser playground does not include this native docking host. Use the sample to evaluate the behavior. The docking crates are not published to crates.io in 0.6.0, so this documentation has no generated Dock API reference; use them from a source checkout, and note that the sample links stay pinned to this build's framework revision.
+The compact browser playground does not include this native docking host. Use the sample to evaluate the behavior. The docking crates are not published to crates.io yet, so this documentation has no generated Dock API reference; use them from a source checkout, and note that the sample links stay pinned to this build's framework revision.
+
+:::note[New since 0.6.0]
+FerroDock works without `ferroui-base/type-tables`: its model contracts and ReactiveUI model classes register their own markup metadata with `MarkupType::register_all`, keeping bindings working when global type tables are trimmed.
+:::
 
 ## Related public controls and guides
 

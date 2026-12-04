@@ -71,6 +71,18 @@ Add `list` to the view. Both names should appear, including the item added after
 
 For the templated XAML above, expose `Results` as an items source, `SelectedResult` as a writable notifying property, and `Name` on each item. The binding inside a data template sees the row's data context, so it reads the row's `Name` rather than a property on the whole screen.
 
+## Select templates per item (`DataTemplateSelector`)
+
+:::note[New since 0.6.0]
+When items in a collection or content host need different visual templates depending on the item's type or state, derive from `DataTemplateSelector` (implementing `SelectTemplateCore` / `select_data_template`) and assign it to:
+
+- `ItemsControl.ItemTemplateSelector` (including `ListBox`, `ListView`, `GridView`, `ComboBox`)
+- `ContentControl.ContentTemplateSelector` and `ContentPresenter.ContentTemplateSelector`
+- `NavigationView.MenuItemTemplateSelector`
+
+If a control also sets an explicit `ItemTemplate`, `ContentTemplate`, or `MenuItemTemplate`, that template wins over the selector. Replacing the selector rebuilds existing containers automatically. See [`samples/WinUIGallery/navigation_view_samples.rs`](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/WinUIGallery/navigation_view_samples.rs) for a complete `MenuItemTemplateSelector` subclass.
+:::
+
 ## Collection and item notifications
 
 Adding or removing a row requires a collection-change notification. Editing a property on an existing row requires that item's property-change notification. Replacing a plain Rust vector without notifying the bound property does neither automatically.

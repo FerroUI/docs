@@ -48,7 +48,9 @@ A browser module is downloaded and compiled by every visitor, so its size matter
 - A module built with Vello alone links no Skia.
 
 :::note[New since 0.6.0]
-A crate's build can leave large assets out of the module as files of the site, with an asset list that says `"loader": true`: the loader fetches them while the module downloads and registers them before the application starts. `ferroui-fonts-inter` does this for its faces with the feature `separate-assets`, and Thin and Light are the default feature `all-weights`, which an application that does not use them turns off. The `browser-unwind` profile builds a module that links code which throws exceptions.
+- **External site assets:** A crate's build can leave large assets out of the module as files of the site, with an asset list that says `"loader": true`: the loader fetches them while the module downloads and registers them before the application starts. `ferroui-fonts-inter` does this for its faces with the feature `separate-assets`, and Thin and Light are the default feature `all-weights`, which an application that does not use them turns off.
+- **Brotli packaging for static hosts:** `scripts/build-browser.sh --brotli` (or `browser-brotli: true` in `.github/workflows/app.yml`) packages `.wasm.br` with streaming decode (`ferroui-browser-brotli` fallback) and Cache Storage caching for repeat visits, cutting wire transfer by about a third on gzip-only hosts such as GitHub Pages. See [browser hosting]({{BASE}}/platforms/browser/#size-startup-and-brotli-packaging).
+- **Profiles & deduplication:** The `browser-unwind` profile builds a module that links code which throws exceptions. Compact XML namespace tables and `ferroui-base` generic deduplication further reduce generated code size.
 :::
 
 ## Size rules for libraries
