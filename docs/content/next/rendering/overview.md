@@ -7,8 +7,9 @@ A rendering backend draws the frames the compositor commits. Every backend imple
 
 | Renderer | Crate | Draws with | Text | Platforms |
 | --- | --- | --- | --- | --- |
-| [Skia]({{BASE}}/rendering/skia/) | `ferroui-skia` | Graphite on Metal; Ganesh on OpenGL, ANGLE, WebGL, and Vulkan; software | HarfBuzz | Every platform |
+| [Skia]({{BASE}}/rendering/skia/) | `ferroui-skia` | Graphite on Metal and Vulkan (opt-in); Ganesh on OpenGL, ANGLE, WebGL, and Vulkan; software | HarfBuzz | Every platform |
 | [Vello]({{BASE}}/rendering/vello/) | `ferroui-vello` | Vello's CPU renderer, its hybrid renderer on wgpu or WebGL2, and its GPU compute renderer on wgpu | HarfBuzz | Desktop and browser |
+| [ProGPU]({{BASE}}/rendering/progpu/) | `ferroui-progpu` | ProGPU native WebGPU engine (wgpu 30 / Dawn) and WGSL shaders; JS-WebGPU bridge in browser | ProGPU text stack (or HarfBuzz) | macOS Metal (in progress on Windows, Linux, browser WebGPU) |
 | [Quartz]({{BASE}}/rendering/native/#quartz-on-macos-and-ios) | `ferroui-quartz` | Core Graphics and Metal | Core Text | macOS 13 and later, iOS 16 and later |
 | [Direct2D]({{BASE}}/rendering/native/#direct2d-on-windows) | `ferroui-direct2d` | Direct2D on Direct3D 11 | DirectWrite | Windows 10 1709 and later |
 
@@ -16,6 +17,7 @@ A rendering backend draws the frames the compositor commits. Every backend imple
 
 - **Skia** for every application by default. It has the broadest platform coverage and its output is the reference for the others.
 - **Vello** for an application that should not link Skia, on the desktop or in a smaller browser module. Compare the pictures and frame times of your heaviest screens with Skia before you ship with it.
+- **ProGPU** (in active development on `main`) to experiment with FerroUI's WebGPU/WGSL retained-scene renderer and integrated text stack without linking Skia or HarfBuzz.
 - **Quartz** for a macOS or iOS application that should use the system's drawing and text stack, Core Text shaping and fonts included.
 - **Direct2D** for a Windows application that should use the system's graphics stack: the renderer, the shaper, and the image codecs come from Windows, which makes the executable smaller.
 
@@ -55,13 +57,13 @@ The platform backend creates the surface a renderer draws into. Each platform tr
 | Linux framebuffer | OpenGL through EGL on GBM (KMS), software (`/dev/fb0`) |
 | iOS | Metal, OpenGL ES |
 | Android | EGL, Vulkan (feature `vulkan`), software |
-| Browser | WebGL 2, a 2D canvas |
+| Browser | WebGL 2, WebGPU (with ProGPU), a 2D canvas |
 
 The platform options of each backend (`Win32PlatformOptions::rendering_mode`, `X11PlatformOptions`, `BrowserPlatformOptions`, and the others) set the order. Keep the defaults unless you need a specific API.
 
 ## ProGPU
 
-ProGPU is in development as a rendering backend for 0.7. It is not part of the main branch yet, so there is no crate or feature to select. The GPU shader that draws 3D scenes in the Skia and Vello backends is ported from ProGPU's mesh shader.
+`ferroui-progpu` is now on the `main` branch (built from the repository with the `third_party/ProGPU` submodule; not yet published to crates.io). See the [ProGPU guide]({{BASE}}/rendering/progpu/) for setup, `use_progpu()`, ControlCatalog flags, and current platform coverage.
 
 ## Public APIs
 

@@ -18,6 +18,10 @@ Skia is FerroUI's default renderer and its reference: the render tests, the 3D c
 
 Vulkan is the `vulkan` feature of `ferroui-skia` (and of `ferroui-android`); on Windows it builds Skia from source. On macOS, an OpenGL build of Skia is available with `--cfg ferro_skia_apple_ganesh`.
 
+:::note[New since 0.6.0 · Graphite on Vulkan]
+Enabling the `graphite-vulkan` feature of `ferroui-skia` (off by default) draws on Vulkan devices with Skia Graphite while keeping Ganesh as a fallback (set `FERROUI_SKIA_VULKAN=ganesh` to force Ganesh in the same build for comparison). Pipelined frame bands record into deferred recordings inserted with per-band target clips (`BandInsert::with_shared_target`). No prebuilt Skia binary combines Graphite with Vulkan, so `graphite-vulkan` compiles Skia from source. External image imports and ahead-of-time Metal pipeline precompilation do not apply to Graphite Vulkan yet.
+:::
+
 ## Building with Skia
 
 The first build of a target downloads a prebuilt Skia binary for it, or builds Skia from source where no prebuilt binary matches. HarfBuzz is built from source with the C++ compiler. Allow time for the first build; later builds reuse both.

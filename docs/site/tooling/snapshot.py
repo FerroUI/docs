@@ -32,6 +32,8 @@ def prepare(version, environment):
         git(source, 'checkout', '--detach', commit)
     if git(source, 'rev-parse', 'HEAD') != commit:
         raise ValueError(f'{source} is not at {commit}; move it aside before selecting a new pin')
+    if (source / '.gitmodules').is_file():
+        git(source, 'submodule', 'update', '--init', '--depth=1')
     manifest = git(source, 'show', 'HEAD:Cargo.toml') + '\n'
     if version != 'next':
         actual = re.search(r'\[workspace.package\][\s\S]*?^version\s*=\s*"([^"]+)"', manifest, re.M)

@@ -120,8 +120,9 @@ A crate linked here has an API reference in this documentation, extracted for th
 | [`ferroui-opengl`]({{BASE}}/api/ferroui-opengl/) | The OpenGL platform contracts of FerroUI: contexts, surfaces and the entry points the framework itself uses |
 | `ferroui-quartz` | Apple native renderer using Metal, Core Graphics, Core Text and ImageIO on macOS and iOS |
 | `ferroui-vulkan` | The Vulkan platform contracts of FerroUI: the instance, the device, the graphics context, the swap chain render target of a surface and the import of external objects |
-| [`ferroui-skia`]({{BASE}}/api/ferroui-skia/) | The Skia render backend of FerroUI: Graphite on Metal, Ganesh on WebGL and raster |
+| [`ferroui-skia`]({{BASE}}/api/ferroui-skia/) | The Skia render backend of FerroUI: Graphite on Metal and opt-in Vulkan, Ganesh on OpenGL, ANGLE, WebGL and Vulkan, and raster |
 | [`ferroui-vello`]({{BASE}}/api/ferroui-vello/) | The Vello render backend: the render contracts of the base library on kurbo, peniko and the renderers of the Vello project |
+| `ferroui-progpu` | The ProGPU render backend (built from repository): WebGPU, WGSL shaders, and ProGPU text stack; see [ProGPU]({{BASE}}/rendering/progpu/) |
 
 ## Platforms
 

@@ -21,10 +21,20 @@ const sharedTopics = [
  {id:'whats-new',title:'What’s new',description:'Read what each FerroUI release added, how to use it, and how to migrate.',items:[['All releases','releases/history'],['What’s new in 0.6','releases/whats-new'],['What’s new in 0.5','releases/whats-new/0-5'],['What’s new in 0.4','releases/whats-new/0-4'],['What’s new in 0.3','releases/whats-new/0-3'],['What’s new in 0.2','releases/whats-new/0-2'],['What’s new in 0.1','releases/whats-new/0-1']]},
  {id:'reference',title:'Reference & releases',description:'Look up public APIs and crates, check version guarantees, and read where FerroUI comes from.',items:[['Public Rust API','api'],['Control reference','controls/reference'],['Crate index','reference/crates'],['Versions & migration','releases/versions'],['Release policy','releases/policy'],['Origins & attribution','start/origins'],['Contribute to the docs','tools/contributing']]},
 ];
-// Every documented version (0.6.0 and next) has the same topics. Give a version its own list here
-// when a guide applies only to newer releases.
-export function topicsFor(_version: string) {
- return sharedTopics;
+// Releases keep only the pages that apply to them; `next` adds guides for features landed on main
+// toward 0.7.0 (such as ProGPU).
+export function topicsFor(version: string) {
+ if (version !== 'next') return sharedTopics;
+ return sharedTopics.map((group) => {
+  if (group.id === 'rendering') {
+   return {
+    ...group,
+    description: 'Choose a renderer: Skia, Vello, ProGPU, or the native Quartz and Direct2D renderers.',
+    items: [...group.items, ['ProGPU', 'rendering/progpu']],
+   };
+  }
+  return group;
+ });
 }
 export const commonTasks = [
  ['Write a component','declarative/components','rsx!, hooks, the reconciler'],

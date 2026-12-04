@@ -16,11 +16,11 @@ Every FerroUI crate of an application names the same version. See [versions & mi
 
 | Renderer | State | Notes |
 | --- | --- | --- |
-| Skia | Default and reference | Graphite on Metal; Ganesh on OpenGL, ANGLE, WebGL, and Vulkan; software. Every other renderer is measured against it. |
+| Skia | Default and reference | Graphite on Metal and opt-in Graphite on Vulkan (`graphite-vulkan`); Ganesh on OpenGL, ANGLE, WebGL, and Vulkan; software. Every other renderer is measured against it. |
 | Vello | Opt-in, experimental | CPU, hybrid, and GPU modes on the desktop; hybrid (WebGL2) and CPU in the browser. An application built with it links no Skia. Some WebGL2 routes (page transitions, application shader effects, frames on 3D meshes, the 3D GL executor) are compiled and tested in CI but have not yet run in a browser. |
+| ProGPU | Opt-in, experimental (repository) | `ferroui-progpu` on `main` (built from the `third_party/ProGPU` submodule; not yet published to crates.io). WebGPU/WGSL engine (`wgpu` 30 / Dawn) and integrated text stack on macOS Metal (`use_progpu()`), plus `BrowserRenderer::ProGpu` WebGPU bridge; Windows D3D12, Linux Vulkan, and full retained spans are in progress. See [ProGPU]({{BASE}}/rendering/progpu/). |
 | Quartz | Opt-in, experimental | Core Graphics, Core Text, ImageIO, and Metal on macOS 13 and later; on iOS 16 and later with `quartz-metal`, validated in the iOS simulator. |
 | Direct2D | Opt-in | Direct2D on Direct3D 11, DirectWrite, and WIC on Windows 10 1709 and later; requires a hardware Direct3D 11 device and has no CPU fallback. |
-| ProGPU | In development for 0.7 | Not part of the main branch yet: there is no crate or feature to enable. The GPU shader of the 3D executors is a port of ProGPU's mesh shader. |
 
 See [choose a renderer]({{BASE}}/rendering/overview/) for the features that select each one.
 
@@ -48,9 +48,11 @@ These parts are in the FerroUI repository and are not published to crates.io. Us
 | Part | Location |
 | --- | --- |
 | [The C ABI]({{BASE}}/interop/c-abi/) (`ferroui-capi`) and its generated bindings | `src/FerroUI.CApi`, samples in `samples/CApi` |
+| [The ProGPU backend]({{BASE}}/rendering/progpu/) (`ferroui-progpu`) | `src/ProGPU/FerroUI.ProGPU`, submodule `third_party/ProGPU` |
 | [The docking library]({{BASE}}/catalog/dock/) (`ferrodock-*`) | `src/Dock`, sample in `samples/Dock` |
 | [The ribbon library]({{BASE}}/catalog/ribbon/) (FerroRibbon) | `components/FerroRibbon`, a workspace of its own |
 | [The on-screen keyboard]({{BASE}}/catalog/keyboard/) (FerroBoard) | `components/FerroBoard` |
+| Browser Brotli decoder (`ferroui-browser-brotli`) | `src/Browser/FerroUI.Browser.Brotli` |
 
 ## Areas with a narrower scope
 
@@ -63,7 +65,11 @@ These parts are in the FerroUI repository and are not published to crates.io. Us
 
 The main branch adds, since 0.6.0:
 
-- **Size rules.** Hard rules for binary size and browser modules, checked in CI: no embedded file of 256 kB or more outside tests, and no crate in two versions in the browser catalog, the desktop facade, or a component, unless recorded with its reason.
+- **ProGPU rendering backend.** `ferroui-progpu` is on `main` (built from `third_party/ProGPU` with wgpu 30 / Dawn, WGSL shaders, integrated OpenType shaping and persistent glyph atlas, `use_progpu()`, ControlCatalog `--progpu` / `progpu-only`, and `BrowserRenderer::ProGpu` WebGPU support). See [ProGPU]({{BASE}}/rendering/progpu/).
+- **Skia Graphite on Vulkan.** Opt-in `graphite-vulkan` feature of `ferroui-skia` draws with Graphite on Vulkan devices with Ganesh fallback (`FERROUI_SKIA_VULKAN=ganesh`) and deferred band recording.
+- **Cooperative live resize.** Atomic synchronous commit-and-render and stale-size frame gating across macOS Metal (Skia, ProGPU, Quartz Metal, Vello Metal, IOSurface) and Windows Direct2D.
+- **Vello device waits.** Non-blocking device polling so slow waits are not treated as lost GPU devices.
+- **Size rules and deduplication.** Hard rules for binary size and browser modules, checked in CI: no embedded file of 256 kB or more outside tests, and no crate in two versions in the browser catalog, the desktop facade, or a component, unless recorded with its reason; compact XML namespace tables and `ferroui-base` generic deduplication.
 - **Inter font weights.** `ferroui-fonts-inter` has the feature `all-weights` (default), so an application that turns default features off leaves out Thin and Light; the feature `separate-assets` makes the faces files of a browser site instead of data in the module.
 - **Typed Fluent themes of two libraries.** `ColorPickerFluentTheme` and `TreeDataGridFluentTheme` construct the Fluent styles of the color picker and the TreeDataGrid in code without registering a loader table.
 - **FerroRibbon** makes `usvg` optional behind the feature `svg-icons`, and its browser build uses the browser's `Intl` instead of ICU.
