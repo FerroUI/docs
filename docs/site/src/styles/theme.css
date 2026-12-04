@@ -235,8 +235,26 @@ header.header {
   padding: 0.12em 0.35em;
 }
 
-.sl-markdown-content > table {
+.sl-markdown-content > table,
+.sl-markdown-content table {
   font-size: 0.86rem;
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.sl-markdown-content table th,
+.sl-markdown-content table td {
+  vertical-align: top;
+}
+
+.sl-markdown-content .expressive-code {
+  margin-block: 1.25rem;
+}
+
+.sl-markdown-content .starlight-aside {
+  border-radius: 10px;
 }
 
 .right-sidebar-panel a {

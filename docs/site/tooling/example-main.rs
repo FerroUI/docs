@@ -20,8 +20,9 @@ impl ApplicationImpl for App {
     fn initialize(this: &Self) {
         Self::parent_initialize(this);
         ferroui::controls::register_types();
+        ferroui::themes_winui::register_types();
         FerroRuntimeXamlLoader::register();
-        this.styles().add(FluentTheme::new().as_style());
+        this.styles().add(WinUITheme::new().as_style());
     }
 
     fn on_framework_initialization_completed(this: &Self) {

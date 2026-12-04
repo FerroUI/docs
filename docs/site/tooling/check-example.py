@@ -8,7 +8,7 @@ CONTENT=pathlib.Path(os.environ.get('DOCS_CONTENT_ROOT',str(SITE.parent/'content
 with tempfile.TemporaryDirectory(prefix='ferroui-docs-example-') as directory:
     project=pathlib.Path(directory)
     (project/'src').mkdir()
-    (project/'Cargo.toml').write_text('[package]\nname = "ferroui-docs-download-check"\nversion = "0.1.0"\nedition = "2021"\n\n[workspace]\n\n[dependencies]\nferroui = { path = '+json.dumps(str(ROOT/'src/FerroUI'))+', features = ["xaml"] }\n')
+    (project/'Cargo.toml').write_text('[package]\nname = "ferroui-docs-download-check"\nversion = "0.1.0"\nedition = "2021"\n\n[workspace]\n\n[dependencies]\nferroui = { path = '+json.dumps(str(ROOT/'src/FerroUI'))+', features = ["xaml", "winui-theme"] }\n')
     shutil.copyfile(ROOT/'Cargo.lock',project/'Cargo.lock')
     shutil.copyfile(SITE/'tooling/example-main.rs',project/'src/main.rs')
     (project/'src/View.xaml').write_text(json.loads((CONTENT/'examples.json').read_text())[0]['xaml'])
