@@ -23,13 +23,14 @@ const body = sanitize(marked.parse(markdown, { async: false }), {
   allowedTags: sanitize.defaults.allowedTags.concat(['details','summary']),
   allowedAttributes: { ...sanitize.defaults.allowedAttributes, a:['href','id','title'], code:['class'], h2:['id'], h3:['id'], span:['class'] },
 });
-const links = [['All topics','topics'],['Start','start/installation'],['Guides','guides/architecture'],['Declarative Rust','declarative/overview'],['XAML','xaml/overview'],['Controls','controls'],['Design','design/themes'],['Platforms','platforms/desktop'],['Ecosystem','ecosystem/overview'],['API reference','api']];
+const links = [['Home',''],['All topics','topics'],['Get started','start/first-application'],['Architecture','overview/architecture'],['Declarative Rust','declarative/overview'],['XAML','xaml/overview'],['Controls','controls'],['Theming','theming/themes'],['Rendering','rendering/overview'],['Platforms','platforms/desktop'],['Interop & C ABI','interop/c-abi'],['API reference','api']];
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="color-scheme" content="light dark"/>
 <title>{page.name} · {page.crate} · FerroUI</title>
 <meta name="description" content={page.summary}/>
 {Astro.site && <link rel="canonical" href={new URL(base+'/'+page.url,Astro.site)}/>}
@@ -50,7 +51,7 @@ const links = [['All topics','topics'],['Start','start/installation'],['Guides',
 <div class="api-layout">
 <nav class="api-nav" aria-label="Documentation">
 <span class="eyebrow">DOCUMENTATION</span>{links.map(([title,route])=>
-<a href={`${base}/${route}/`}>{title}</a>)}<hr/>
+<a href={route?`${base}/${route}/`:`${base}/`}>{title}</a>)}<hr/>
 <span class="eyebrow">THIS CRATE</span>
 <a href={`${base}/api/${page.crate}/`}>{page.crate}</a>
 <small>Search a symbol or browse this crate's module contents.</small>

@@ -2,7 +2,7 @@
 const version = process.env.DOCS_VERSION || 'next';
 const root = import.meta.env.BASE_URL.replace(/\/$/, '').replace(/\/[^/]+$/, '');
 ---
-<label class="version-picker"><span class="sr-only">Documentation version</span><select data-version-picker data-root={root} data-current={version} aria-label="Documentation version"><option value={version}>{version === 'next' ? 'Next · unreleased' : `v${version}`}</option></select></label>
+<label class="version-picker"><span class="sr-only">Documentation version</span><select data-version-picker data-root={root} data-current={version} aria-label="Documentation version"><option value={version}>{version === 'next' ? 'Next' : `v${version}`}</option></select></label>
 <script>
   document.querySelectorAll<HTMLSelectElement>('[data-version-picker]').forEach(async (select) => {
     const root = select.dataset.root!;

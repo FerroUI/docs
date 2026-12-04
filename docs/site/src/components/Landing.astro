@@ -1,15 +1,1212 @@
 ---
-import {topicsFor,commonTasks} from '../data/navigation';
-const topics = topicsFor(process.env.DOCS_VERSION || 'next');
-const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+import { topicsFor, commonTasks, pillars } from '../data/navigation';
+
+const version = process.env.DOCS_VERSION || 'next';
+const isNext = version === 'next';
+const topics = topicsFor(version);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const totalGuides = topics.reduce((sum, g) => sum + g.items.length, 0);
+
+const platformLinks: [string, string][] = [
+  ['macOS', 'platforms/desktop'],
+  ['Windows', 'platforms/windows'],
+  ['Linux', 'platforms/linux'],
+  ['iOS & Android', 'platforms/mobile'],
+  ['Browser & WASM', 'platforms/browser'],
+  ['Headless & VNC', 'platforms/headless'],
+];
+
+const rendererLinks: [string, string][] = [
+  ['Skia', 'rendering/skia'],
+  ['Vello', 'rendering/vello'],
+  ...(isNext ? [['ProGPU', 'rendering/progpu'] as [string, string]] : []),
+  ['Quartz & Direct2D', 'rendering/native'],
+];
+
+const interopLinks: [string, string][] = [
+  ['C ABI', 'interop/c-abi'],
+  [isNext ? '8 Language bindings' : 'C++, C#, Go & Osprey', 'interop/languages'],
+  ['Custom C controls', 'interop/custom-controls'],
+  ...(isNext ? [['Host embedding & Flutter', 'interop/embedding'] as [string, string]] : []),
+  ['DevTools & MCP', 'tools/devtools'],
+  ['Visual designer', 'tools/designer'],
+];
+
+const pathways = [
+  {
+    id: 'start',
+    label: 'Start building',
+    description: 'Install the toolchain, pick declarative Rust or XAML, and run your first window.',
+    href: `${base}/start/first-application/`,
+    links: [
+      ['Install & run', 'start/installation'],
+      ['Your first application', 'start/first-application'],
+      ['Declarative Rust or XAML?', 'start/choose-ui'],
+    ],
+  },
+  {
+    id: 'controls',
+    label: 'Explore 300+ controls',
+    description: 'Standard, WinUI, TreeDataGrid, Charts, 3D, Code Editor, Ribbon, Docking, and FerroBoard.',
+    href: `${base}/controls/`,
+    links: [
+      ['Interactive control gallery', 'controls'],
+      ['WinUI & specialized controls', 'catalog/winui'],
+      ['TreeDataGrid & lists', 'catalog/treedatagrid'],
+    ],
+  },
+  {
+    id: 'style',
+    label: 'Theme, animate & render',
+    description: 'Five built-in themes, visual states, key-frame animations, and pluggable GPU renderers.',
+    href: `${base}/theming/themes/`,
+    links: [
+      ['Themes & theme trimming', 'theming/themes'],
+      ['Animations & visual states', 'theming/animations'],
+      ['Choose a rendering backend', 'rendering/overview'],
+    ],
+  },
+  {
+    id: 'reference',
+    label: 'API, crates & tooling',
+    description: 'Browse 70,000+ Rust API symbols, crate features, hot reload, testing, and binary size.',
+    href: `${base}/api/`,
+    links: [
+      ['Public Rust API reference', 'api'],
+      ['Crate & feature index', 'reference/crates'],
+      ['Binary size & profiles', 'performance/size'],
+    ],
+  },
+];
 ---
-<section class="docs-welcome"><div><span class="eyebrow">FERROUI DOCUMENTATION</span><h1>What would you like<br/>to build?</h1><p>FerroUI is a cross-platform UI framework for Rust. Write the interface declaratively in Rust, with builders or <code>rsx!</code>, fine-grained signals, and React-like components with hooks, or in XAML compiled to Rust. Both drive the same controls, themes, and bindings on desktop, mobile, and the web.</p><div class="welcome-actions"><a class="primary-link" href={`${base}/start/first-application/`}>Build your first application →</a><a href={`${base}/declarative/components/`}>Components &amp; hooks →</a><a href={`${base}/start/playground/`}>Try live XAML ↗</a></div></div><aside><span class="eyebrow">QUICK LOOKUP</span><a href={`${base}/declarative/overview/`}><strong>Write declarative Rust →</strong><span>Builders, rsx!, signals, and components.</span></a><a href={`${base}/controls/`}><strong>Find a control →</strong><span>Browse by purpose and try live examples.</span></a><a href={`${base}/api/`}><strong>Look up a Rust API →</strong><span>Public types, members, and crate features.</span></a><a href={`${base}/releases/whats-new/`}><strong>What’s new →</strong><span>Check changes before you upgrade.</span></a></aside></section>
-<section class="common-tasks"><div class="section-heading"><h2>I want to…</h2><a href={`${base}/topics/`}>Browse all topics →</a></div><div class="task-grid">{commonTasks.map(([title,slug,description])=><a href={`${base}/${slug}/`}><strong>{title}<span aria-hidden="true">↗</span></strong><span>{description}</span></a>)}</div></section>
-<section class="learning-topics"><div class="section-heading"><h2>Explore the documentation</h2><span>From first window to shipping</span></div><div class="topic-cards">{topics.map((group,index)=><a href={`${base}/topics/#${group.id}`}><span class="topic-number">{String(index+1).padStart(2,'0')}</span><h3>{group.title}</h3><p>{group.description}</p><span class="topic-count">{group.items.length} topics →</span></a>)}</div></section>
-<div class="version-notice" hidden role="status"></div>
+
+<div class="landing-shell not-content">
+  <div class="version-notice" hidden role="status"></div>
+
+  <section class="landing-hero">
+    <div class="hero-main">
+      <a class="release-pill" href={isNext ? `${base}/overview/status/` : `${base}/releases/whats-new/`}>
+        <span class="release-badge">{isNext ? 'Next · 0.7 preview' : `v${version}`}</span>
+        <span class="release-text">
+          {isNext
+            ? 'ProGPU, C ABI embedding & 8 languages, Browser Brotli\u00A0→'
+            : 'Graphite Metal, WinUI controls, FerroBoard & C ABI\u00A0→'}
+        </span>
+      </a>
+
+      <h1>Build cross-platform Rust UI, <em>your way.</em></h1>
+      <p class="hero-lead">
+        Write interfaces declaratively in Rust with <code>rsx!</code>, builders, signals, and React-like hooks—or in compiled XAML. One control library, five themes, and pluggable GPU renderers across desktop, mobile, browser, and C ABI.
+      </p>
+
+      <button
+        type="button"
+        class="hero-search"
+        data-open-search
+        aria-label="Search guides, controls, and APIs"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 5 5" />
+        </svg>
+        <span>Search {totalGuides} guides, 300+ controls, and Rust APIs…</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <div class="hero-ctas">
+        <a class="cta-primary" href={`${base}/start/first-application/`}>
+          Get started <span aria-hidden="true">→</span>
+        </a>
+        <a class="cta-secondary" href={`${base}/start/playground/`}>
+          Try live playground
+        </a>
+        <a class="cta-ghost" href={`${base}/controls/`}>
+          Browse controls
+        </a>
+      </div>
+
+      <div class="install-bar">
+        <code><span class="install-prompt">$</span> cargo add ferroui</code>
+        <button type="button" class="install-copy" data-copy-install aria-label="Copy cargo add ferroui">
+          Copy
+        </button>
+      </div>
+    </div>
+
+    <landing-code-tabs class="hero-showcase">
+      <div class="showcase-header">
+        <div class="showcase-tabs" role="tablist" aria-label="Choose a FerroUI programming style">
+          <button type="button" role="tab" id="tab-rsx" aria-selected="true" aria-controls="panel-rsx" tabindex="0">rsx!</button>
+          <button type="button" role="tab" id="tab-builders" aria-selected="false" aria-controls="panel-builders" tabindex="-1">Builders</button>
+          <button type="button" role="tab" id="tab-xaml" aria-selected="false" aria-controls="panel-xaml" tabindex="-1">XAML</button>
+          <button type="button" role="tab" id="tab-capi" aria-selected="false" aria-controls="panel-capi" tabindex="-1">C ABI</button>
+        </div>
+        <span class="showcase-tag">Same controls &amp; themes</span>
+      </div>
+
+      <div class="showcase-panel" role="tabpanel" id="panel-rsx" aria-labelledby="tab-rsx">
+        <pre><code><span class="syn-kw">#[component]</span>
+<span class="syn-kw">fn</span> <span class="syn-fn">Counter</span>() -&gt; <span class="syn-ty">Element</span> {'{'}
+    <span class="syn-kw">let</span> count = <span class="syn-fn">use_signal</span>(|| <span class="syn-num">0</span>);
+    <span class="syn-fn">rsx!</span> {'{'}
+        <span class="syn-ty">StackPanel</span> {'{'} spacing: <span class="syn-num">12.0</span>,
+            <span class="syn-ty">TextBlock</span> {'{'} text: <span class="syn-fn">format!</span>(<span class="syn-str">"Clicks: {'{count}'}"</span>) {'}'}
+            <span class="syn-ty">Button</span> {'{'}
+                content: <span class="syn-str">"Increment"</span>,
+                on_click: <span class="syn-kw">move</span> |_| count.update(|n| *n += <span class="syn-num">1</span>),
+            {'}'}
+        {'}'}
+    {'}'}
+{'}'}</code></pre>
+        <div class="showcase-footer">
+          <span>Fine-grained signals &amp; React-like hooks</span>
+          <a href={`${base}/declarative/components/`}>Components &amp; hooks →</a>
+        </div>
+      </div>
+
+      <div class="showcase-panel" role="tabpanel" id="panel-builders" aria-labelledby="tab-builders" hidden>
+        <pre><code><span class="syn-kw">let</span> count = <span class="syn-ty">Signal</span>::<span class="syn-fn">new</span>(<span class="syn-num">0</span>);
+
+<span class="syn-ty">StackPanel</span>::<span class="syn-fn">new</span>()
+    .<span class="syn-fn">spacing</span>(<span class="syn-num">12.0</span>)
+    .<span class="syn-fn">child</span>(<span class="syn-ty">TextBlock</span>::<span class="syn-fn">new</span>().<span class="syn-fn">text_signal</span>(count.<span class="syn-fn">map</span>(|n| <span class="syn-fn">format!</span>(<span class="syn-str">"Clicks: {'{n}'}"</span>))))
+    .<span class="syn-fn">child</span>(
+        <span class="syn-ty">Button</span>::<span class="syn-fn">new</span>()
+            .<span class="syn-fn">content</span>(<span class="syn-str">"Increment"</span>)
+            .<span class="syn-fn">on_click</span>(<span class="syn-kw">move</span> |_| count.<span class="syn-fn">update</span>(|n| *n += <span class="syn-num">1</span>))
+    )</code></pre>
+        <div class="showcase-footer">
+          <span>Zero-macro fluent Rust builders</span>
+          <a href={`${base}/declarative/overview/`}>Builders &amp; signals →</a>
+        </div>
+      </div>
+
+      <div class="showcase-panel" role="tabpanel" id="panel-xaml" aria-labelledby="tab-xaml" hidden>
+        <pre><code><span class="syn-tag">&lt;StackPanel</span> <span class="syn-attr">xmlns</span>=<span class="syn-str">"https://github.com/ferroui"</span>
+            <span class="syn-attr">Spacing</span>=<span class="syn-str">"12"</span> <span class="syn-attr">Margin</span>=<span class="syn-str">"24"</span><span class="syn-tag">&gt;</span>
+  <span class="syn-tag">&lt;TextBlock</span> <span class="syn-attr">Text</span>=<span class="syn-str">"{'{x:Bind CountLabel}'}"</span>
+             <span class="syn-attr">FontSize</span>=<span class="syn-str">"20"</span> <span class="syn-tag">/&gt;</span>
+  <span class="syn-tag">&lt;Button</span> <span class="syn-attr">Content</span>=<span class="syn-str">"Increment"</span>
+          <span class="syn-attr">Command</span>=<span class="syn-str">"{'{x:Bind Increment}'}"</span> <span class="syn-tag">/&gt;</span>
+<span class="syn-tag">&lt;/StackPanel&gt;</span></code></pre>
+        <div class="showcase-footer">
+          <span>Compiled to Rust at build time with x:Bind</span>
+          <a href={`${base}/xaml/overview/`}>Compiled XAML →</a>
+        </div>
+      </div>
+
+      <div class="showcase-panel" role="tabpanel" id="panel-capi" aria-labelledby="tab-capi" hidden>
+        <pre><code><span class="syn-ty">FerroApp</span> *app = <span class="syn-fn">ferro_app_init</span>();
+<span class="syn-ty">FerroWindow</span> *win = <span class="syn-fn">ferro_window_create</span>(app);
+<span class="syn-ty">FerroButton</span> *btn = <span class="syn-fn">ferro_button_create</span>();
+
+<span class="syn-fn">ferro_content_control_set_content_text</span>(btn, <span class="syn-str">"Increment"</span>);
+<span class="syn-fn">ferro_button_on_click</span>(btn, on_click, &amp;state);
+<span class="syn-fn">ferro_window_set_content</span>(win, btn);
+<span class="syn-fn">ferro_app_run</span>(app);</code></pre>
+        <div class="showcase-footer">
+          <span>{isNext ? 'C, C++, C#, Go, Osprey, Python, Swift & Zig' : 'C, C++, C#, Go & Osprey bindings'}</span>
+          <a href={`${base}/interop/c-abi/`}>C ABI guide →</a>
+        </div>
+      </div>
+    </landing-code-tabs>
+  </section>
+
+  <section class="ecosystem-strip" aria-label="Platforms, renderers, and interop quick links">
+    <div class="strip-row">
+      <span class="strip-label">Platforms</span>
+      <div class="strip-pills">
+        {platformLinks.map(([label, slug]) => (
+          <a href={`${base}/${slug}/`}>{label}</a>
+        ))}
+      </div>
+    </div>
+    <div class="strip-row">
+      <span class="strip-label">Renderers</span>
+      <div class="strip-pills">
+        {rendererLinks.map(([label, slug]) => (
+          <a href={`${base}/${slug}/`}>{label}</a>
+        ))}
+      </div>
+    </div>
+    <div class="strip-row">
+      <span class="strip-label">Interop &amp; tools</span>
+      <div class="strip-pills">
+        {interopLinks.map(([label, slug]) => (
+          <a href={`${base}/${slug}/`}>{label}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <div class="section-header">
+      <div>
+        <h2>Start where you are</h2>
+        <p>Four direct entry points into the framework.</p>
+      </div>
+      <a class="section-more" href={`${base}/overview/introduction/`}>Read the introduction →</a>
+    </div>
+    <div class="pathway-grid">
+      {pathways.map((p) => (
+        <article class="pathway-card">
+          <h3><a href={p.href}>{p.label}</a></h3>
+          <p>{p.description}</p>
+          <ul>
+            {p.links.map(([title, slug]) => (
+              <li><a href={`${base}/${slug}/`}>{title} <span aria-hidden="true">→</span></a></li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <div class="section-header">
+      <div>
+        <h2>Jump straight to a task</h2>
+        <p>Common workflows answered directly.</p>
+      </div>
+      <a class="section-more" href={`${base}/topics/`}>Browse full directory →</a>
+    </div>
+    <div class="task-grid">
+      {commonTasks.map(([title, slug, description]) => (
+        <a href={`${base}/${slug}/`}>
+          <strong>{title}<span aria-hidden="true">↗</span></strong>
+          <span>{description}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <div class="section-header">
+      <div>
+        <h2>Explore all documentation</h2>
+        <p>{topics.length} sections · {totalGuides} guides—filter by area or keyword to jump straight to any article.</p>
+      </div>
+      <a class="section-more" href={`${base}/topics/`}>Open topic index →</a>
+    </div>
+
+    <topic-explorer>
+      <div class="explorer-toolbar">
+        <div class="pillar-pills" role="group" aria-label="Filter documentation by area">
+          <button type="button" data-pillar="all" aria-pressed="true">All ({topics.length})</button>
+          {pillars.map((pillar) => {
+            const count = topics.filter((g) => g.pillar === pillar.id).length;
+            return (
+              <button type="button" data-pillar={pillar.id} aria-pressed="false">
+                {pillar.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+        <label class="explorer-filter">
+          <span class="sr-only">Filter guides on this page</span>
+          <input type="search" placeholder="Filter guides (e.g. Skia, Grid, C ABI, WASM…)" />
+        </label>
+      </div>
+
+      <p class="explorer-status" role="status" hidden></p>
+
+      <div class="topic-cards">
+        {topics.map((group) => {
+          const pillarMeta = pillars.find((p) => p.id === group.pillar);
+          const previewLimit = 4;
+          return (
+            <article
+              class="topic-card"
+              data-pillar={group.pillar}
+              data-group-search={`${group.title} ${group.description} ${pillarMeta?.label || ''} ${group.items.map(([t]) => t).join(' ')}`.toLowerCase()}
+            >
+              <div class="topic-card-top">
+                <span class="topic-pillar">{pillarMeta?.label}</span>
+                <span class="topic-badge">{group.items.length} topics</span>
+              </div>
+              <h3><a href={`${base}/topics/#${group.id}`}>{group.title}</a></h3>
+              <p>{group.description}</p>
+              <ul class="topic-links">
+                {group.items.map(([title, slug], itemIdx) => (
+                  <li
+                    data-item-text={`${title} ${group.title}`.toLowerCase()}
+                    data-overflow={itemIdx >= previewLimit ? 'true' : undefined}
+                    hidden={itemIdx >= previewLimit}
+                  >
+                    <a href={`${base}/${slug}/`}>{title}</a>
+                  </li>
+                ))}
+              </ul>
+              <a class="topic-all-link" href={`${base}/topics/#${group.id}`}>
+                {group.items.length > previewLimit
+                  ? `View all ${group.items.length} topics →`
+                  : `Browse section →`}
+              </a>
+            </article>
+          );
+        })}
+      </div>
+      <p class="explorer-empty" data-empty hidden>
+        No topics match that filter. Try <button type="button" class="inline-search-btn" data-open-search>full-text &amp; API search (⌘K)</button> instead.
+      </p>
+    </topic-explorer>
+  </section>
+</div>
+
 <script>
-const missing=new URLSearchParams(location.search).get('unavailable');const notice=document.querySelector<HTMLElement>('.version-notice');if(missing&&notice){notice.textContent=`“${missing}” is not available in this version. Browse the topics or use search to find an alternative.`;notice.hidden=false;}
+  // Version unavailable banner
+  const missing = new URLSearchParams(location.search).get('unavailable');
+  const notice = document.querySelector<HTMLElement>('.version-notice');
+  if (missing && notice) {
+    notice.textContent = `“${missing}” is not available in this version. Browse the topics or use search to find an alternative.`;
+    notice.hidden = false;
+  }
+
+  // Copy cargo add ferroui button
+  document.querySelector<HTMLButtonElement>('[data-copy-install]')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText('cargo add ferroui');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    } catch {
+      btn.textContent = 'Select to copy';
+    }
+  });
+
+  // Accessible code tabs
+  class LandingCodeTabs extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const panels = [...this.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+      const activate = (index: number, focusTab = false) => {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (panels[i]) panels[i].hidden = !active;
+        });
+        if (focusTab) tabs[index]?.focus();
+      };
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activate(index));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); activate((index + 1) % tabs.length, true); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); activate((index - 1 + tabs.length) % tabs.length, true); }
+          else if (e.key === 'Home') { e.preventDefault(); activate(0, true); }
+          else if (e.key === 'End') { e.preventDefault(); activate(tabs.length - 1, true); }
+        });
+      });
+    }
+  }
+  if (!customElements.get('landing-code-tabs')) customElements.define('landing-code-tabs', LandingCodeTabs);
+
+  // Interactive topic explorer (pillar filter + instant guide search)
+  class TopicExplorer extends HTMLElement {
+    connectedCallback() {
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-pillar]')];
+      const input = this.querySelector<HTMLInputElement>('input[type="search"]')!;
+      const cards = [...this.querySelectorAll<HTMLElement>('.topic-card')];
+      const status = this.querySelector<HTMLElement>('.explorer-status')!;
+      const empty = this.querySelector<HTMLElement>('[data-empty]')!;
+      let activePillar = 'all';
+
+      const apply = () => {
+        const query = input.value.trim().toLowerCase();
+        let visibleCards = 0;
+        let visibleLinks = 0;
+        for (const card of cards) {
+          const pillarMatch = activePillar === 'all' || card.dataset.pillar === activePillar;
+          const groupMatch = !query || (card.dataset.groupSearch || '').includes(query);
+          const show = pillarMatch && groupMatch;
+          card.hidden = !show;
+          if (!show) continue;
+          visibleCards++;
+          const items = [...card.querySelectorAll<HTMLElement>('.topic-links li')];
+          if (query) {
+            let matchedAnyItem = false;
+            for (const item of items) {
+              const hit = (item.dataset.itemText || '').includes(query);
+              item.hidden = !hit;
+              if (hit) { matchedAnyItem = true; visibleLinks++; }
+            }
+            if (!matchedAnyItem) {
+              items.forEach((item, idx) => { item.hidden = idx >= 4; if (idx < 4) visibleLinks++; });
+            }
+          } else {
+            items.forEach((item) => {
+              item.hidden = item.dataset.overflow === 'true';
+              if (!item.hidden) visibleLinks++;
+            });
+          }
+        }
+        empty.hidden = visibleCards > 0;
+        if (query || activePillar !== 'all') {
+          status.hidden = false;
+          status.textContent = query
+            ? `Showing ${visibleCards} matching ${visibleCards === 1 ? 'section' : 'sections'} (${visibleLinks} links)`
+            : `Showing ${visibleCards} ${visibleCards === 1 ? 'section' : 'sections'}`;
+        } else {
+          status.hidden = true;
+        }
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePillar = btn.dataset.pillar || 'all';
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          apply();
+        });
+      });
+      input.addEventListener('input', apply);
+    }
+  }
+  if (!customElements.get('topic-explorer')) customElements.define('topic-explorer', TopicExplorer);
 </script>
+
 <style>
-.docs-welcome{display:grid;grid-template-columns:1.4fr 1fr;gap:4rem;padding:3rem 0;border-bottom:1px solid var(--sl-color-hairline)}.docs-welcome h1{font-size:clamp(2.1rem,4vw,3.4rem);line-height:1.12;color:var(--sl-color-white);margin:.8rem 0 1rem;letter-spacing:-.045em}.docs-welcome p{max-width:32rem;font-size:1rem;line-height:1.7}.welcome-actions{display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap;margin-top:1.5rem;font-size:.85rem}.welcome-actions>a{text-decoration:none}.docs-welcome aside{border:1px solid var(--sl-color-hairline);border-radius:12px;padding:1.4rem 1.6rem;background:var(--sl-color-bg-sidebar);align-self:center}.docs-welcome aside>a{display:block;text-decoration:none;padding:.9rem 0;border-bottom:1px solid var(--sl-color-hairline)}.docs-welcome aside>a:last-child{border:0;padding-bottom:0}.docs-welcome aside strong{display:block;font-size:.9rem;color:var(--sl-color-white)}.docs-welcome aside a>span{display:block;font-size:.8rem;color:var(--sl-color-gray-3);margin-top:.35rem}.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:2rem 0 1rem}.section-heading h2{font-size:1.4rem;margin:0!important;color:var(--sl-color-white)}.section-heading>a,.section-heading>span{font-size:.8rem}.section-heading>span{color:var(--sl-color-gray-3)}.task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}.task-grid>a{border:1px solid var(--sl-color-hairline);border-radius:8px;padding:1rem;text-decoration:none}.task-grid strong{display:flex;justify-content:space-between;gap:.6rem;color:var(--sl-color-white);font-size:.9rem}.task-grid>a>span{display:block;color:var(--sl-color-gray-3);font-size:.75rem;margin-top:.5rem}.topic-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.topic-cards>a{position:relative;border:1px solid var(--sl-color-hairline);padding:1.4rem;border-radius:9px;text-decoration:none}.topic-number{color:var(--sl-color-accent);font-size:.7rem;font-weight:600}.topic-cards h3{font-size:1rem;margin:.7rem 0;color:var(--sl-color-white)}.topic-cards p{font-size:.85rem;color:var(--sl-color-text);line-height:1.6;margin:0 0 1rem}.topic-count{font-size:.75rem;color:var(--sl-color-accent)}.task-grid>a:hover,.topic-cards>a:hover{border-color:var(--sl-color-accent);background:var(--sl-color-bg-sidebar)}@media(max-width:800px){.docs-welcome{gap:2rem}.task-grid,.topic-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.docs-welcome{grid-template-columns:1fr;padding:1.5rem 0}.task-grid,.topic-cards{grid-template-columns:1fr}.section-heading{flex-wrap:wrap}}
+  .landing-shell {
+    padding-block: 1.5rem 3.5rem;
+  }
+
+  .landing-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2.75rem;
+    align-items: center;
+    padding-block: 1.5rem 2.75rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .release-pill {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.6rem;
+    padding: 0.34rem 0.75rem 0.34rem 0.42rem;
+    border-radius: 10px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--docs-surface-subtle);
+    text-decoration: none;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--sl-color-text);
+    max-width: 100%;
+    transition: border-color 0.14s ease;
+  }
+
+  .release-pill:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+
+  .release-badge {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    font-weight: 700;
+    font-size: 0.68rem;
+    padding: 0.14rem 0.52rem;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .release-text {
+    min-width: 0;
+  }
+
+  .hero-main h1 {
+    font-size: clamp(2.15rem, 1.4rem + 2.4vw, 3.35rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    color: var(--sl-color-white);
+    margin: 1rem 0 1rem;
+    max-width: 16ch;
+  }
+
+  .hero-main h1 em {
+    font-style: normal;
+    color: var(--sl-color-accent);
+  }
+
+  .hero-lead {
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 52ch;
+    margin: 0 0 1.4rem;
+    color: var(--sl-color-text);
+  }
+
+  .hero-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 31rem;
+    min-block-size: 2.85rem;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 10px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-gray-3);
+    font: inherit;
+    font-size: 0.88rem;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--docs-shadow-sm);
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .hero-search:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+    box-shadow: var(--docs-shadow-md);
+  }
+
+  .hero-search svg {
+    color: var(--sl-color-accent);
+    flex-shrink: 0;
+  }
+
+  .hero-search kbd {
+    margin-inline-start: auto;
+    font-family: var(--sl-font-mono);
+    font-size: 0.7rem;
+    padding: 0.12rem 0.42rem;
+    border-radius: 5px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--docs-surface-subtle);
+    color: var(--sl-color-gray-3);
+  }
+
+  .hero-ctas {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .cta-primary,
+  .cta-secondary,
+  .cta-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 2.55rem;
+    padding: 0.5rem 1.05rem;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.14s ease;
+  }
+
+  .cta-primary {
+    background: #2459e0;
+    color: #fff !important;
+    box-shadow: 0 2px 10px rgb(36 89 224 / 0.25);
+  }
+
+  .cta-primary:hover {
+    background: #1d49bd;
+  }
+
+  .cta-secondary {
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--docs-surface-subtle);
+    color: var(--sl-color-white);
+  }
+
+  .cta-secondary:hover {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+
+  .cta-ghost {
+    color: var(--sl-color-accent);
+    padding-inline: 0.65rem;
+  }
+
+  .cta-ghost:hover {
+    text-decoration: underline;
+  }
+
+  .install-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1.15rem;
+    padding: 0.42rem 0.5rem 0.42rem 0.85rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 8px;
+    background: var(--docs-surface-subtle);
+    font-size: 0.8rem;
+  }
+
+  .install-bar code {
+    background: transparent;
+    padding: 0;
+    color: var(--sl-color-white);
+    font-family: var(--sl-font-mono);
+  }
+
+  .install-prompt {
+    color: var(--sl-color-accent);
+    margin-inline-end: 0.35rem;
+    user-select: none;
+  }
+
+  .install-copy {
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.22rem 0.55rem;
+    border-radius: 5px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    cursor: pointer;
+  }
+
+  .install-copy:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+
+  /* Interactive code showcase */
+  .hero-showcase {
+    display: block;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 12px;
+    background: var(--docs-surface-subtle);
+    box-shadow: var(--docs-shadow-md);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .showcase-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    flex-wrap: wrap;
+  }
+
+  .showcase-tabs {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .showcase-tabs [role='tab'] {
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.32rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+  }
+
+  .showcase-tabs [role='tab']:hover {
+    color: var(--sl-color-white);
+  }
+
+  .showcase-tabs [role='tab'][aria-selected='true'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    border-color: color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
+  }
+
+  .showcase-tag {
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .showcase-panel[hidden] {
+    display: none;
+  }
+
+  .showcase-panel pre {
+    margin: 0;
+    padding: 1.15rem 1.2rem;
+    background: transparent;
+    border: 0;
+    overflow-x: auto;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    line-height: 1.72;
+    color: var(--sl-color-white);
+    min-block-size: 14.5rem;
+  }
+
+  .showcase-panel code {
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+  }
+
+  .syn-kw { color: var(--docs-syn-kw); }
+  .syn-fn { color: var(--docs-syn-fn); }
+  .syn-ty { color: var(--docs-syn-ty); }
+  .syn-str { color: var(--docs-syn-str); }
+  .syn-num { color: var(--docs-syn-num); }
+  .syn-tag { color: var(--docs-code-tag); }
+  .syn-attr { color: var(--docs-code-attribute); }
+
+  .showcase-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 1.1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    font-size: 0.75rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .showcase-footer a {
+    color: var(--sl-color-accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .showcase-footer a:hover {
+    text-decoration: underline;
+  }
+
+  /* Ecosystem strip */
+  .ecosystem-strip {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .strip-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .strip-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+
+  .strip-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .strip-pills a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.85rem;
+    padding: 0.2rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--docs-surface-subtle);
+    color: var(--sl-color-white);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.14s ease;
+  }
+
+  .strip-pills a:hover {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+
+  /* Shared section rhythm */
+  .landing-section {
+    padding-top: 2.5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.45rem;
+    margin: 0 !important;
+    color: var(--sl-color-white);
+  }
+
+  .section-header p {
+    font-size: 0.88rem;
+    color: var(--sl-color-gray-3);
+    margin: 0.3rem 0 0;
+  }
+
+  .section-more {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--sl-color-accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .section-more:hover {
+    text-decoration: underline;
+  }
+
+  /* 4 pathways */
+  .pathway-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .pathway-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 11px;
+    padding: 1.25rem;
+    background: var(--docs-surface-subtle);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pathway-card:hover {
+    border-color: var(--sl-color-accent);
+    box-shadow: var(--docs-shadow-sm);
+  }
+
+  .pathway-card h3 {
+    font-size: 1.02rem;
+    margin: 0 0 0.45rem !important;
+  }
+
+  .pathway-card h3 a {
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  .pathway-card h3 a:hover {
+    color: var(--sl-color-accent);
+  }
+
+  .pathway-card p {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--sl-color-text);
+    margin: 0 0 0.9rem;
+  }
+
+  .pathway-card ul {
+    list-style: none;
+    padding: 0.75rem 0 0;
+    margin: auto 0 0;
+    border-top: 1px solid var(--sl-color-hairline);
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .pathway-card li a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--sl-color-accent);
+    text-decoration: none;
+    padding-block: 0.15rem;
+  }
+
+  .pathway-card li a:hover {
+    text-decoration: underline;
+  }
+
+  /* Common tasks */
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .task-grid > a {
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 9px;
+    padding: 0.95rem 1.05rem;
+    text-decoration: none;
+    background: var(--sl-color-bg);
+    transition: border-color 0.14s ease;
+  }
+
+  .task-grid > a:hover {
+    border-color: var(--sl-color-accent);
+    background: var(--docs-surface-subtle);
+  }
+
+  .task-grid strong {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    color: var(--sl-color-white);
+    font-size: 0.88rem;
+  }
+
+  .task-grid strong span {
+    color: var(--sl-color-accent);
+  }
+
+  .task-grid > a > span {
+    display: block;
+    color: var(--sl-color-gray-3);
+    font-size: 0.77rem;
+    margin-top: 0.35rem;
+  }
+
+  /* Interactive topic explorer */
+  topic-explorer {
+    display: block;
+  }
+
+  .explorer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .pillar-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .pillar-pills button {
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    min-block-size: 2rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    cursor: pointer;
+    transition: border-color 0.14s ease;
+  }
+
+  .pillar-pills button:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+
+  .pillar-pills button[aria-pressed='true'] {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+    font-weight: 600;
+  }
+
+  .explorer-filter {
+    flex: 1 1 15rem;
+    max-width: 22rem;
+  }
+
+  .explorer-filter input {
+    width: 100%;
+    box-sizing: border-box;
+    min-block-size: 2.2rem;
+    padding: 0.42rem 0.75rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: 0.82rem;
+  }
+
+  .explorer-status {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+    margin: 0 0 0.85rem;
+  }
+
+  .topic-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .topic-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 11px;
+    padding: 1.25rem;
+    background: var(--sl-color-bg);
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .topic-card:hover {
+    border-color: var(--sl-color-accent);
+    box-shadow: var(--docs-shadow-sm);
+  }
+
+  .topic-card[hidden] {
+    display: none;
+  }
+
+  .topic-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .topic-pillar {
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sl-color-accent);
+  }
+
+  .topic-badge {
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-3);
+    background: var(--docs-surface-subtle);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 999px;
+    padding: 0.1rem 0.48rem;
+  }
+
+  .topic-card h3 {
+    font-size: 1.04rem;
+    margin: 0 0 0.4rem !important;
+  }
+
+  .topic-card h3 a {
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  .topic-card h3 a:hover {
+    color: var(--sl-color-accent);
+  }
+
+  .topic-card p {
+    font-size: 0.81rem;
+    color: var(--sl-color-text);
+    line-height: 1.55;
+    margin: 0 0 0.85rem;
+  }
+
+  .topic-links {
+    list-style: none;
+    padding: 0.7rem 0 0;
+    margin: 0 0 0.8rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .topic-links li[hidden] {
+    display: none;
+  }
+
+  .topic-links a {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+    padding: 0.18rem 0;
+    transition: color 0.12s ease;
+  }
+
+  .topic-links a:hover {
+    color: var(--sl-color-accent);
+    text-decoration: underline;
+  }
+
+  .topic-all-link {
+    margin-top: auto;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--sl-color-accent);
+    text-decoration: none;
+  }
+
+  .topic-all-link:hover {
+    text-decoration: underline;
+  }
+
+  .explorer-empty {
+    padding: 1.5rem;
+    border: 1px dashed var(--sl-color-hairline);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .inline-search-btn {
+    font: inherit;
+    font-weight: 600;
+    color: var(--sl-color-accent);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1050px) {
+    .landing-hero {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .pathway-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topic-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .strip-row {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+
+    .pathway-grid,
+    .task-grid,
+    .topic-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .explorer-filter {
+      max-width: none;
+      width: 100%;
+    }
+  }
 </style>
