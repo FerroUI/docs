@@ -57,4 +57,4 @@ For live QR, `QrPreview::set_detections` shows matching detections on the curren
 
 When navigating away, stop application-owned work and ignore late results from the old session. Test denied permission, switching sources, and navigating away during startup.
 
-See the [catalog walkthrough](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/media/CONTROL-CATALOG.md), [video controls API]({{BASE}}/api/ferroui-media-video-controls/), and [camera controls API]({{BASE}}/api/ferroui-media-camera-controls/). For deployment details, see [browser hosting]({{BASE}}/platforms/browser/) and [mobile hosting]({{BASE}}/platforms/mobile/).
+See the [catalog walkthrough](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/media/CONTROL-CATALOG.md), [video controls API]({{BASE}}/api/ferroui-media-video-controls/), and [camera controls API]({{BASE}}/api/ferroui-media-camera-controls/). For deployment details, see [browser hosting]({{BASE}}/platforms/browser/) and [iOS]({{BASE}}/platforms/ios/) and [Android]({{BASE}}/platforms/android/).

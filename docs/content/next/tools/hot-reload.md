@@ -36,11 +36,24 @@ An application integrates a session with targets for its content hosts: `Content
 
 ## Rust functions
 
-Hot patching replaces the body of a Rust function that the application registers as a patch boundary, using a pinned toolchain with Subsecond. A supervisor script in the repository coordinates markup and code edits and restarts the application when an edit cannot be patched. It is the most specialized of the three and is described with its requirements in the record below.
+Hot patching replaces the body of a Rust function that the application registers as a patch boundary, using a pinned toolchain with Subsecond. Wrap callback boundaries with `hot_reloadable` or `hot_reloadable_with` so calls resolve through the active jump table in debug builds (compiling to a zero-overhead direct call in release builds):
+
+```rust
+use ferroui_hot_patch::{hot_reloadable, hot_reloadable_with};
+
+button.click(move |_| {
+    hot_reloadable(|| handle_save_click());
+});
+
+// Or pass arguments whose types live in stable code:
+let label = hot_reloadable_with(format_status, count);
+```
+
+A `PatchSupervisor` validates the complete source snapshot before admitting a patch and restarts the application cleanly when a structural edit cannot be patched in place.
 
 ## Hot reload and trimming
 
-A reload can show any control, so the hot reload crates enable `full-themes` and the tables of types; these are development builds only. Ship the `dist` build, which includes none of it.
+A reload can show any control, so the hot reload crates enable `full-themes` and the tables of types; these are development builds only. Ship the `dist` build, which includes none of it. For faster cold and incremental rebuilds alongside hot reload, see [Build speed & fast iteration]({{BASE}}/performance/build-speed/).
 
 ## Public APIs
 

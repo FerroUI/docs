@@ -8,10 +8,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const totalGuides = topics.reduce((sum, g) => sum + g.items.length, 0);
 
 const platformLinks: [string, string][] = [
-  ['macOS', 'platforms/desktop'],
+  ['macOS', 'platforms/macos'],
   ['Windows', 'platforms/windows'],
   ['Linux', 'platforms/linux'],
-  ['iOS & Android', 'platforms/mobile'],
+  ['iOS', 'platforms/ios'],
+  ['Android', 'platforms/android'],
   ['Browser & WASM', 'platforms/browser'],
   ['Headless & VNC', 'platforms/headless'],
 ];
