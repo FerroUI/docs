@@ -4,12 +4,16 @@
 #[cfg(not(target_os = "emscripten"))]
 use serde_json::json;
 
-fn register() {
+fn register_browser() {
     ferroui_base::register_types();
     ferroui_controls::register_types();
     ferroui_controls_color_picker::register_types();
     ferroui_controls_treedatagrid::register_types();
     ferroui_markup_xaml_loader::FerroRuntimeXamlLoader::register();
+}
+
+fn register() {
+    register_browser();
     #[cfg(not(target_os = "emscripten"))]
     {
         ferroui_opengl::register_types();
@@ -51,52 +55,143 @@ fn validate(xaml: &str) -> Result<(), String> {
         "DockPanel",
         "WrapPanel",
         "UniformGrid",
+        "RelativePanel",
+        "FlexPanel",
         "Canvas",
         "Border",
+        "Decorator",
+        "LayoutTransformControl",
+        "ExperimentalAcrylicBorder",
+        "ExperimentalAcrylicMaterial",
         "Panel",
+        "ReversibleStackPanel",
+        "GridSplitter",
+        "ThemeVariantScope",
+        "TransitioningContentControl",
+        "GroupBox",
+        "Carousel",
+        "NotificationCard",
+        "AccessText",
+        "ScrollBar",
+        "TableView",
+        "RefreshContainer",
         "Button",
         "RepeatButton",
         "ToggleButton",
         "RadioButton",
+        "RadioButtons",
         "CheckBox",
         "ToggleSwitch",
+        "HyperlinkButton",
+        "SplitButton",
+        "ToggleSplitButton",
+        "DropDownButton",
+        "ButtonSpinner",
+        "RatingControl",
+        "SwipeControl",
+        "SwipeItems",
+        "SwipeItem",
         "TextBlock",
         "TextBox",
+        "MaskedTextBox",
+        "AutoCompleteBox",
+        "AutoSuggestBox",
         "SelectableTextBlock",
+        "RichTextBlock",
+        "RichEditBox",
+        "Label",
         "Slider",
         "ProgressBar",
+        "ProgressRing",
+        "InfoBar",
+        "InfoBadge",
+        "PersonPicture",
+        "SymbolIcon",
+        "FontIcon",
+        "PathIcon",
         "ScrollViewer",
+        "ItemsControl",
         "ListBox",
         "ListBoxItem",
+        "ListView",
+        "ListViewItem",
+        "GridView",
+        "GridViewItem",
+        "TreeView",
+        "TreeViewItem",
+        "TreeDataGrid",
         "ComboBox",
         "ComboBoxItem",
         "ContentControl",
+        "HeaderedContentControl",
+        "HeaderedItemsControl",
+        "ContentDialog",
         "Separator",
         "Expander",
         "TabControl",
         "TabItem",
+        "TabStrip",
+        "TabStripItem",
+        "TabView",
+        "TabViewItem",
+        "Pivot",
+        "PivotItem",
+        "SelectorBar",
+        "SelectorBarItem",
+        "PagerControl",
+        "PipsPager",
+        "NavigationView",
+        "NavigationViewItem",
+        "NavigationViewItemHeader",
+        "NavigationViewItemSeparator",
+        "Frame",
+        "CommandBar",
+        "CommandBarButton",
+        "CommandBarToggleButton",
+        "CommandBarSeparator",
+        "TitleBar",
+        "Menu",
+        "MenuItem",
+        "ContextMenu",
+        "MenuFlyout",
+        "Flyout",
         "NumericUpDown",
+        "NumberBox",
         "Viewbox",
         "ToolTip",
         "Calendar",
         "DatePicker",
+        "CalendarDatePicker",
         "TimePicker",
         "ColorPicker",
+        "ColorView",
+        "ColorSpectrum",
+        "ColorSlider",
+        "ColorPreviewer",
         "SplitView",
-        "Label",
         "RowDefinition",
         "ColumnDefinition",
+        "Paragraph",
         "Run",
         "Span",
+        "Bold",
+        "Italic",
+        "Underline",
         "LineBreak",
         "Rectangle",
         "Ellipse",
+        "Line",
         "Polygon",
         "Polyline",
+        "Arc",
+        "Sector",
         "Path",
         "SolidColorBrush",
         "LinearGradientBrush",
+        "RadialGradientBrush",
         "GradientStop",
+        "DropShadowEffect",
+        "BlurEffect",
         "Binding",
         "Style",
         "Setter",
@@ -127,7 +222,7 @@ fn validate(xaml: &str) -> Result<(), String> {
         }
         for attribute in node.attributes() {
             if attribute.namespace() == Some("http://schemas.microsoft.com/winfx/2006/xaml")
-                && attribute.name() != "Name"
+                && !matches!(attribute.name(), "Name" | "Key")
             {
                 return Err(format!(
                     "x:{} is not available in the playground.",
@@ -135,7 +230,9 @@ fn validate(xaml: &str) -> Result<(), String> {
                 ));
             }
             let lower = attribute.value().to_ascii_lowercase();
-            if (attribute.name().ends_with("Source") && !attribute.value().starts_with("{Binding"))
+            if (attribute.name().ends_with("Source")
+                && attribute.name() != "BackgroundSource"
+                && !attribute.value().starts_with("{Binding"))
                 || ["ferres:", "http:", "https:", "file:"]
                     .iter()
                     .any(|scheme| lower.contains(scheme))
@@ -167,9 +264,9 @@ fn validate(xaml: &str) -> Result<(), String> {
 
 #[cfg(not(target_os = "emscripten"))]
 fn main() {
-    register();
     let arguments: Vec<_> = std::env::args().skip(1).collect();
     if arguments.first().is_some_and(|a| a == "--verify-examples") {
+        register_browser();
         let examples: serde_json::Value = serde_json::from_str(
             &std::fs::read_to_string(arguments.get(1).expect("Pass the version's examples.json"))
                 .expect("Read example definitions"),
@@ -187,6 +284,7 @@ fn main() {
         );
         return;
     }
+    register();
     let registry = ferroui_base::FerroPropertyRegistry::instance();
     let mut types = Vec::new();
     // Many ordinary controls need no extra MarkupType declaration: their class
@@ -362,7 +460,7 @@ mod tests {
     }
     #[test]
     fn documentation_examples_load_with_the_real_xaml_interpreter() {
-        super::register();
+        super::register_browser();
         let examples: serde_json::Value =
             serde_json::from_str(include_str!("examples.json")).unwrap();
         let mut errors = Vec::new();

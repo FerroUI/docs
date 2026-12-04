@@ -32,6 +32,9 @@ const frontmatter = (title, description = '') => `---\ntitle: ${JSON.stringify(t
 // not URLs on this site; keep their text. Links to known API names are added from the page model.
 const pathLinks = (text) => (text || '').split(/(```[\s\S]*?```)/).map((part, i) => i % 2 ? part : part.replace(/\[((?:[^[\]\n]|\[[^\]\n]*\])+)\]\((?:[a-z]+@)?(?:[A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*!?(?:\(\))?\)/g, '$1').replace(/^[ \t]*\[[^\]\n]+\]:[ \t]*(?:[a-z]+@)?(?:[A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*!?(?:\(\))?[ \t]*$/gm, '')).join('');
 const markdown = (text) => pathLinks(text).replace(/^\s*# (?!\!)(.*)$/gm, '## $1').replace(/```rust[^\n]*\n([\s\S]*?)```/g, (_, code) => '```rust\n' + code.split('\n').filter((l) => !/^\s*#(?:\s|$)/.test(l)).join('\n') + '```').replace(/\[(`[^`]+`)\](?!\()/g, '$1');
+// Rustdoc prose may include CommonMark autolinks (`<https://...>`) or literal `<`/`{` characters
+// that are valid in `.md` but parsed as JSX expressions in `.mdx` control reference pages.
+const mdxSafe = (text) => (text || '').split(/(```[\s\S]*?```|``[\s\S]*?``|`[^`\n]+`)/).map((part, i) => i % 2 ? part : part.replace(/<(https?:\/\/[^\s>]+)>/g, '[$1]($1)').replace(/<([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})>/g, '[$1](mailto:$1)').replace(/</g, '&lt;').replace(/{/g, '\\{').replace(/}/g, '\\}')).join('');
 for (const file of await files(content)) {
   if (!/\.mdx?$/.test(file)) continue;
   const relative = path.relative(content, file);
@@ -181,13 +184,14 @@ await write(path.join(docs, 'controls/index.mdx'), frontmatter('Explore the cont
 for (const t of controls) {
   const c = curations[t.name] || {}; const p = apiFor(t); const example = examples.find((e) => e.control === t.name);
   const summary = c.summary || p?.docs?.split('\n')[0] || `The ${t.name} framework control.`;
-  let text = frontmatter(titleFor(t), summary) + summary + '\n\n';
-  if (c.when) text += `## When to use it\n\n${c.when}\n\n`;
-  if (p?.docs && p.docs !== summary) text += `## Behavior\n\n${markdown(p.docs)}\n\n`;
+  const fmt = (s) => example ? mdxSafe(s) : s;
+  let text = frontmatter(titleFor(t), summary) + fmt(summary) + '\n\n';
+  if (c.when) text += `## When to use it\n\n${fmt(c.when)}\n\n`;
+  if (p?.docs && p.docs !== summary) text += `## Behavior\n\n${fmt(markdown(p.docs))}\n\n`;
   if (example) {
     text += `import LiveSample from '@components/LiveSample.astro';\n\n## Try it\n\n<LiveSample id="${example.id}" />\n\n`;
   }
-  if (c.notes) text += `## Usage guidance\n\n${c.notes}\n\n`;
+  if (c.notes) text += `## Usage guidance\n\n${fmt(c.notes)}\n\n`;
   text += `## XAML and inheritance\n\nRust path: \`${t.rustPath}\`. XAML namespace: \`${t.namespace}\`.\n\n`;
   if (t.base) { const b = t.base.split('.').pop(); const control = controls.find((c)=>`${c.namespace}.${c.name}`===t.base); const api = apiFor(byName.get(t.base)); const link = control ? `${base}/controls/reference/${routeFor(control)}/` : api ? `${base}/${api.url}` : null; text += `Base type: ${link ? `[\`${b}\`](${link})` : '\`' + b + '\`'}. Its layout, input, and styling behavior also applies.\n\n`; }
   if (t.contentProperty) text += `The content property is \`${t.contentProperty}\`; unnamed child content is assigned there.\n\n`;
@@ -197,8 +201,8 @@ for (const t of controls) {
   }
   if (t.plainProperties.length) text += '\n## Additional XAML properties\n\n' + t.plainProperties.map((p) => `- \`${p.name}\`${p.readOnly ? ' — read-only collection or value' : ''}`).join('\n') + '\n';
   if (t.events.length) text += '\n## Events\n\n' + t.events.map((e) => `- \`${e}\``).join('\n') + '\n';
-  if (c.accessibility) text += `\n## Keyboard and accessibility\n\n${c.accessibility}\n`;
-  if (c.pitfalls) text += `\n## Common mistakes\n\n${c.pitfalls}\n`;
+  if (c.accessibility) text += `\n## Keyboard and accessibility\n\n${fmt(c.accessibility)}\n`;
+  if (c.pitfalls) text += `\n## Common mistakes\n\n${fmt(c.pitfalls)}\n`;
   text += `\n## Related guidance\n\n- [Choose the right control](${base}/guides/choosing-controls/)\n- [Layout](${base}/concepts/layout/)\n- [Styles and templates](${base}/concepts/styling/)\n- [Themes](${base}/theming/themes/)\n`;
   if (p) text += `- [Full Rust API](${base}/${p.url})\n`;
   if (!example) text += '\nThis reference describes the framework API. For platform-dependent controls, exercise the matching native sample before relying on browser behavior.\n';
