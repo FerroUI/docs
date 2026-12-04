@@ -9,8 +9,8 @@ A rendering backend draws the frames the compositor commits. Every backend imple
 | --- | --- | --- | --- | --- |
 | [Skia]({{BASE}}/rendering/skia/) | `ferroui-skia` | Graphite on Metal; Ganesh on OpenGL, ANGLE, WebGL, and Vulkan; software | HarfBuzz | Every platform |
 | [Vello]({{BASE}}/rendering/vello/) | `ferroui-vello` | Vello's CPU renderer, its hybrid renderer on wgpu or WebGL2, and its GPU compute renderer on wgpu | HarfBuzz | Desktop and browser |
-| [Quartz]({{BASE}}/rendering/native/#quartz-on-macos-and-ios) | `ferroui-quartz` | Core Graphics and Metal | Core Text | macOS 13 and later, iOS 16 and later |
-| [Direct2D]({{BASE}}/rendering/native/#direct2d-on-windows) | `ferroui-direct2d` | Direct2D on Direct3D 11 | DirectWrite | Windows 10 1709 and later |
+| [Quartz]({{BASE}}/rendering/quartz/) | `ferroui-quartz` | Core Graphics and Metal | Core Text | macOS 13 and later, iOS 16 and later |
+| [Direct2D]({{BASE}}/rendering/direct2d/) | `ferroui-direct2d` | Direct2D on Direct3D 11 | DirectWrite | Windows 10 1709 and later |
 
 ## Choose
 
