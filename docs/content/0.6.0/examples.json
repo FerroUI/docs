@@ -130,5 +130,641 @@
     "title": "A binding that updates as you type",
     "control": "TextBox",
     "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\"\n            xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n            Spacing=\"12\">\n  <TextBlock Text=\"Edit the field to update the label\" />\n  <TextBox x:Name=\"Editor\" Text=\"Hello, FerroUI\" />\n  <TextBlock x:Name=\"Echo\" Text=\"{Binding Text, ElementName=Editor}\" FontSize=\"20\" />\n</StackPanel>"
+  },
+  {
+    "id": "repeat-button",
+    "title": "Hold to repeat an action",
+    "control": "RepeatButton",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"12\">\n  <RepeatButton Content=\"Step back\" Delay=\"300\" Interval=\"80\" />\n  <RepeatButton Content=\"Step forward\" Delay=\"300\" Interval=\"80\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "hyperlink-button",
+    "title": "Inline link-styled button",
+    "control": "HyperlinkButton",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"10\">\n  <TextBlock Text=\"Secondary navigation actions\" FontWeight=\"SemiBold\" />\n  <HyperlinkButton Content=\"Read the documentation\" />\n  <HyperlinkButton Content=\"Disabled link\" IsEnabled=\"False\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "split-button",
+    "title": "Primary action with secondary menu",
+    "control": "SplitButton",
+    "xaml": "<SplitButton xmlns=\"https://github.com/ferroui\" Content=\"Build project\">\n  <SplitButton.Flyout>\n    <MenuFlyout>\n      <MenuItem Header=\"Build (Debug)\" />\n      <MenuItem Header=\"Build (Release)\" />\n      <Separator />\n      <MenuItem Header=\"Clean workspace\" />\n    </MenuFlyout>\n  </SplitButton.Flyout>\n</SplitButton>",
+    "rust": null
+  },
+  {
+    "id": "toggle-split-button",
+    "title": "Toggleable primary action with flyout",
+    "control": "ToggleSplitButton",
+    "xaml": "<ToggleSplitButton xmlns=\"https://github.com/ferroui\" Content=\"Bullets\" IsChecked=\"True\">\n  <ToggleSplitButton.Flyout>\n    <MenuFlyout>\n      <MenuItem Header=\"Disc bullets\" />\n      <MenuItem Header=\"Numbered list\" />\n      <MenuItem Header=\"Checklist\" />\n    </MenuFlyout>\n  </ToggleSplitButton.Flyout>\n</ToggleSplitButton>",
+    "rust": null
+  },
+  {
+    "id": "drop-down-button",
+    "title": "Button that opens a menu flyout",
+    "control": "DropDownButton",
+    "xaml": "<DropDownButton xmlns=\"https://github.com/ferroui\" Content=\"Export as\">\n  <DropDownButton.Flyout>\n    <MenuFlyout>\n      <MenuItem Header=\"PNG image\" />\n      <MenuItem Header=\"SVG vector\" />\n      <MenuItem Header=\"PDF document\" />\n    </MenuFlyout>\n  </DropDownButton.Flyout>\n</DropDownButton>",
+    "rust": null
+  },
+  {
+    "id": "number-box",
+    "title": "WinUI numeric input with spin buttons",
+    "control": "NumberBox",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"12\" Width=\"240\">\n  <NumberBox Header=\"Font size (pt)\" Value=\"14\" Minimum=\"8\" Maximum=\"72\" SmallChange=\"1\" LargeChange=\"4\" SpinButtonPlacementMode=\"Compact\" />\n  <NumberBox Header=\"Opacity\" Value=\"0.85\" Minimum=\"0\" Maximum=\"1\" SmallChange=\"0.05\" SpinButtonPlacementMode=\"Inline\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "auto-suggest-box",
+    "title": "Search field with suggestions",
+    "control": "AutoSuggestBox",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"10\" Width=\"280\">\n  <TextBlock Text=\"Quick jump\" FontWeight=\"SemiBold\" />\n  <AutoSuggestBox PlaceholderText=\"Search controls or guides\u2026\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "auto-complete-box",
+    "title": "Filter suggestions as you type",
+    "control": "AutoCompleteBox",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"8\" Width=\"260\">\n  <TextBlock Text=\"Target platform\" />\n  <AutoCompleteBox PlaceholderText=\"Type macOS, Windows, Linux\u2026\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "radio-buttons",
+    "title": "Grouped radio options",
+    "control": "RadioButtons",
+    "xaml": "<RadioButtons xmlns=\"https://github.com/ferroui\" Header=\"Rendering backend\" MaxColumns=\"2\" SelectedIndex=\"0\">\n  <RadioButton Content=\"Skia\" />\n  <RadioButton Content=\"Vello\" />\n  <RadioButton Content=\"Quartz\" />\n  <RadioButton Content=\"Direct2D\" />\n</RadioButtons>",
+    "rust": null
+  },
+  {
+    "id": "rating-control",
+    "title": "Interactive star rating",
+    "control": "RatingControl",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"12\">\n  <RatingControl Caption=\"Your rating\" Value=\"4\" MaxRating=\"5\" />\n  <RatingControl Caption=\"Average (read-only)\" Value=\"4.5\" IsReadOnly=\"True\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "calendar",
+    "title": "Inline calendar date selection",
+    "control": "Calendar",
+    "xaml": "<Calendar xmlns=\"https://github.com/ferroui\" SelectionMode=\"SingleDate\" />",
+    "rust": null
+  },
+  {
+    "id": "date-picker",
+    "title": "Compact date selector",
+    "control": "DatePicker",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"8\">\n  <TextBlock Text=\"Release date\" FontWeight=\"SemiBold\" />\n  <DatePicker />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "calendar-date-picker",
+    "title": "Date field with drop-down calendar",
+    "control": "CalendarDatePicker",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"8\" Width=\"240\">\n  <TextBlock Text=\"Schedule publish\" FontWeight=\"SemiBold\" />\n  <CalendarDatePicker PlaceholderText=\"Select a date\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "time-picker",
+    "title": "Select a time of day",
+    "control": "TimePicker",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"8\">\n  <TextBlock Text=\"Daily reminder\" FontWeight=\"SemiBold\" />\n  <TimePicker ClockIdentifier=\"24HourClock\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "color-picker",
+    "title": "Pick an accent color",
+    "control": "ColorPicker",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"12\">\n  <TextBlock Text=\"Brand accent\" FontWeight=\"SemiBold\" />\n  <ColorPicker Color=\"#2459E0\" IsAlphaEnabled=\"True\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "swipe-control",
+    "title": "Contextual edge swipe actions",
+    "control": "SwipeControl",
+    "xaml": "<SwipeControl xmlns=\"https://github.com/ferroui\" Width=\"300\">\n  <Border Padding=\"16,12\" Background=\"#162A54\" CornerRadius=\"8\">\n    <TextBlock Text=\"Swipe left or right for actions\" Foreground=\"White\" />\n  </Border>\n</SwipeControl>",
+    "rust": null
+  },
+  {
+    "id": "selectable-text-block",
+    "title": "Copyable read-only text",
+    "control": "SelectableTextBlock",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"8\">\n  <TextBlock Text=\"Click and drag to select:\" FontWeight=\"SemiBold\" />\n  <SelectableTextBlock Text=\"cargo add ferroui --features xaml\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "label",
+    "title": "Accessible label for an input",
+    "control": "Label",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" Spacing=\"6\" Width=\"260\">\n  <Label Content=\"_Project name\" Target=\"{Binding ElementName=ProjectInput}\" />\n  <TextBox x:Name=\"ProjectInput\" PlaceholderText=\"my-ferroui-app\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "masked-text-box",
+    "title": "Formatted mask text input",
+    "control": "MaskedTextBox",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"8\" Width=\"240\">\n  <TextBlock Text=\"Phone number\" FontWeight=\"SemiBold\" />\n  <MaskedTextBox Mask=\"(000) 000-0000\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "rich-text-block",
+    "title": "Structured rich text paragraphs",
+    "control": "RichTextBlock",
+    "xaml": "<RichTextBlock xmlns=\"https://github.com/ferroui\" TextWrapping=\"Wrap\">\n  <Paragraph>\n    <Run Text=\"FerroUI renders \" />\n    <Bold><Run Text=\"structured rich text\" /></Bold>\n    <Run Text=\" with \" />\n    <Italic><Run Text=\"inline formatting\" /></Italic>\n    <Run Text=\" and \" />\n    <Underline><Run Text=\"underlines\" /></Underline>\n    <Run Text=\".\" />\n  </Paragraph>\n</RichTextBlock>",
+    "rust": null
+  },
+  {
+    "id": "rich-edit-box",
+    "title": "Editable rich text document",
+    "control": "RichEditBox",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"8\">\n  <TextBlock Text=\"Notes\" FontWeight=\"SemiBold\" />\n  <RichEditBox PlaceholderText=\"Write formatted notes here\u2026\" Height=\"120\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "wrap-panel",
+    "title": "Wrap items onto new lines",
+    "control": "WrapPanel",
+    "xaml": "<WrapPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" ItemWidth=\"110\">\n  <Button Content=\"macOS\" Margin=\"4\" />\n  <Button Content=\"Windows\" Margin=\"4\" />\n  <Button Content=\"Linux\" Margin=\"4\" />\n  <Button Content=\"iOS\" Margin=\"4\" />\n  <Button Content=\"Android\" Margin=\"4\" />\n  <Button Content=\"Browser\" Margin=\"4\" />\n</WrapPanel>",
+    "rust": null
+  },
+  {
+    "id": "dock-panel",
+    "title": "Dock regions to edges",
+    "control": "DockPanel",
+    "xaml": "<DockPanel xmlns=\"https://github.com/ferroui\" LastChildFill=\"True\" Height=\"180\">\n  <Border DockPanel.Dock=\"Top\" Background=\"#2459E0\" Padding=\"10\"><TextBlock Text=\"Toolbar\" Foreground=\"White\" /></Border>\n  <Border DockPanel.Dock=\"Left\" Background=\"#EDF2FF\" Padding=\"10\" Width=\"100\"><TextBlock Text=\"Sidebar\" Foreground=\"#17202E\" /></Border>\n  <Border DockPanel.Dock=\"Bottom\" Background=\"#E6E8E4\" Padding=\"6,4\"><TextBlock Text=\"Ready\" Foreground=\"#17202E\" /></Border>\n  <Border Padding=\"12\"><TextBlock Text=\"Main content fills remaining space\" TextWrapping=\"Wrap\" /></Border>\n</DockPanel>",
+    "rust": null
+  },
+  {
+    "id": "canvas",
+    "title": "Explicit coordinate positioning",
+    "control": "Canvas",
+    "xaml": "<Canvas xmlns=\"https://github.com/ferroui\" Width=\"300\" Height=\"130\" Background=\"#162A54\">\n  <Rectangle Canvas.Left=\"16\" Canvas.Top=\"18\" Width=\"90\" Height=\"60\" RadiusX=\"8\" RadiusY=\"8\" Fill=\"#6F99FF\" />\n  <Ellipse Canvas.Left=\"128\" Canvas.Top=\"24\" Width=\"76\" Height=\"76\" Fill=\"#3E9D72\" />\n  <TextBlock Canvas.Left=\"216\" Canvas.Top=\"52\" Text=\"Canvas\" Foreground=\"White\" FontWeight=\"Bold\" />\n</Canvas>",
+    "rust": null
+  },
+  {
+    "id": "uniform-grid",
+    "title": "Equal-sized grid cells",
+    "control": "UniformGrid",
+    "xaml": "<UniformGrid xmlns=\"https://github.com/ferroui\" Columns=\"3\" Rows=\"2\">\n  <Button Content=\"1\" Margin=\"4\" />\n  <Button Content=\"2\" Margin=\"4\" />\n  <Button Content=\"3\" Margin=\"4\" />\n  <Button Content=\"4\" Margin=\"4\" />\n  <Button Content=\"5\" Margin=\"4\" />\n  <Button Content=\"6\" Margin=\"4\" />\n</UniformGrid>",
+    "rust": null
+  },
+  {
+    "id": "relative-panel",
+    "title": "Position siblings relative to each other",
+    "control": "RelativePanel",
+    "xaml": "<RelativePanel xmlns=\"https://github.com/ferroui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" Height=\"120\">\n  <Border x:Name=\"Badge\" Width=\"44\" Height=\"44\" CornerRadius=\"22\" Background=\"#2459E0\" RelativePanel.AlignVerticalCenterWithPanel=\"True\">\n    <TextBlock Text=\"F\" Foreground=\"White\" HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\" FontWeight=\"Bold\" />\n  </Border>\n  <TextBlock x:Name=\"Heading\" Text=\"FerroUI\" FontSize=\"18\" FontWeight=\"Bold\" Margin=\"12,0,0,0\" RelativePanel.RightOf=\"Badge\" RelativePanel.AlignTopWith=\"Badge\" />\n  <TextBlock Text=\"RelativePanel layout\" Margin=\"12,2,0,0\" RelativePanel.RightOf=\"Badge\" RelativePanel.Below=\"Heading\" />\n</RelativePanel>",
+    "rust": null
+  },
+  {
+    "id": "flex-panel",
+    "title": "Flexible row layout with wrapping",
+    "control": "FlexPanel",
+    "xaml": "<FlexPanel xmlns=\"https://github.com/ferroui\" Wrap=\"Wrap\" ColumnSpacing=\"10\" RowSpacing=\"10\">\n  <Border Background=\"#EDF2FF\" CornerRadius=\"8\" Padding=\"14,10\"><TextBlock Text=\"Declarative\" Foreground=\"#17202E\" /></Border>\n  <Border Background=\"#EDF2FF\" CornerRadius=\"8\" Padding=\"14,10\"><TextBlock Text=\"Compiled XAML\" Foreground=\"#17202E\" /></Border>\n  <Border Background=\"#EDF2FF\" CornerRadius=\"8\" Padding=\"14,10\"><TextBlock Text=\"Skia / Vello\" Foreground=\"#17202E\" /></Border>\n  <Border Background=\"#EDF2FF\" CornerRadius=\"8\" Padding=\"14,10\"><TextBlock Text=\"C ABI\" Foreground=\"#17202E\" /></Border>\n</FlexPanel>",
+    "rust": null
+  },
+  {
+    "id": "viewbox",
+    "title": "Proportionally scale a child",
+    "control": "Viewbox",
+    "xaml": "<Viewbox xmlns=\"https://github.com/ferroui\" Height=\"110\" Stretch=\"Uniform\">\n  <Border Background=\"#2459E0\" CornerRadius=\"10\" Padding=\"16,8\">\n    <TextBlock Text=\"Scales smoothly\" Foreground=\"White\" FontWeight=\"Bold\" />\n  </Border>\n</Viewbox>",
+    "rust": null
+  },
+  {
+    "id": "grid-splitter",
+    "title": "Drag to resize adjacent panes",
+    "control": "GridSplitter",
+    "xaml": "<Grid xmlns=\"https://github.com/ferroui\" ColumnDefinitions=\"140,6,*\" Height=\"150\">\n  <Border Background=\"#EDF2FF\" Padding=\"12\"><TextBlock Text=\"Left pane\" Foreground=\"#17202E\" /></Border>\n  <GridSplitter Grid.Column=\"1\" Background=\"#8EA7DC\" ResizeDirection=\"Columns\" />\n  <Border Grid.Column=\"2\" Padding=\"12\"><TextBlock Text=\"Drag the divider to resize.\" TextWrapping=\"Wrap\" /></Border>\n</Grid>",
+    "rust": null
+  },
+  {
+    "id": "content-control",
+    "title": "Host arbitrary content",
+    "control": "ContentControl",
+    "xaml": "<ContentControl xmlns=\"https://github.com/ferroui\" Padding=\"16\">\n  <Border BorderBrush=\"#8EA7DC\" BorderThickness=\"1\" CornerRadius=\"8\" Padding=\"14\">\n    <TextBlock Text=\"ContentControl hosts a single value or template.\" TextWrapping=\"Wrap\" />\n  </Border>\n</ContentControl>",
+    "rust": null
+  },
+  {
+    "id": "user-control",
+    "title": "Reusable view composition",
+    "control": "UserControl",
+    "xaml": "<UserControl xmlns=\"https://github.com/ferroui\">\n  <Border BorderBrush=\"#8EA7DC\" BorderThickness=\"1\" CornerRadius=\"10\" Padding=\"16\">\n    <StackPanel Spacing=\"8\">\n      <TextBlock Text=\"Reusable profile card\" FontSize=\"16\" FontWeight=\"Bold\" />\n      <TextBlock Text=\"Package related controls in a UserControl.\" TextWrapping=\"Wrap\" />\n      <Button Content=\"Edit profile\" HorizontalAlignment=\"Left\" />\n    </StackPanel>\n  </Border>\n</UserControl>",
+    "rust": null
+  },
+  {
+    "id": "experimental-acrylic-border",
+    "title": "Translucent acrylic surface",
+    "control": "ExperimentalAcrylicBorder",
+    "xaml": "<ExperimentalAcrylicBorder xmlns=\"https://github.com/ferroui\" CornerRadius=\"12\" Padding=\"20\">\n  <ExperimentalAcrylicBorder.Material>\n    <ExperimentalAcrylicMaterial BackgroundSource=\"Digger\" TintColor=\"#2459E0\" TintOpacity=\"0.25\" MaterialOpacity=\"0.65\" />\n  </ExperimentalAcrylicBorder.Material>\n  <StackPanel Spacing=\"6\">\n    <TextBlock Text=\"Acrylic panel\" FontSize=\"18\" FontWeight=\"Bold\" />\n    <TextBlock Text=\"In-app translucent surface across platforms.\" />\n  </StackPanel>\n</ExperimentalAcrylicBorder>",
+    "rust": null
+  },
+  {
+    "id": "items-control",
+    "title": "Render a repeated list of items",
+    "control": "ItemsControl",
+    "xaml": "<ItemsControl xmlns=\"https://github.com/ferroui\">\n  <TextBlock Text=\"\u2022 First item\" Margin=\"0,4\" />\n  <TextBlock Text=\"\u2022 Second item\" Margin=\"0,4\" />\n  <TextBlock Text=\"\u2022 Third item\" Margin=\"0,4\" />\n</ItemsControl>",
+    "rust": null
+  },
+  {
+    "id": "tree-view",
+    "title": "Expandable hierarchical tree",
+    "control": "TreeView",
+    "xaml": "<TreeView xmlns=\"https://github.com/ferroui\" Height=\"180\">\n  <TreeViewItem Header=\"src\" IsExpanded=\"True\">\n    <TreeViewItem Header=\"main.rs\" />\n    <TreeViewItem Header=\"views\">\n      <TreeViewItem Header=\"home.rs\" />\n      <TreeViewItem Header=\"settings.rs\" />\n    </TreeViewItem>\n  </TreeViewItem>\n  <TreeViewItem Header=\"Cargo.toml\" />\n</TreeView>",
+    "rust": null
+  },
+  {
+    "id": "list-view",
+    "title": "WinUI selectable list view",
+    "control": "ListView",
+    "xaml": "<ListView xmlns=\"https://github.com/ferroui\" SelectedIndex=\"0\" Height=\"170\">\n  <ListViewItem Content=\"Inbox\" />\n  <ListViewItem Content=\"Drafts\" />\n  <ListViewItem Content=\"Sent\" />\n  <ListViewItem Content=\"Archive\" />\n</ListView>",
+    "rust": null
+  },
+  {
+    "id": "grid-view",
+    "title": "Tile grid collection",
+    "control": "GridView",
+    "xaml": "<GridView xmlns=\"https://github.com/ferroui\" SelectedIndex=\"0\" Height=\"160\">\n  <GridViewItem Content=\"Photos\" />\n  <GridViewItem Content=\"Documents\" />\n  <GridViewItem Content=\"Music\" />\n  <GridViewItem Content=\"Downloads\" />\n</GridView>",
+    "rust": null
+  },
+  {
+    "id": "tree-data-grid",
+    "title": "Multi-column TreeDataGrid",
+    "control": "TreeDataGrid",
+    "xaml": "<Border xmlns=\"https://github.com/ferroui\" BorderBrush=\"#8EA7DC\" BorderThickness=\"1\" CornerRadius=\"6\" Height=\"160\">\n  <TreeDataGrid />\n</Border>",
+    "rust": null
+  },
+  {
+    "id": "navigation-view",
+    "title": "Primary WinUI navigation shell",
+    "control": "NavigationView",
+    "xaml": "<NavigationView xmlns=\"https://github.com/ferroui\" PaneDisplayMode=\"LeftCompact\" IsSettingsVisible=\"True\" Height=\"220\">\n  <NavigationView.MenuItems>\n    <NavigationViewItem Content=\"Home\" IsSelected=\"True\" />\n    <NavigationViewItem Content=\"Projects\" />\n    <NavigationViewItem Content=\"Settings\" />\n  </NavigationView.MenuItems>\n  <TextBlock Margin=\"16\" Text=\"Select a destination from the navigation pane.\" TextWrapping=\"Wrap\" />\n</NavigationView>",
+    "rust": null
+  },
+  {
+    "id": "split-view",
+    "title": "Collapsible side pane and content",
+    "control": "SplitView",
+    "xaml": "<SplitView xmlns=\"https://github.com/ferroui\" IsPaneOpen=\"True\" DisplayMode=\"Inline\" OpenPaneLength=\"150\" Height=\"170\">\n  <SplitView.Pane>\n    <StackPanel Spacing=\"6\" Margin=\"12\">\n      <TextBlock Text=\"Navigation\" FontWeight=\"Bold\" />\n      <Button Content=\"Overview\" />\n      <Button Content=\"Settings\" />\n    </StackPanel>\n  </SplitView.Pane>\n  <TextBlock Margin=\"16\" Text=\"Main pane content sits beside the SplitView pane.\" TextWrapping=\"Wrap\" />\n</SplitView>",
+    "rust": null
+  },
+  {
+    "id": "tab-view",
+    "title": "Document-style closable tabs",
+    "control": "TabView",
+    "xaml": "<TabView xmlns=\"https://github.com/ferroui\" Height=\"170\">\n  <TabViewItem Header=\"main.rs\" IsSelected=\"True\">\n    <TextBlock Margin=\"14\" Text=\"Application entry point and window startup.\" />\n  </TabViewItem>\n  <TabViewItem Header=\"Cargo.toml\">\n    <TextBlock Margin=\"14\" Text=\"[dependencies] ferroui = '0.6.0'\" />\n  </TabViewItem>\n</TabView>",
+    "rust": null
+  },
+  {
+    "id": "pivot",
+    "title": "Peer content sections",
+    "control": "Pivot",
+    "xaml": "<Pivot xmlns=\"https://github.com/ferroui\" Title=\"Workspace\" Height=\"170\">\n  <PivotItem Header=\"Recent\">\n    <TextBlock Margin=\"8\" Text=\"Recently opened projects.\" />\n  </PivotItem>\n  <PivotItem Header=\"Pinned\">\n    <TextBlock Margin=\"8\" Text=\"Pinned workspaces.\" />\n  </PivotItem>\n  <PivotItem Header=\"Shared\">\n    <TextBlock Margin=\"8\" Text=\"Shared with your team.\" />\n  </PivotItem>\n</Pivot>",
+    "rust": null
+  },
+  {
+    "id": "selector-bar",
+    "title": "Compact horizontal destination bar",
+    "control": "SelectorBar",
+    "xaml": "<SelectorBar xmlns=\"https://github.com/ferroui\">\n  <SelectorBarItem Text=\"All\" IsSelected=\"True\" />\n  <SelectorBarItem Text=\"Active\" />\n  <SelectorBarItem Text=\"Completed\" />\n</SelectorBar>",
+    "rust": null
+  },
+  {
+    "id": "pager-control",
+    "title": "Numbered page navigation",
+    "control": "PagerControl",
+    "xaml": "<PagerControl xmlns=\"https://github.com/ferroui\" NumberOfPages=\"12\" SelectedPageIndex=\"2\" DisplayMode=\"ButtonPanel\" />",
+    "rust": null
+  },
+  {
+    "id": "pips-pager",
+    "title": "Compact dot page indicators",
+    "control": "PipsPager",
+    "xaml": "<PipsPager xmlns=\"https://github.com/ferroui\" NumberOfPages=\"6\" SelectedPageIndex=\"1\" MaxVisiblePips=\"6\" />",
+    "rust": null
+  },
+  {
+    "id": "command-bar",
+    "title": "Toolbar with automatic overflow",
+    "control": "CommandBar",
+    "xaml": "<CommandBar xmlns=\"https://github.com/ferroui\" DefaultLabelPosition=\"Right\">\n  <CommandBarButton Label=\"Add\" />\n  <CommandBarButton Label=\"Save\" />\n  <CommandBarSeparator />\n  <CommandBarToggleButton Label=\"Pin\" />\n</CommandBar>",
+    "rust": null
+  },
+  {
+    "id": "title-bar",
+    "title": "WinUI application title bar",
+    "control": "TitleBar",
+    "xaml": "<TitleBar xmlns=\"https://github.com/ferroui\" Title=\"FerroUI Studio\" Subtitle=\"Workspace\" IsBackButtonVisible=\"True\" />",
+    "rust": null
+  },
+  {
+    "id": "menu",
+    "title": "Application command menu bar",
+    "control": "Menu",
+    "xaml": "<Menu xmlns=\"https://github.com/ferroui\">\n  <MenuItem Header=\"_File\">\n    <MenuItem Header=\"_New\" />\n    <MenuItem Header=\"_Open\u2026\" />\n    <Separator />\n    <MenuItem Header=\"_Exit\" />\n  </MenuItem>\n  <MenuItem Header=\"_Edit\">\n    <MenuItem Header=\"_Undo\" />\n    <MenuItem Header=\"_Redo\" />\n  </MenuItem>\n</Menu>",
+    "rust": null
+  },
+  {
+    "id": "context-menu",
+    "title": "Right-click contextual commands",
+    "control": "ContextMenu",
+    "xaml": "<Border xmlns=\"https://github.com/ferroui\" BorderBrush=\"#8EA7DC\" BorderThickness=\"1\" CornerRadius=\"8\" Padding=\"18\">\n  <Border.ContextMenu>\n    <ContextMenu>\n      <MenuItem Header=\"Copy\" />\n      <MenuItem Header=\"Duplicate\" />\n      <Separator />\n      <MenuItem Header=\"Delete\" />\n    </ContextMenu>\n  </Border.ContextMenu>\n  <TextBlock Text=\"Right-click here to open the ContextMenu.\" />\n</Border>",
+    "rust": null
+  },
+  {
+    "id": "frame",
+    "title": "Navigation frame container",
+    "control": "Frame",
+    "xaml": "<Border xmlns=\"https://github.com/ferroui\" BorderBrush=\"#8EA7DC\" BorderThickness=\"1\" CornerRadius=\"8\" Padding=\"12\" Height=\"120\">\n  <Frame Content=\"Frame hosts navigated page content and back-stack history.\" />\n</Border>",
+    "rust": null
+  },
+  {
+    "id": "info-bar",
+    "title": "Inline dismissible status banners",
+    "control": "InfoBar",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"10\">\n  <InfoBar IsOpen=\"True\" Severity=\"Success\" Title=\"Saved\" Message=\"Your workspace settings were updated.\" />\n  <InfoBar IsOpen=\"True\" Severity=\"Warning\" Title=\"Offline\" Message=\"Changes will sync once reconnected.\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "info-badge",
+    "title": "Compact numeric and dot badges",
+    "control": "InfoBadge",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"16\" VerticalAlignment=\"Center\">\n  <InfoBadge Value=\"4\" />\n  <InfoBadge Value=\"99\" />\n  <InfoBadge />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "progress-ring",
+    "title": "Circular determinate & busy progress",
+    "control": "ProgressRing",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"24\" VerticalAlignment=\"Center\">\n  <ProgressRing IsIndeterminate=\"True\" Width=\"40\" Height=\"40\" />\n  <ProgressRing IsIndeterminate=\"False\" Minimum=\"0\" Maximum=\"100\" Value=\"70\" Width=\"40\" Height=\"40\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "tool-tip",
+    "title": "Hover tooltip guidance",
+    "control": "ToolTip",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"12\">\n  <Button Content=\"Hover over me\" ToolTip.Tip=\"Explains what this command does.\" />\n  <Button Content=\"Shortcut hint\" ToolTip.Tip=\"Save project (Ctrl+S)\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "content-dialog",
+    "title": "WinUI modal dialog layout",
+    "control": "ContentDialog",
+    "xaml": "<ContentDialog xmlns=\"https://github.com/ferroui\" Title=\"Discard changes?\" PrimaryButtonText=\"Discard\" CloseButtonText=\"Keep editing\">\n  <TextBlock Text=\"Unsaved changes will be lost.\" TextWrapping=\"Wrap\" />\n</ContentDialog>",
+    "rust": null
+  },
+  {
+    "id": "person-picture",
+    "title": "User avatar with initials",
+    "control": "PersonPicture",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"16\" VerticalAlignment=\"Center\">\n  <PersonPicture DisplayName=\"Ada Lovelace\" Width=\"48\" Height=\"48\" />\n  <PersonPicture Initials=\"FU\" Width=\"48\" Height=\"48\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "symbol-icon",
+    "title": "Built-in WinUI Symbol glyphs",
+    "control": "SymbolIcon",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"18\" VerticalAlignment=\"Center\">\n  <SymbolIcon Symbol=\"Home\" />\n  <SymbolIcon Symbol=\"Save\" />\n  <SymbolIcon Symbol=\"Setting\" />\n  <SymbolIcon Symbol=\"Find\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "font-icon",
+    "title": "Render a glyph from a font",
+    "control": "FontIcon",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"16\" VerticalAlignment=\"Center\">\n  <FontIcon Glyph=\"\u2605\" FontSize=\"22\" />\n  <FontIcon Glyph=\"\u2713\" FontSize=\"22\" />\n  <FontIcon Glyph=\"\u2192\" FontSize=\"22\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "styling-inline",
+    "title": "Style selectors and setters",
+    "control": "Button",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"10\">\n  <StackPanel.Styles>\n    <Style Selector=\"Button.accent\">\n      <Setter Property=\"Background\" Value=\"#2459E0\" />\n      <Setter Property=\"Foreground\" Value=\"White\" />\n      <Setter Property=\"CornerRadius\" Value=\"8\" />\n      <Setter Property=\"Padding\" Value=\"16,8\" />\n    </Style>\n  </StackPanel.Styles>\n  <Button Classes=\"accent\" Content=\"Styled accent button\" HorizontalAlignment=\"Left\" />\n  <Button Content=\"Default themed button\" HorizontalAlignment=\"Left\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "resources-demo",
+    "title": "Reusable StaticResource brushes",
+    "control": "Border",
+    "xaml": "<UserControl xmlns=\"https://github.com/ferroui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n  <UserControl.Resources>\n    <SolidColorBrush x:Key=\"BrandBrush\" Color=\"#2459E0\" />\n    <SolidColorBrush x:Key=\"SurfaceBrush\" Color=\"#EDF2FF\" />\n  </UserControl.Resources>\n  <Border Background=\"{StaticResource SurfaceBrush}\" BorderBrush=\"{StaticResource BrandBrush}\" BorderThickness=\"2\" CornerRadius=\"10\" Padding=\"18\">\n    <TextBlock Text=\"Styled via StaticResource brushes\" Foreground=\"{StaticResource BrandBrush}\" FontWeight=\"SemiBold\" />\n  </Border>\n</UserControl>",
+    "rust": null
+  },
+  {
+    "id": "shapes-drawing",
+    "title": "Vector shapes and gradients",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"16\" VerticalAlignment=\"Center\">\n  <Rectangle Width=\"72\" Height=\"72\" RadiusX=\"14\" RadiusY=\"14\">\n    <Rectangle.Fill>\n      <LinearGradientBrush StartPoint=\"0%,0%\" EndPoint=\"100%,100%\">\n        <GradientStop Color=\"#2459E0\" Offset=\"0\" />\n        <GradientStop Color=\"#6F99FF\" Offset=\"1\" />\n      </LinearGradientBrush>\n    </Rectangle.Fill>\n  </Rectangle>\n  <Ellipse Width=\"72\" Height=\"72\" Fill=\"#3E9D72\" Stroke=\"#162A54\" StrokeThickness=\"2\" />\n  <Polygon Points=\"36,10 64,58 8,58\" Fill=\"#E5A00D\" Width=\"72\" Height=\"72\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "effects-demo",
+    "title": "Drop shadow and blur effects",
+    "control": "Border",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"24\" Margin=\"16\">\n  <Border Background=\"#2459E0\" CornerRadius=\"10\" Padding=\"18,12\">\n    <Border.Effect>\n      <DropShadowEffect BlurRadius=\"16\" OffsetY=\"6\" Opacity=\"0.35\" Color=\"#0F141C\" />\n    </Border.Effect>\n    <TextBlock Text=\"Elevated card\" Foreground=\"White\" FontWeight=\"SemiBold\" />\n  </Border>\n  <Border Background=\"#3E9D72\" CornerRadius=\"10\" Padding=\"18,12\">\n    <Border.Effect>\n      <BlurEffect Radius=\"2\" />\n    </Border.Effect>\n    <TextBlock Text=\"Soft blur\" Foreground=\"White\" FontWeight=\"SemiBold\" />\n  </Border>\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "winui-showcase",
+    "title": "WinUI controls together",
+    "control": "InfoBar",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"12\">\n  <InfoBar IsOpen=\"True\" Severity=\"Informational\" Title=\"WinUI controls\" Message=\"Built-in WinUI controls run identically across desktop, mobile, and WebAssembly.\" />\n  <StackPanel Orientation=\"Horizontal\" Spacing=\"16\" VerticalAlignment=\"Center\">\n    <PersonPicture DisplayName=\"Ferro UI\" Width=\"40\" Height=\"40\" />\n    <RatingControl Value=\"5\" MaxRating=\"5\" />\n    <ProgressRing IsIndeterminate=\"True\" Width=\"28\" Height=\"28\" />\n  </StackPanel>\n  <NumberBox Header=\"Scale (%)\" Value=\"100\" Minimum=\"50\" Maximum=\"200\" SpinButtonPlacementMode=\"Inline\" Width=\"200\" HorizontalAlignment=\"Left\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "todo-preview",
+    "title": "To-Do app layout preview",
+    "control": "StackPanel",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" Spacing=\"12\">\n  <TextBlock Text=\"Tasks\" FontSize=\"22\" FontWeight=\"Bold\" />\n  <Grid ColumnDefinitions=\"*,Auto\">\n    <TextBox x:Name=\"Draft\" PlaceholderText=\"What needs to be done?\" Margin=\"0,0,8,0\" />\n    <Button Grid.Column=\"1\" Content=\"Add\" />\n  </Grid>\n  <CheckBox Content=\"Read FerroUI documentation\" IsChecked=\"True\" />\n  <CheckBox Content=\"Try live interactive controls\" />\n  <CheckBox Content=\"Ship across desktop and browser\" />\n  <TextBlock Text=\"{Binding Text, ElementName=Draft}\" FontSize=\"12\" />\n</StackPanel>",
+    "rust": null
+  },
+  {
+    "id": "button-spinner",
+    "title": "Spin through custom values",
+    "summary": "A ButtonSpinner wraps arbitrary content with increment and decrement spinner buttons.",
+    "control": "ButtonSpinner",
+    "xaml": "<ButtonSpinner xmlns=\"https://github.com/ferroui\" Width=\"220\" Height=\"36\">\n  <TextBlock Text=\"Release profile\" VerticalAlignment=\"Center\" />\n</ButtonSpinner>"
+  },
+  {
+    "id": "headered-content-control",
+    "title": "Labeled content section",
+    "summary": "A HeaderedContentControl pairs a header label with a single child region.",
+    "control": "HeaderedContentControl",
+    "xaml": "<HeaderedContentControl xmlns=\"https://github.com/ferroui\" Header=\"Build summary\">\n  <TextBlock Text=\"All 42 checks passed in 3.8 s.\" />\n</HeaderedContentControl>"
+  },
+  {
+    "id": "headered-items-control",
+    "title": "Labeled list of items",
+    "summary": "A HeaderedItemsControl presents a heading above an inline collection of items.",
+    "control": "HeaderedItemsControl",
+    "xaml": "<HeaderedItemsControl xmlns=\"https://github.com/ferroui\" Header=\"Active targets\">\n  <TextBlock Text=\"macOS (arm64)\" />\n  <TextBlock Text=\"Windows (x64)\" />\n  <TextBlock Text=\"Linux (Wayland)\" />\n</HeaderedItemsControl>"
+  },
+  {
+    "id": "group-box",
+    "title": "Framed settings group",
+    "summary": "A GroupBox visually groups related inputs under a titled border.",
+    "control": "GroupBox",
+    "xaml": "<GroupBox xmlns=\"https://github.com/ferroui\" Header=\"Compiler options\" Width=\"280\">\n  <StackPanel Spacing=\"6\">\n    <CheckBox Content=\"Enable LTO\" IsChecked=\"True\" />\n    <CheckBox Content=\"Strip debug symbols\" />\n  </StackPanel>\n</GroupBox>"
+  },
+  {
+    "id": "tab-strip",
+    "title": "Lightweight tab strip header",
+    "summary": "A TabStrip provides selectable tab headers when you want to drive your own content area.",
+    "control": "TabStrip",
+    "xaml": "<TabStrip xmlns=\"https://github.com/ferroui\" SelectedIndex=\"0\">\n  <TabStripItem Content=\"All\" />\n  <TabStripItem Content=\"Active\" />\n  <TabStripItem Content=\"Completed\" />\n</TabStrip>"
+  },
+  {
+    "id": "carousel",
+    "title": "Paged content carousel",
+    "summary": "A Carousel displays one slide at a time from a sequence of child views.",
+    "control": "Carousel",
+    "xaml": "<Carousel xmlns=\"https://github.com/ferroui\" Width=\"280\" Height=\"110\" SelectedIndex=\"0\">\n  <Border Background=\"#2459E0\" CornerRadius=\"10\" Padding=\"16\">\n    <TextBlock Text=\"Slide 1 \u2014 Native desktop\" Foreground=\"White\" FontWeight=\"SemiBold\" />\n  </Border>\n  <Border Background=\"#3E9D72\" CornerRadius=\"10\" Padding=\"16\">\n    <TextBlock Text=\"Slide 2 \u2014 Mobile &amp; WebAssembly\" Foreground=\"White\" FontWeight=\"SemiBold\" />\n  </Border>\n</Carousel>"
+  },
+  {
+    "id": "theme-variant-scope",
+    "title": "Scoped light and dark subtrees",
+    "summary": "ThemeVariantScope overrides the active theme variant for a subtree without changing the whole window.",
+    "control": "ThemeVariantScope",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Spacing=\"12\">\n  <ThemeVariantScope RequestedThemeVariant=\"Light\">\n    <Border Background=\"#F5F7FA\" BorderBrush=\"#D0D7E2\" BorderThickness=\"1\" CornerRadius=\"10\" Padding=\"14\">\n      <StackPanel Spacing=\"6\">\n        <TextBlock Text=\"Light scope\" FontWeight=\"SemiBold\" />\n        <Button Content=\"Action\" />\n      </StackPanel>\n    </Border>\n  </ThemeVariantScope>\n  <ThemeVariantScope RequestedThemeVariant=\"Dark\">\n    <Border Background=\"#181C24\" BorderBrush=\"#2E3646\" BorderThickness=\"1\" CornerRadius=\"10\" Padding=\"14\">\n      <StackPanel Spacing=\"6\">\n        <TextBlock Text=\"Dark scope\" FontWeight=\"SemiBold\" />\n        <Button Content=\"Action\" />\n      </StackPanel>\n    </Border>\n  </ThemeVariantScope>\n</StackPanel>"
+  },
+  {
+    "id": "separator",
+    "title": "Visual section divider",
+    "summary": "A Separator draws a themed horizontal divider between adjacent groups.",
+    "control": "Separator",
+    "xaml": "<StackPanel xmlns=\"https://github.com/ferroui\" Spacing=\"8\" Width=\"240\">\n  <TextBlock Text=\"Account settings\" FontWeight=\"SemiBold\" />\n  <Separator />\n  <TextBlock Text=\"Workspace preferences\" />\n</StackPanel>"
+  },
+  {
+    "id": "color-view",
+    "title": "Full color editor panel",
+    "summary": "ColorView renders the complete spectrum, palette, and component channels inline without a dropdown.",
+    "control": "ColorView",
+    "xaml": "<ColorView xmlns=\"https://github.com/ferroui\" Color=\"#2459E0\" />"
+  },
+  {
+    "id": "color-spectrum",
+    "title": "2D hue/saturation spectrum",
+    "summary": "ColorSpectrum lets users pick hue and saturation directly on a two-dimensional surface.",
+    "control": "ColorSpectrum",
+    "xaml": "<ColorSpectrum xmlns=\"https://github.com/ferroui\" Width=\"200\" Height=\"200\" Color=\"#2459E0\" />"
+  },
+  {
+    "id": "color-slider",
+    "title": "Single color channel slider",
+    "summary": "ColorSlider adjusts an individual color component such as Hue, Saturation, Value, or Alpha.",
+    "control": "ColorSlider",
+    "xaml": "<ColorSlider xmlns=\"https://github.com/ferroui\" Width=\"240\" ColorComponent=\"Component1\" Color=\"#2459E0\" />"
+  },
+  {
+    "id": "color-previewer",
+    "title": "Color swatch previewer",
+    "summary": "ColorPreviewer displays the selected color alongside accent swatches.",
+    "control": "ColorPreviewer",
+    "xaml": "<ColorPreviewer xmlns=\"https://github.com/ferroui\" Width=\"220\" />"
+  },
+  {
+    "id": "layout-transform-control",
+    "title": "Layout-participating transform",
+    "summary": "LayoutTransformControl applies a transform before measure and arrange so surrounding layout adapts.",
+    "control": "LayoutTransformControl",
+    "xaml": "<LayoutTransformControl xmlns=\"https://github.com/ferroui\">\n  <Border Background=\"#2459E0\" CornerRadius=\"8\" Padding=\"14,8\">\n    <TextBlock Text=\"Transformed layout child\" Foreground=\"White\" />\n  </Border>\n</LayoutTransformControl>"
+  },
+  {
+    "id": "transitioning-content-control",
+    "title": "Animated content swaps",
+    "summary": "TransitioningContentControl animates between old and new content whenever Content changes.",
+    "control": "TransitioningContentControl",
+    "xaml": "<TransitioningContentControl xmlns=\"https://github.com/ferroui\">\n  <Border Background=\"#EEF3FF\" CornerRadius=\"10\" Padding=\"14\">\n    <TextBlock Text=\"Current active page content\" FontWeight=\"SemiBold\" />\n  </Border>\n</TransitioningContentControl>"
+  },
+  {
+    "id": "decorator",
+    "title": "Single-child decorator container",
+    "summary": "Decorator hosts a single child with padding and forms the base for visual wrappers like Border.",
+    "control": "Decorator",
+    "xaml": "<Decorator xmlns=\"https://github.com/ferroui\" Padding=\"12\">\n  <TextBlock Text=\"Decorated child content\" />\n</Decorator>"
+  },
+  {
+    "id": "reversible-stack-panel",
+    "title": "Reversible child order stack",
+    "summary": "ReversibleStackPanel stacks children like StackPanel with a ReverseOrder toggle.",
+    "control": "ReversibleStackPanel",
+    "xaml": "<ReversibleStackPanel xmlns=\"https://github.com/ferroui\" ReverseOrder=\"True\" Spacing=\"6\">\n  <TextBlock Text=\"First in XAML (rendered last)\" />\n  <TextBlock Text=\"Second in XAML\" />\n  <TextBlock Text=\"Third in XAML (rendered first)\" FontWeight=\"SemiBold\" />\n</ReversibleStackPanel>"
+  },
+  {
+    "id": "rectangle",
+    "title": "Rounded vector rectangle",
+    "summary": "Rectangle draws a filled or stroked rectangle with optional RadiusX and RadiusY corners.",
+    "control": "Rectangle",
+    "xaml": "<Rectangle xmlns=\"https://github.com/ferroui\" Width=\"160\" Height=\"72\" RadiusX=\"14\" RadiusY=\"14\" Fill=\"#2459E0\" Stroke=\"#162A54\" StrokeThickness=\"2\" />"
+  },
+  {
+    "id": "ellipse",
+    "title": "Vector circle and ellipse",
+    "summary": "Ellipse draws a scalable vector oval with configurable Fill and Stroke.",
+    "control": "Ellipse",
+    "xaml": "<Ellipse xmlns=\"https://github.com/ferroui\" Width=\"96\" Height=\"96\" Fill=\"#3E9D72\" Stroke=\"#162A54\" StrokeThickness=\"2\" />"
+  },
+  {
+    "id": "polygon",
+    "title": "Closed vector polygon",
+    "summary": "Polygon connects a sequence of coordinate points into a closed filled shape.",
+    "control": "Polygon",
+    "xaml": "<Polygon xmlns=\"https://github.com/ferroui\" Points=\"50,6 94,86 6,86\" Fill=\"#E5A00D\" Stroke=\"#162A54\" StrokeThickness=\"2\" Width=\"100\" Height=\"96\" />"
+  },
+  {
+    "id": "polyline",
+    "title": "Open vector polyline",
+    "summary": "Polyline renders a connected sparkline or open path from coordinate points.",
+    "control": "Polyline",
+    "xaml": "<Polyline xmlns=\"https://github.com/ferroui\" Points=\"6,66 36,30 66,48 96,14 134,36\" Stroke=\"#2459E0\" StrokeThickness=\"3\" Width=\"140\" Height=\"76\" />"
+  },
+  {
+    "id": "line",
+    "title": "Vector line segment",
+    "summary": "Line draws a straight stroke between StartPoint and EndPoint.",
+    "control": "Line",
+    "xaml": "<Line xmlns=\"https://github.com/ferroui\" StartPoint=\"8,36\" EndPoint=\"180,36\" Stroke=\"#2459E0\" StrokeThickness=\"4\" Width=\"190\" Height=\"72\" />"
+  },
+  {
+    "id": "arc",
+    "title": "Vector circular arc",
+    "summary": "Arc draws a stroked arc segment defined by StartAngle and SweepAngle.",
+    "control": "Arc",
+    "xaml": "<Arc xmlns=\"https://github.com/ferroui\" Width=\"96\" Height=\"96\" StartAngle=\"0\" SweepAngle=\"250\" Stroke=\"#2459E0\" StrokeThickness=\"8\" />"
+  },
+  {
+    "id": "sector",
+    "title": "Filled pie sector shape",
+    "summary": "Sector draws a filled wedge from the center defined by StartAngle and SweepAngle.",
+    "control": "Sector",
+    "xaml": "<Sector xmlns=\"https://github.com/ferroui\" Width=\"96\" Height=\"96\" StartAngle=\"-90\" SweepAngle=\"135\" Fill=\"#2459E0\" />"
+  },
+  {
+    "id": "notification-card",
+    "title": "Toast notification card",
+    "summary": "NotificationCard displays a themed notification card with severity styling.",
+    "control": "NotificationCard",
+    "xaml": "<NotificationCard xmlns=\"https://github.com/ferroui\" Width=\"300\">\n  <StackPanel Spacing=\"4\" Margin=\"8\">\n    <TextBlock Text=\"Build completed\" FontWeight=\"SemiBold\" />\n    <TextBlock Text=\"Release artifacts are ready to publish.\" />\n  </StackPanel>\n</NotificationCard>"
+  },
+  {
+    "id": "access-text",
+    "title": "Mnemonic access text",
+    "summary": "AccessText underlines the character following an underscore as a keyboard mnemonic.",
+    "control": "AccessText",
+    "xaml": "<AccessText xmlns=\"https://github.com/ferroui\" Text=\"_Save workspace\" FontSize=\"15\" />"
+  },
+  {
+    "id": "scroll-bar",
+    "title": "Standalone scroll bar",
+    "summary": "ScrollBar renders a proportional thumb and track for custom scrolling views.",
+    "control": "ScrollBar",
+    "xaml": "<ScrollBar xmlns=\"https://github.com/ferroui\" Orientation=\"Horizontal\" Width=\"240\" Minimum=\"0\" Maximum=\"100\" Value=\"35\" ViewportSize=\"25\" AllowAutoHide=\"False\" />"
+  },
+  {
+    "id": "table-view",
+    "title": "Lightweight data table",
+    "summary": "TableView renders tabular rows and columns for structured data.",
+    "control": "TableView",
+    "xaml": "<TableView xmlns=\"https://github.com/ferroui\" Width=\"320\" Height=\"150\" />"
+  },
+  {
+    "id": "refresh-container",
+    "title": "Pull-to-refresh container",
+    "summary": "RefreshContainer wraps scrollable content with pull-to-refresh support.",
+    "control": "RefreshContainer",
+    "xaml": "<RefreshContainer xmlns=\"https://github.com/ferroui\" Width=\"260\" Height=\"120\">\n  <ScrollViewer>\n    <StackPanel Spacing=\"6\" Margin=\"10\">\n      <TextBlock Text=\"Pull down to refresh feed\" FontWeight=\"SemiBold\" />\n      <TextBlock Text=\"Item 1 \u2014 Build #142 passed\" />\n      <TextBlock Text=\"Item 2 \u2014 Docs deployed\" />\n    </StackPanel>\n  </ScrollViewer>\n</RefreshContainer>"
   }
 ]
