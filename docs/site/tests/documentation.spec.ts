@@ -48,3 +48,38 @@ test('mobile control navigation and agent exports remain useful',async({page,req
  expect(markdown.ok()).toBe(true);expect(await markdown.text()).toContain('PlaceholderText');
  expect((await request.get('llms.txt')).ok()).toBe(true);
 });
+
+test('live samples and docs layouts have aligned toolbars and zero margin bleed',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ for(const route of ['start/playground/','guides/todo-tutorial/','overview/architecture/']){
+  await page.goto(route,{waitUntil:'load'});
+  const issues=await page.evaluate(()=>{
+   const problems:string[]=[];
+   if(document.documentElement.scrollWidth>window.innerWidth+1){
+    problems.push(`overflow: ${document.documentElement.scrollWidth}>${window.innerWidth}`);
+   }
+   for(const ls of document.querySelectorAll('live-sample')){
+    const tb=ls.querySelector('.sample-toolbar')?.getBoundingClientRect();
+    const xaml=ls.querySelector('.sample-xaml')?.getBoundingClientRect();
+    if(tb&&xaml&&Math.abs(xaml.top-tb.bottom)>2){
+     problems.push(`toolbar-code gap: ${(xaml.top-tb.bottom).toFixed(1)}px`);
+    }
+    for(const row of ls.querySelectorAll('.sample-heading, .sample-toolbar, .sample-tabs, .sample-actions, .sample-edit-bar, .sample-settings')){
+     const items=[...row.children].filter((el)=>{const cs=getComputedStyle(el);return cs.display!=='none'&&el.getBoundingClientRect().width>0;});
+     if(items.length<2)continue;
+     const first=items[0].getBoundingClientRect();
+     const c0=first.top+first.height/2;
+     for(const el of items.slice(1)){
+      const r=el.getBoundingClientRect();
+      const wrapped=r.top>=first.bottom-2;
+      if(!wrapped&&Math.abs((r.top+r.height/2)-c0)>3){
+       problems.push(`misaligned ${row.className}: ${el.tagName} diff=${Math.abs((r.top+r.height/2)-c0).toFixed(1)}px`);
+      }
+     }
+    }
+   }
+   return problems;
+  });
+  expect(issues,`Layout issues on ${route}`).toEqual([]);
+ }
+});

@@ -6,7 +6,7 @@ version=os.environ.get('DOCS_VERSION','next')
 content=pathlib.Path(os.environ.get('DOCS_CONTENT_ROOT',str(SITE.parent/'content'/os.environ.get('DOCS_CONTENT_VERSION',version))))
 provenance=json.loads((SITE/'dist/agents/provenance.json').read_text())
 source=(SITE/'tooling/example-main.rs').read_text()
-dependency=f'{{ version = "={version}", features = ["xaml"] }}' if version!='next' else f'{{ git = "https://github.com/wieslawsoltes/FerroUI", rev = "{provenance["frameworkCommit"]}", features = ["xaml"] }}'
+dependency=f'{{ version = "={version}", features = ["xaml", "winui-theme"] }}' if version!='next' else f'{{ git = "https://github.com/wieslawsoltes/FerroUI", rev = "{provenance["frameworkCommit"]}", features = ["xaml", "winui-theme"] }}'
 destination=SITE/'dist/generated/examples'
 destination.mkdir(parents=True,exist_ok=True)
 for example in json.loads((content/'examples.json').read_text()):

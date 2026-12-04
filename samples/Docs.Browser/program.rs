@@ -9,6 +9,8 @@ fn register_browser() {
     ferroui_controls::register_types();
     ferroui_controls_color_picker::register_types();
     ferroui_controls_treedatagrid::register_types();
+    ferroui_markup_xaml::register_types();
+    ferroui_themes_winui::register_types();
     ferroui_markup_xaml_loader::FerroRuntimeXamlLoader::register();
 }
 
@@ -342,7 +344,8 @@ mod browser {
         NewApplication,
     };
     use ferroui_fonts_inter::AppBuilderExtension;
-    use ferroui_themes_fluent::FluentTheme;
+    use ferroui_markup_xaml::styling::StyleInclude;
+    use ferroui_themes_winui::WinUITheme;
     use std::{cell::RefCell, rc::Rc};
     use wasm_bindgen::prelude::*;
 
@@ -363,7 +366,16 @@ mod browser {
     impl ApplicationImpl for App {
         fn initialize(this: &Self) {
             Self::parent_initialize(this);
-            this.styles().add(FluentTheme::new().as_style());
+            ferroui_themes_winui::register_types();
+            this.styles().add(WinUITheme::new().as_style());
+            for uri in [
+                "ferres://FerroUI.Controls.ColorPicker/Themes/Fluent/Fluent.xaml",
+                "ferres://FerroUI.Controls.TreeDataGrid/Themes/Fluent.xaml",
+            ] {
+                let include = StyleInclude::new(None);
+                include.set_source(ferroui_base::utilities::UriRef::parse(uri).ok());
+                this.styles().add(include as Rc<dyn ferroui_base::styling::IStyle>);
+            }
         }
         fn on_framework_initialization_completed(this: &Self) {
             let root = Border::new();
