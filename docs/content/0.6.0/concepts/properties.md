@@ -97,7 +97,9 @@ impl Badge {
 }
 ```
 
-`FerroProperty::register_with` takes options for inheritance, coercion, validation, and the default binding mode; `register_attached` defines an attached property and `register_direct` a direct one. A property that changes the size or look of the control is listed in the class's static constructor with `affects_measure`, `affects_arrange`, or `affects_render`, so a change invalidates layout or rendering automatically. [Custom controls]({{BASE}}/catalog/custom-controls/) shows a complete class.
+`FerroProperty::register_with` takes options for inheritance, explicit coercion, validation, and the default binding mode; `register_attached` defines an attached property and `register_direct` a direct one. A property that changes the size or look of the control is listed in the class's static constructor with `affects_measure`, `affects_arrange`, or `affects_render`, so a change invalidates layout or rendering automatically. For conditional class handlers, use `PropertyChangedObservable::add_class_handler_where`, and declare which inherited properties a class reacts to via `inherited_reactions: InheritedReactions::to(..)` in `ferro_overrides!` so unaffected subtrees skip redundant inherited notifications.
+
+When writing values generically from reactive code, `FerroObject::try_set_value_typed` writes directly to the typed setter without boxing. From 0.6.0, core controls keep rarely used cold state in lazily allocated boxes so 43 common classes (`Border`, `TextBlock`, `TextBox`, `ListBox`, `ComboBox`, `MenuItem`, and more) fit inside a 1,024-byte allocator block. [Custom controls]({{BASE}}/catalog/custom-controls/) shows a complete class.
 
 ## Public APIs
 

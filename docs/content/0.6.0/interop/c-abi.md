@@ -64,23 +64,30 @@ Run it with `make -C samples/CApi run`.
 
 **Values.** One setter and one getter per kind of scalar cover every property: `ferro_set_str`, `ferro_set_f64`, `ferro_set_i64`, `ferro_set_bool`, `ferro_set_handle`, their getters, and `ferro_clear`. A value of the property's own type goes straight to its typed setter; other types take the conversions of markup (`"4,2"` for a thickness). Every write is checked: the thread, the handle, the property, read-only, the type, and validation. `ferro_add_child` places a child where its parent holds children.
 
-**Errors.** Every function returns a status, and nothing unwinds across the boundary.
+**Errors.** Every function returns a `FerroStatus` (`FERRO_OK` is `0`, errors are negative), a positive ID or token, or a handle (`0` on failure). `ferro_last_error()` and `ferro_last_error_code()` report the last failure on the calling thread, and nothing unwinds across the boundary — even in builds configured with `panic = "abort"`, every write is validated up front.
 
-**Threads.** Objects belong to the UI thread, as in Rust. Callbacks take an integer token or user data, so languages without closures in their foreign function interface can use them.
+**Threads and timers.** Objects belong to the UI thread — the thread that called `ferro_init` or `ferro_app_run`. Calls from another thread return `FERRO_WRONG_THREAD`; use `ferro_post` or `ferro_post_data` to queue work onto the UI thread, and `ferro_run_jobs` when driving the UI thread yourself. `ferro_timer_start(interval_ms, fn, token)` schedules a repeating UI-thread timer on `DispatcherTimer` (stopped by returning non-zero or calling `ferro_timer_stop`).
+
+**Callbacks and event data.** Event handlers take either a plain integer token (`ferro_subscribe`) or a `void *` with a release callback (`ferro_subscribe_data`), so languages without C closures can dispatch through one function. Inside an event handler, read pointer and keyboard payloads with `ferro_event_x(relative_to)`, `ferro_event_y(relative_to)`, `ferro_event_button()`, and `ferro_event_key()`. Call `ferro_focus(handle)` to move keyboard focus to an input element.
 
 ## Frames for declarative bindings
 
-For bindings written in an Elm-like or React-like style, the ABI has frames: the interface is described again on every update and the library reconciles it into the retained tree. `ferro_frame_begin`, `ferro_frame_open` and `ferro_frame_close`, the value writers (`ferro_frame_str`, `_f64`, `_i64`, `_bool`), and `ferro_frame_on` (an event bound to a message tag) build a frame; `ferro_frame_commit` reconciles it. A commit writes only what changed. A language that writes memory fills a buffer in the model's byte layout and commits it with one call (`ferro_frame_commit_bytes`); memo elements skip subtrees that did not change.
+For bindings written in an Elm-like or React-like style, the ABI has frames: the interface is described again on every update and the library reconciles it into the retained tree. `ferro_frame_begin`, `ferro_frame_open` and `ferro_frame_close`, the value writers (`ferro_frame_str`, `ferro_frame_str16`, `_f64`, `_i64`, `_bool`), and `ferro_frame_on` (an event bound to a message tag dispatched through `ferro_frame_dispatcher`) build a frame; `ferro_frame_commit` reconciles it. A commit writes only what changed. A language that writes memory fills a buffer in the model's byte layout and commits it with one call (`ferro_frame_commit_bytes`); `ferro_frame_memo` and `ferro_frame_reuse` skip subtrees whose version did not change.
 
 ## Signals shared through memory
 
-Values that change often, such as a counter or a progress value, go through the signal table: a property is bound to a slot (`ferro_signal_bind`), and a write is a store and a dirty bit in shared memory, with no call per change.
+Values that change often, such as a counter, slider value, or progress indicator, go through the shared-memory signal table (`ferro_signal_table`): allocate typed slots (`ferro_signal_new`), bind a slot to a property (`ferro_signal_bind`) or watch a property into a slot (`ferro_signal_watch`), update slots directly in memory, and flush dirty slots with `ferro_signals_apply`. Worker threads can write numeric signal slots without calling into the UI thread.
 
 ## Cost
 
-A property write costs 34.8 ns through the ABI against 28.5 ns in Rust (0.6.0, the benchmark of the crate: `cargo bench -p ferroui-capi --no-default-features --bench call_overhead`).
+Measured on Apple silicon (0.6.0, `cargo bench -p ferroui-capi --no-default-features --bench call_overhead`):
+
+- A property write costs **34.8 ns** through the ABI against **28.5 ns** in Rust.
+- Reconciling a frame of 100 text blocks where one changes takes **3.18 µs**.
+- Reading a watched signal takes **0.6 ns** against **7.3 ns** through a getter call.
 
 ## Public APIs
 
-- [Using FerroUI from your language]({{BASE}}/interop/languages/).
+- [Using FerroUI from other languages]({{BASE}}/interop/languages/) — generated bindings and language calling conventions.
+- [C ABI custom controls, Osprey, and shipping]({{BASE}}/interop/custom-controls/) — writing custom controls in C, Osprey bindings, and minimal static or single-app libraries.
 - The [C ABI reference](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi.md) of the FerroUI repository: every function, the statuses, callbacks, frames, signals, controls written in other languages, and performance.

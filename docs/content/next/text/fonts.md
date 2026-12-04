@@ -29,7 +29,9 @@ let builder = AppBuilder::configure::<App>()
 The feature `all-weights` (default) includes Thin and Light beside the four standard weights (Regular, Medium, SemiBold, and Bold), which are always present. An application that names neither weight leaves out 0.62 MB (0.31 MB with gzip) with `default-features = false`. The feature `separate-assets` makes the font files of a browser build files of the site instead of data in the module: the module's loader fetches them while the module downloads and registers them before the application starts.
 :::
 
-The Material theme ships its Roboto fonts the same way (`with_material_fonts`).
+The Material theme ships its Roboto fonts behind the `embedded-font-assets` feature (on by default, ~474 kB). Turn default features off on `ferroui-themes-material` to omit the embedded files and fall back to system Roboto (or the default font) unless you call `with_material_fonts`.
+
+`FontFamily::new`, `FontFamily::from`, and `FontFamily::parse` intern parsed families per thread (up to 256 entries), so repeating a font family name across list items or templates avoids re-parsing.
 
 ## Web fonts
 

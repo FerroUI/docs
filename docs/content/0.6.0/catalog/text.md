@@ -30,9 +30,9 @@ FerroUI has a control for each kind of text: labels and paragraphs, single- and 
 | Input that follows a mask, such as a phone number | [MaskedTextBox]({{BASE}}/controls/reference/maskedtextbox/) |
 | A number with validation, spin buttons, and expressions | [NumberBox]({{BASE}}/controls/reference/numberbox/) or [NumericUpDown]({{BASE}}/controls/reference/numericupdown/) |
 | Suggestions while typing | [AutoCompleteBox]({{BASE}}/controls/reference/autocompletebox/) (the control filters) or [AutoSuggestBox]({{BASE}}/controls/reference/autosuggestbox/) (the application filters) |
-| A password | `PasswordBox` from `ferroui-controls-password-box`, or a `TextBox` with `PasswordChar` |
+| A password | [PasswordBox]({{BASE}}/controls/reference/passwordbox/) from `ferroui-controls-password-box`, or a `TextBox` with `PasswordChar` |
 | A formatted document | [RichEditBox]({{BASE}}/controls/reference/richeditbox/) |
-| Source code | `TextEditor`; see [code editor]({{BASE}}/catalog/code-editor/) |
+| Source code | [TextEditor]({{BASE}}/controls/reference/texteditor/); see [code editor]({{BASE}}/catalog/code-editor/) |
 
 A text box with `PasswordChar` keeps its real text from accessibility clients, input methods, the browser page, the primary selection, and the clipboard: copy and cut do nothing while the text is masked. An unmasked `TextBox` provides the UI Automation text pattern, so a screen reader can read the text at the caret.
 

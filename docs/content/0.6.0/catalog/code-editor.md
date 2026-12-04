@@ -52,6 +52,7 @@ The editor exposes services for language features: completion with signature hel
 
 ## Public APIs
 
+- [TextEditor]({{BASE}}/controls/reference/texteditor/) — control reference, registered properties, and events.
 - [`TextEditor`]({{BASE}}/api/ferroui-edit/struct-texteditor/) and the [crate index]({{BASE}}/api/ferroui-edit/).
 - [`TextDocument`]({{BASE}}/api/ferroui-edit-core/document/struct-textdocument/).
 - [`BundledCatalog`]({{BASE}}/api/ferroui-textmate/struct-bundledcatalog/) and [`ferroui-textmate-grammars`]({{BASE}}/api/ferroui-textmate-grammars/).

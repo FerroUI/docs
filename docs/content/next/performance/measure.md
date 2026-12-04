@@ -65,6 +65,14 @@ cargo build -p hello-world-hooks --profile dist
 
 Shipped profiles abort instead of unwinding, and an application that compiles its markup links only the theme units its markup and code reach, so compare sizes from the `dist` profile, not from a debug build. The FerroUI repository's [binary size guide](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/binary-size.md) explains what an executable is made of and the settings that make it smaller.
 
+### Size and frame diagnostics tools
+
+The FerroUI repository includes focused attribution tools for executables, WebAssembly modules, and frames:
+
+- **Generic instantiation breakdown:** `scripts/generic_instances.py` attributes code size by generic function family from a link map or unstripped binary.
+- **Browser module attribution:** `scripts/browser/wasm-size-report.py` breaks a WebAssembly module down by crate, generic family, and largest functions (also available in CI via `size-report: true` on `.github/workflows/app.yml`).
+- **Unchanged drawings counter:** running with `perf-counters` and `FERROUI_UNCHANGED_DRAWINGS=1` reports how many drawings replayed per frame have remained unchanged and their share of operations and replay time.
+
 Record the framework revision, target, profile, features, hardware, and workload. A change that helps one renderer or platform needs verification on the others you support. Keep benchmark results beside the reproduction rather than treating a framework-wide headline as your application's result.
 
 ## Public APIs and controls

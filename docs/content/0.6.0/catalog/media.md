@@ -38,6 +38,17 @@ Register the video controls' markup metadata for your application. Set a provide
 
 Choose a local file on desktop or an HTTP(S) resource the browser can load. For a caller-owned player, use `set_media_player` instead. When switching a view away from a caller-owned player, manage that player's lifetime in the caller.
 
+To replace the built-in playback bar with your own controls, assign `MediaPlayerElement.TransportControls` from XAML or Rust code.
+
+## Hardware-accelerated zero-copy frames
+
+Media providers hand video and camera frames to the compositor as shared GPU textures so playback avoids CPU readback:
+
+- **macOS & iOS:** CoreVideo `IOSurface` frames shared into Metal (Skia Graphite, Quartz Metal, Vello).
+- **Android:** `SurfaceTexture` frames acquired and converted to RGBA on the render thread (`NativeGlFrameProducer`), with 4 ms camera preview polling.
+- **Browser:** page-owned WebGL2 textures presented directly by Skia or Vello.
+- **Linux & Windows:** OpenGL shared frames by default, with opt-in zero-copy DMA-BUF (`FERROUI_MEDIA_DMA_BUF=1` with `FERROUI_VULKAN_DMA_BUF=1` or `FERROUI_VELLO_DMA_BUF_IMPORT=1`) and Direct3D 12 NT handle (`FERROUI_MEDIA_NT_HANDLE=1` with `FERROUI_VELLO_NT_HANDLE_IMPORT=1`) routes.
+
 ## Start and stop capture explicitly
 
 Give the user a Start action and a Stop action. Report permission denial, absent devices, and negotiated dimensions separately. For a photo action, wait for the pending capture before issuing another request and distinguish a native still image from a preview snapshot.

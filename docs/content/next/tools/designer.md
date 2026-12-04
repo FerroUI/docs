@@ -7,6 +7,8 @@ Designer Studio provides a visual workspace for XAML views: an artboard, source 
 
 Designer Studio can run from the matching source checkout. Its package availability varies by release; check the [API index]({{BASE}}/api/) before adding it as a dependency.
 
+When embedding `ferroui-designer` in your own application, collaborative document sharing (`ferroui_designer::sharing` and its HTTPS/TLS client) is gated behind the `collaboration-client` feature (on by default; `collaboration` in Designer Studio). Browser hosts (`wasm32-unknown-emscripten`) disable default features so the Share panel and TLS client are omitted cleanly.
+
 ## Open a working example
 
 ```sh

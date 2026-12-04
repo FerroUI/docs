@@ -15,6 +15,7 @@ The repository has generated bindings under `bindings/`:
 | Go | A cgo package with the UI thread locked (`bindings/go`) | `samples/CApi/go` |
 | Dart | Extension types over `dart:ffi` (`bindings/dart`) | `samples/CApi/dart` |
 | C# | Value-type wrappers with typed extension methods (`bindings/csharp`) | `samples/CApi/csharp` |
+| Osprey | Pipe-chained objects and declarative view frames (`bindings/osprey`) | `samples/CApi/osprey-bindings` and `samples/CApi/osprey` |
 
 The API model (`bindings/model/ferroui-api.json`) is built from the framework's metadata by `scripts/generate_api_model.py`, and each backend writes the full binding and the selection of each application from its manifest (`ferroui.json`: the classes it uses). CI checks that the bindings are generated again whenever a control, property, event, or the ABI changes. Start from a generated binding when your language has one; it passes constant IDs and takes the fastest path for each operation.
 
@@ -64,4 +65,4 @@ A control can be a class registered from your language on one of four bases: a c
 
 ## Ship a library for your application
 
-A program can link the static library and keep only the classes it registers, or ship a dynamic library built for one application that exports only what its manifest selects. The [languages guide](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi-languages.md) of the FerroUI repository has the details for each language, callbacks, the signal table, static linking, and a checklist, and the [bindings design](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/bindings-design.md) the rules generated bindings follow.
+A program can link the static library and keep only the classes it registers, or ship a dynamic library built for one application that exports only what its manifest selects. See [C ABI custom controls, Osprey, and shipping]({{BASE}}/interop/custom-controls/) for `ferro_class_register`, the Osprey Native host (`ferroui-osprey-native`), by-use linking, and `scripts/capi/app_library.py`. The [languages guide](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi-languages.md) of the FerroUI repository has the details for each language, callbacks, the signal table, static linking, and a checklist, and the [bindings design](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/bindings-design.md) the rules generated bindings follow.

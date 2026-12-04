@@ -9,12 +9,12 @@ FerroUI includes native ports of the WinUI 3 controls: the controls that WinUI a
 
 | Area | Controls |
 | --- | --- |
-| Input | [NumberBox]({{BASE}}/controls/reference/numberbox/), [AutoSuggestBox]({{BASE}}/controls/reference/autosuggestbox/), [RadioButtons]({{BASE}}/controls/reference/radiobuttons/), [RatingControl]({{BASE}}/controls/reference/ratingcontrol/), `PasswordBox` |
-| Status | [InfoBar]({{BASE}}/controls/reference/infobar/), [InfoBadge]({{BASE}}/controls/reference/infobadge/), [ProgressRing]({{BASE}}/controls/reference/progressring/), `TeachingTip` |
-| Icons | [SymbolIcon]({{BASE}}/controls/reference/symbolicon/) with the 197 values of `Symbol`, [FontIcon]({{BASE}}/controls/reference/fonticon/), the icon sources, `BitmapIcon`, `ImageIcon` |
+| Input | [NumberBox]({{BASE}}/controls/reference/numberbox/), [AutoSuggestBox]({{BASE}}/controls/reference/autosuggestbox/), [RadioButtons]({{BASE}}/controls/reference/radiobuttons/), [RatingControl]({{BASE}}/controls/reference/ratingcontrol/), [PasswordBox]({{BASE}}/controls/reference/passwordbox/) |
+| Status | [InfoBar]({{BASE}}/controls/reference/infobar/), [InfoBadge]({{BASE}}/controls/reference/infobadge/), [ProgressRing]({{BASE}}/controls/reference/progressring/), [TeachingTip]({{BASE}}/controls/reference/teachingtip/) |
+| Icons | [SymbolIcon]({{BASE}}/controls/reference/symbolicon/) with the 197 values of `Symbol`, [FontIcon]({{BASE}}/controls/reference/fonticon/), the icon sources (`BitmapIconSource`, `ImageIconSource`), [BitmapIcon]({{BASE}}/controls/reference/bitmapicon/), [ImageIcon]({{BASE}}/controls/reference/imageicon/) |
 | Navigation | [NavigationView]({{BASE}}/controls/reference/navigationview/), [Frame]({{BASE}}/controls/reference/frame/) with `FramePage`, [TabView]({{BASE}}/controls/reference/tabview/), [Pivot]({{BASE}}/controls/reference/pivot/), [SelectorBar]({{BASE}}/controls/reference/selectorbar/), [PagerControl]({{BASE}}/controls/reference/pagercontrol/), [TitleBar]({{BASE}}/controls/reference/titlebar/) |
-| Collections | [ListView]({{BASE}}/controls/reference/listview/), [GridView]({{BASE}}/controls/reference/gridview/), [ItemsRepeater]({{BASE}}/controls/reference/itemsrepeater/), `ItemsView` with `ItemContainer`, `FlipView` |
-| Dialogs and gestures | [ContentDialog]({{BASE}}/controls/reference/contentdialog/), [SwipeControl]({{BASE}}/controls/reference/swipecontrol/), `SplitMenuFlyoutItem` |
+| Collections | [ListView]({{BASE}}/controls/reference/listview/), [GridView]({{BASE}}/controls/reference/gridview/), [ItemsRepeater]({{BASE}}/controls/reference/itemsrepeater/), [ItemsView]({{BASE}}/controls/reference/itemsview/) with [ItemContainer]({{BASE}}/controls/reference/itemcontainer/), [FlipView]({{BASE}}/controls/reference/flipview/) |
+| Dialogs and gestures | [ContentDialog]({{BASE}}/controls/reference/contentdialog/), [SwipeControl]({{BASE}}/controls/reference/swipecontrol/), [SplitMenuFlyoutItem]({{BASE}}/controls/reference/splitmenuflyoutitem/) |
 | People and text | [PersonPicture]({{BASE}}/controls/reference/personpicture/), [RichEditBox]({{BASE}}/controls/reference/richeditbox/), [RichTextBlock]({{BASE}}/controls/reference/richtextblock/) |
 | Windows | [SystemBackdropElement]({{BASE}}/controls/reference/systembackdropelement/) |
 | Libraries | [Inking]({{BASE}}/catalog/inking/) (`InkCanvas`, `InkToolbar`), [ItemsRepeater]({{BASE}}/catalog/repeater/) layouts |

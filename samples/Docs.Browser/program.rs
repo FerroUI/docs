@@ -19,6 +19,18 @@ fn register() {
         ferroui_controls_livecharts::register_types();
         ferroui_controls_inking::register_types();
         ferroui_controls_repeater::register_types();
+        ferroui_controls_flip_view::register_types();
+        ferroui_controls_icons::register_types();
+        ferroui_controls_items_view::register_types();
+        ferroui_controls_password_box::register_types();
+        ferroui_controls_split_menu::register_types();
+        ferroui_controls_teaching_tip::register_types();
+        ferroui_edit::register_types();
+        ferroui_media3d::register_types();
+        ferroui_base::TypeInfo::register_rust_paths(&[(
+            <ferroui_media3d::Viewport3D as ferroui_base::StaticType>::TYPE,
+            "ferroui_media3d::Viewport3D",
+        )]);
     }
 }
 

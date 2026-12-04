@@ -66,6 +66,14 @@ The closure and its data must be `Send`: do not move a `Ref` to a control, an `R
 
 `DispatcherTimer` raises its `tick` on the UI thread at an interval. `DispatcherTimer::run(action, interval, priority)` repeats while the action returns `true`, and `run_once` runs once after the interval; both return a `Subscription` that stops the timer when dropped.
 
+## Errors on the dispatcher
+
+Shipped profiles (`release` and `dist`) compile with `panic = "abort"`, so application errors that occur inside callbacks, posted jobs, markup delegates, deferred XAML resources, animations, or ReactiveUI pipelines do not unwind across the framework. Instead, FerroUI delivers them as values to the dispatcher's unhandled-exception events (`Dispatcher::raise_unhandled_exception`, carrying the error on `DispatcherUnhandledExceptionEventArgs::error()`):
+
+- Use `Dispatcher::post_fallible` and `post_local_fallible` for UI-thread jobs that return `Result`, and `Interactive::add_fallible_handler` / `add_fallible_handler_with` for routed event handlers that return `Result`.
+- Subscribe to the dispatcher's `unhandled_exception` (or `unhandled_exception_filter`) event to log, report, or mark an error handled; if no handler marks it handled, the failure terminates the process.
+- Development tools and tests can intercept unhandled dispatcher errors in a scope with `Dispatcher::capture_unhandled_exceptions`.
+
 ## Thread-local state
 
 Property definitions, class registrations, styles, the reactive schedulers, and the service locator of ReactiveUI are per thread, because the object model is reference counted and single-threaded. An application has one UI thread; a test can create its own.

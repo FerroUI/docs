@@ -31,7 +31,7 @@ With the feature, `use_platform_detect` on macOS (and `use_ios()` on iOS) instal
 ferroui-desktop = { version = "=0.6.0", default-features = false, features = ["direct2d"] }
 ```
 
-`direct2d` and `skia` do not build together on Windows. With `direct2d`, `use_platform_detect` loads the Win32 windowing backend in its Direct3D 11 mode and registers the renderer and the DirectWrite shaper; no other code changes. `direct2d-runtime-shaders` adds the WGSL to HLSL translation for custom shader effects. Building needs the MSVC toolchain and the Windows SDK's `fxc.exe` shader compiler (or its path in `FXC`).
+`direct2d` and `skia` do not build together on Windows. With `direct2d`, `use_platform_detect` loads the Win32 windowing backend in its Direct3D 11 mode and registers the renderer and the DirectWrite shaper; no other code changes. Add the `direct2d` feature on `ferroui-media-windows` and `media-controls` on `ferroui-direct2d` to keep video and camera frames on the same Direct3D 11 device. `direct2d-runtime-shaders` adds the WGSL to HLSL translation for custom shader effects. Building needs the MSVC toolchain and the Windows SDK's `fxc.exe` shader compiler (or its path in `FXC`).
 
 Choose it when:
 

@@ -313,5 +313,348 @@
     "when": "Use for desktop windows and keep shared content in a reusable view.",
     "pitfalls": "A desktop Window is not the browser or mobile main-view contract.",
     "accessibility": "Test title, focus, system shortcuts, and accessible naming."
+  },
+  "NumberBox": {
+    "category": "Input",
+    "summary": "Edits a numeric value with WinUI formatting, spin buttons, and arithmetic expression evaluation.",
+    "when": "Use in WinUI-styled forms for numeric input with bounds, small/large change steps, or inline calculations.",
+    "pitfalls": "AcceptsExpression evaluates basic arithmetic on commit; validate NaN when the field is cleared.",
+    "accessibility": "Provide a Header or AutomationProperties.Name and verify Up/Down arrow stepping."
+  },
+  "AutoSuggestBox": {
+    "category": "Input",
+    "summary": "Combines a text field with an application-filtered suggestion list and query submission.",
+    "when": "Use for search boxes and type-ahead fields where the application controls suggestion filtering.",
+    "pitfalls": "Check TextChangedEventArgs::reason so programmatic updates do not re-trigger suggestion queries.",
+    "accessibility": "Verify keyboard navigation through suggestions and Enter/Escape behavior."
+  },
+  "AutoCompleteBox": {
+    "category": "Input",
+    "summary": "Filters a bound item list automatically as the user types.",
+    "when": "Use when the control itself should filter an in-memory sequence against typed text.",
+    "pitfalls": "Set MinimumPrefixLength and a custom ItemFilter for large lists to avoid unnecessary churn.",
+    "accessibility": "Label the field and verify arrow-key selection inside the popup."
+  },
+  "MaskedTextBox": {
+    "category": "Text",
+    "summary": "Constrains plain text input to a fixed character mask such as a phone number or postal code.",
+    "when": "Use when input follows a strict positional format.",
+    "pitfalls": "Do not use a mask for free-form international phone numbers or variable-length identifiers.",
+    "accessibility": "Communicate the expected format in a visible label or helper text."
+  },
+  "PasswordBox": {
+    "category": "Text",
+    "summary": "Collects a password with optional reveal control while keeping the real text private from accessibility and clipboard.",
+    "when": "Use from ferroui-controls-password-box for WinUI-styled password fields with PasswordRevealMode.",
+    "pitfalls": "Call ferroui_controls_password_box::register_types() before loading markup that names PasswordBox.",
+    "accessibility": "Masked content is withheld from screen readers, input methods, and copy/cut operations."
+  },
+  "TextEditor": {
+    "category": "Text",
+    "summary": "Edits source code with virtualized layout, TextMate syntax highlighting, folding, completion, and snippets.",
+    "when": "Use from ferroui-edit for code editing; use TextBox or RichEditBox for prose.",
+    "pitfalls": "Call ferroui_edit::register_types() before loading markup and install a TextMate grammar and theme from ferroui-textmate.",
+    "accessibility": "Exposes text ranges and editor automation; test caret navigation and completion popups by keyboard."
+  },
+  "RadioButtons": {
+    "category": "Input",
+    "summary": "Groups mutually exclusive WinUI radio options in a multi-column layout with a shared header.",
+    "when": "Use when mutually exclusive options should share keyboard arrow navigation and responsive column wrapping.",
+    "pitfalls": "Bind SelectedIndex or SelectedItem rather than tracking individual RadioButton IsChecked values.",
+    "accessibility": "Supply a Header so screen readers announce the group name."
+  },
+  "RatingControl": {
+    "category": "Input",
+    "summary": "Displays or edits a star rating with optional placeholder value and caption.",
+    "when": "Use for user ratings or read-only rating summaries.",
+    "pitfalls": "Set IsClearEnabled explicitly when users should be able to reset a chosen rating.",
+    "accessibility": "Verify Left/Right arrow adjustments and a descriptive Caption or accessible name."
+  },
+  "SplitButton": {
+    "category": "Input",
+    "summary": "Pairs a primary action button with a secondary chevron that opens a flyout of related choices.",
+    "when": "Use when one default action is frequent and alternative options belong in a flyout.",
+    "pitfalls": "Keep the primary action and flyout options logically related; use DropDownButton when there is no primary action.",
+    "accessibility": "Verify keyboard focus and activation for both the primary and secondary parts."
+  },
+  "ToggleSplitButton": {
+    "category": "Input",
+    "summary": "Combines a toggleable primary button with a flyout for choosing the active option.",
+    "when": "Use for persistent formatting modes such as bulleted or numbered lists with a style picker.",
+    "pitfalls": "Synchronize IsChecked with the selected option when the user picks a new choice from the flyout.",
+    "accessibility": "Expose checked state and verify keyboard access to the flyout."
+  },
+  "DropDownButton": {
+    "category": "Input",
+    "summary": "Shows a button with a chevron that opens a flyout menu of commands.",
+    "when": "Use when clicking the button always opens a menu rather than executing a default action.",
+    "pitfalls": "Attach a MenuFlyout or Flyout to the Flyout property.",
+    "accessibility": "Provide clear button text; avoid icon-only drop-down buttons without an accessible name."
+  },
+  "HyperlinkButton": {
+    "category": "Input",
+    "summary": "Renders a clickable link-styled button for navigation or secondary actions.",
+    "when": "Use for navigating to a destination or opening a URI.",
+    "pitfalls": "Do not replace primary form-submission buttons with HyperlinkButton.",
+    "accessibility": "Write link text that makes sense out of context."
+  },
+  "CalendarDatePicker": {
+    "category": "Input",
+    "summary": "Combines a date text field with a drop-down Calendar popup.",
+    "when": "Use in WinUI forms when users benefit from picking a date from a month grid.",
+    "pitfalls": "Configure DateFormat and bounds (MinDate, MaxDate) explicitly for the domain.",
+    "accessibility": "Label the field with Header and test opening and navigating the calendar by keyboard."
+  },
+  "InkCanvas": {
+    "category": "Input",
+    "summary": "Captures and renders pen, touch, and mouse ink strokes with InkPresenter and stencils.",
+    "when": "Use from ferroui-controls-inking for freehand drawing, handwriting, and annotation.",
+    "pitfalls": "Enable ink input device types explicitly on InkPresenter and pair with InkToolbar for tool selection.",
+    "accessibility": "Provide alternative actions or keyboard commands for non-pointer users."
+  },
+  "InkToolbar": {
+    "category": "Input",
+    "summary": "Provides built-in pen, pencil, highlighter, eraser, and stencil tools bound to an InkCanvas.",
+    "when": "Use alongside InkCanvas for standard WinUI inking controls.",
+    "pitfalls": "Set TargetInkCanvas so tool changes apply to the canvas.",
+    "accessibility": "Verify keyboard navigation across tool buttons and flyouts."
+  },
+  "RelativePanel": {
+    "category": "Layout",
+    "summary": "Positions children relative to the panel edges or to sibling elements.",
+    "when": "Use for adaptive layouts where elements realign relative to named siblings.",
+    "pitfalls": "Avoid circular sibling dependencies between attached alignment properties.",
+    "accessibility": "Verify that visual reordering does not create a confusing tab order."
+  },
+  "FlexPanel": {
+    "category": "Layout",
+    "summary": "Arranges children along a flexible main and cross axis with wrap, grow, shrink, and alignment controls.",
+    "when": "Use for responsive toolbars, card grids, and wrapping strips that need flex distribution.",
+    "pitfalls": "Test narrow viewports when combining Flex.Grow with wrapping.",
+    "accessibility": "Keep logical child order consistent with the visual reading order."
+  },
+  "GridSplitter": {
+    "category": "Layout",
+    "summary": "Lets the user drag to resize adjacent rows or columns of a Grid.",
+    "when": "Use between resizable panes inside a Grid with star or pixel definitions.",
+    "pitfalls": "Set MinWidth/MinHeight on adjacent definitions so panes cannot collapse to zero unintentionally.",
+    "accessibility": "Test keyboard resizing with arrow keys when the splitter is focused."
+  },
+  "SystemBackdropElement": {
+    "category": "Layout",
+    "summary": "Draws a WinUI system backdrop material such as Mica or acrylic within its bounds and corner radius.",
+    "when": "Use in WinUI-styled views that apply a backdrop to a specific region rather than the entire window.",
+    "pitfalls": "Ensure the hosting window enables a compatible transparency level and keep readable fallback contrast.",
+    "accessibility": "Verify contrast in light, dark, and high contrast themes."
+  },
+  "ExperimentalAcrylicBorder": {
+    "category": "Layout",
+    "summary": "Draws an in-app translucent acrylic surface behind its child on every platform.",
+    "when": "Use for translucent panels when you want consistent in-app acrylic independent of OS window backdrops.",
+    "pitfalls": "Configure Material with FallbackColor for inactive windows or reduced-transparency settings.",
+    "accessibility": "Check text contrast against busy backgrounds behind the acrylic surface."
+  },
+  "ListView": {
+    "category": "Collections",
+    "summary": "Displays a vertical scrollable list of selectable items with WinUI styling and item templates.",
+    "when": "Use for WinUI-styled lists with single or multiple selection, reordering, or item click actions.",
+    "pitfalls": "Keep a bounded viewport so item virtualization stays active.",
+    "accessibility": "Test arrow-key navigation, selection announcements, and ItemClick activation."
+  },
+  "GridView": {
+    "category": "Collections",
+    "summary": "Displays selectable items arranged in a grid of tiles or cards.",
+    "when": "Use for image galleries, media libraries, or card collections.",
+    "pitfalls": "Size item templates predictably so wrapping and virtualization remain smooth.",
+    "accessibility": "Verify 2D arrow-key navigation across rows and columns."
+  },
+  "ItemsRepeater": {
+    "category": "Collections",
+    "summary": "Renders large collections with pluggable virtualizing layouts, recycling, and phasing.",
+    "when": "Use from ferroui-controls-repeater for custom virtualized lists, uniform grids, or flow layouts.",
+    "pitfalls": "ItemsRepeater has no built-in scroll viewer or selection; host it inside a ScrollViewer and add selection explicitly.",
+    "accessibility": "Manage focus and keyboard navigation for interactive recycled elements."
+  },
+  "ItemsView": {
+    "category": "Collections",
+    "summary": "Presents virtualized collections with pluggable layouts, built-in scrolling, selection, and item invocation.",
+    "when": "Use from ferroui-controls-items-view for modern WinUI collection views built on ItemsRepeater and ItemContainer.",
+    "pitfalls": "Call ferroui_controls_items_view::register_types() before loading markup and wrap item templates in ItemContainer.",
+    "accessibility": "Test selection modes and keyboard navigation across the chosen layout."
+  },
+  "ItemContainer": {
+    "category": "Collections",
+    "summary": "Provides selection visuals, focus states, and interaction chrome for an item inside ItemsView.",
+    "when": "Use as the root of an ItemsView ItemTemplate.",
+    "pitfalls": "Keep interactive controls inside the container keyboard-accessible without trapping focus.",
+    "accessibility": "Expose item selection state and visible focus."
+  },
+  "FlipView": {
+    "category": "Collections",
+    "summary": "Displays one item at a time with next/previous buttons and touch or keyboard navigation.",
+    "when": "Use from ferroui-controls-flip-view for photo carousels, onboarding steps, or media galleries.",
+    "pitfalls": "Call ferroui_controls_flip_view::register_types() before loading markup; pair with PipsPager for page indicators.",
+    "accessibility": "Verify Left/Right arrow navigation and accessible labels on next/previous buttons."
+  },
+  "TabView": {
+    "category": "Navigation",
+    "summary": "Presents user-closable, addable document tabs in the WinUI style.",
+    "when": "Use for multi-document or browser-like tab strips where users open, close, and reorder tabs.",
+    "pitfalls": "Handle AddTabButtonClick and TabCloseRequested to update your document model.",
+    "accessibility": "Verify Ctrl+Tab / keyboard tab switching and close-button accessibility."
+  },
+  "Pivot": {
+    "category": "Navigation",
+    "summary": "Switches between peer content sections under a scrollable row of headers with WinUI transitions.",
+    "when": "Use for top-level filtered views or mobile-friendly section switching.",
+    "pitfalls": "Set IsLocked only when temporary modal flows must prevent switching headers.",
+    "accessibility": "Supports Ctrl+Tab, Ctrl+PageUp/PageDown, arrow keys, Home, and End."
+  },
+  "SelectorBar": {
+    "category": "Navigation",
+    "summary": "Provides a compact horizontal bar of selectable destinations with an animated selection indicator.",
+    "when": "Use for switching between a small set of peer views or filters within a page.",
+    "pitfalls": "Keep item count small; use NavigationView or TabView for large or dynamic destination sets.",
+    "accessibility": "Label each SelectorBarItem clearly and verify arrow-key navigation."
+  },
+  "PagerControl": {
+    "category": "Navigation",
+    "summary": "Navigates across numbered pages of results with first, previous, next, last, and page-box modes.",
+    "when": "Use for paginated search results or large datasets divided into discrete pages.",
+    "pitfalls": "Set NumberOfPages and handle SelectedIndexChanged to load the active page.",
+    "accessibility": "Verify keyboard focus across navigation buttons and page selection input."
+  },
+  "PipsPager": {
+    "category": "Navigation",
+    "summary": "Shows compact dot indicators for navigating a small sequence of pages such as a FlipView.",
+    "when": "Use alongside FlipView or Carousel to indicate and switch the active page.",
+    "pitfalls": "Set MaxVisiblePips when NumberOfPages exceeds a handful of items.",
+    "accessibility": "Provide accessible button names for previous and next page controls."
+  },
+  "CommandBar": {
+    "category": "Navigation",
+    "summary": "Arranges primary AppBarButton commands with an automatic overflow menu for secondary commands.",
+    "when": "Use for WinUI toolbars that adapt to narrow windows by moving commands into overflow.",
+    "pitfalls": "Give every AppBarButton a Label even when DefaultLabelPosition hides it visually.",
+    "accessibility": "Test keyboard traversal into the overflow flyout and Escape focus restoration."
+  },
+  "TitleBar": {
+    "category": "Navigation",
+    "summary": "Provides a WinUI window title bar with title, subtitle, back button, pane toggle, and custom header/footer content.",
+    "when": "Use with an extended client area window for modern desktop application chrome.",
+    "pitfalls": "Leave interactive controls out of non-client drag regions and test on each desktop platform.",
+    "accessibility": "Keep back and pane-toggle buttons keyboard reachable with clear accessible names."
+  },
+  "SplitMenuFlyoutItem": {
+    "category": "Navigation",
+    "summary": "Renders a menu item with both a primary click action and an expandable submenu.",
+    "when": "Use from ferroui-controls-split-menu inside a MenuFlyout when a menu entry has a default action plus variants.",
+    "pitfalls": "Call ferroui_controls_split_menu::register_types() before loading markup.",
+    "accessibility": "Verify Enter activates the primary action while Right arrow opens the submenu."
+  },
+  "InfoBar": {
+    "category": "Feedback",
+    "summary": "Displays an inline, dismissible status banner with severity styling and an optional action.",
+    "when": "Use for non-blocking application notices, warnings, and errors inside a page.",
+    "pitfalls": "Bind IsOpen to your state so closing the banner updates the model.",
+    "accessibility": "Do not rely on severity color alone; write a clear Title and Message."
+  },
+  "InfoBadge": {
+    "category": "Feedback",
+    "summary": "Displays a compact dot, numeric count, or icon badge on a navigation item or button.",
+    "when": "Use to indicate unread counts or status alerts on NavigationView items and buttons.",
+    "pitfalls": "Avoid showing raw counts without an accessible description of what the badge means.",
+    "accessibility": "Expose badge counts or status in the parent element's accessible name."
+  },
+  "ProgressRing": {
+    "category": "Feedback",
+    "summary": "Displays determinate or indeterminate circular progress.",
+    "when": "Use for compact inline busy indicators or circular progress gauges.",
+    "pitfalls": "Set IsActive to False when hidden so idle rings do not keep animating.",
+    "accessibility": "Pair with status text or an accessible name describing the ongoing work."
+  },
+  "TeachingTip": {
+    "category": "Feedback",
+    "summary": "Shows a contextual, dismissible callout anchored to a target control or the window edge.",
+    "when": "Use from ferroui-controls-teaching-tip for onboarding tips and feature guidance.",
+    "pitfalls": "Call ferroui_controls_teaching_tip::register_types() before loading markup and avoid blocking essential workflows.",
+    "accessibility": "Ensure Escape dismisses light-dismiss tips and focus returns cleanly."
+  },
+  "ContentDialog": {
+    "category": "Feedback",
+    "summary": "Presents a modal WinUI dialog with title, content, and primary, secondary, and close buttons.",
+    "when": "Use for confirmations and focused decisions that require an explicit response.",
+    "pitfalls": "Ensure only one ContentDialog is open per top level and handle Cancel/Escape cleanly.",
+    "accessibility": "Trap focus within the dialog while open and restore focus to the invoking control on close."
+  },
+  "SwipeControl": {
+    "category": "Input",
+    "summary": "Reveals or executes contextual swipe actions along the edges of a list item or card.",
+    "when": "Use for touch and pen swipe gestures (such as archive or delete) on items.",
+    "pitfalls": "Always provide an equivalent keyboard/pointer action such as a context menu or button.",
+    "accessibility": "Do not make destructive or essential commands reachable only by touch swipe."
+  },
+  "WindowNotificationManager": {
+    "category": "Feedback",
+    "summary": "Displays transient toast notifications anchored to a corner of a top-level window.",
+    "when": "Use for brief background confirmations that do not interrupt the user's focus.",
+    "pitfalls": "Do not hide critical errors that require user action inside auto-expiring notifications.",
+    "accessibility": "Keep notification text concise and provide an accessible history or status view when needed."
+  },
+  "PersonPicture": {
+    "category": "Advanced",
+    "summary": "Displays a user avatar image, initials, or glyph with optional badge.",
+    "when": "Use in account headers, comments, and contact lists.",
+    "pitfalls": "Set DisplayName so initials fall back automatically when no ProfilePicture is available.",
+    "accessibility": "Provide DisplayName or AutomationProperties.Name for meaningful identity."
+  },
+  "SymbolIcon": {
+    "category": "Advanced",
+    "summary": "Draws one of the 197 standard WinUI Symbol glyphs.",
+    "when": "Use for standard toolbar, navigation, and button icons.",
+    "pitfalls": "Set AutomationProperties.Name on the enclosing button when an icon stands alone.",
+    "accessibility": "Icons are decorative when paired with text; label icon-only buttons."
+  },
+  "FontIcon": {
+    "category": "Advanced",
+    "summary": "Draws a single glyph from a specified icon font family.",
+    "when": "Use for custom icon fonts or Fluent icon code points beyond SymbolIcon.",
+    "pitfalls": "Ship or register the icon font on platforms that do not preinstall it (especially Linux and browser).",
+    "accessibility": "Provide an accessible name on the interactive control hosting the icon."
+  },
+  "BitmapIcon": {
+    "category": "Advanced",
+    "summary": "Draws an icon from a bitmap URI, optionally tinted as monochrome.",
+    "when": "Use from ferroui-controls-icons for monochrome or full-color bitmap icons via UriSource.",
+    "pitfalls": "Call ferroui_controls_icons::register_types() and set ShowAsMonochrome=\"False\" for multicolor artwork.",
+    "accessibility": "Label icon-only controls through their host Button or MenuItem."
+  },
+  "ImageIcon": {
+    "category": "Advanced",
+    "summary": "Draws an icon from any ImageSource without monochrome tinting.",
+    "when": "Use from ferroui-controls-icons for multicolor raster or vector image sources.",
+    "pitfalls": "Call ferroui_controls_icons::register_types() before loading markup.",
+    "accessibility": "Label icon-only controls through their host interactive control."
+  },
+  "Viewport3D": {
+    "category": "Advanced",
+    "summary": "Renders an interactive Media3D scene with cameras, lights, materials, meshes, and 3D hit testing on the GPU.",
+    "when": "Use from ferroui-media3d to embed GPU-accelerated 3D scenes inside a 2D UI layout.",
+    "pitfalls": "Enable the media3d feature on ferroui-skia or ferroui-vello and call ferroui_media3d::register_types().",
+    "accessibility": "Provide textual summaries and keyboard controls for interactive 3D viewpoints."
+  },
+  "MediaPlayerElement": {
+    "category": "Advanced",
+    "summary": "Plays video with GPU-shared frames and optional replaceable transport controls.",
+    "when": "Use from ferroui-media-video-controls with a platform video provider.",
+    "pitfalls": "Configure a platform provider before attaching and provide a custom TransportControls element only when needed.",
+    "accessibility": "Verify keyboard play/pause, seek, mute, and volume controls."
+  },
+  "CameraPreview": {
+    "category": "Advanced",
+    "summary": "Displays a live GPU-shared camera preview stream with explicit device selection and photo capture.",
+    "when": "Use from ferroui-media-camera-controls with a platform camera provider.",
+    "pitfalls": "Request camera acquisition only on explicit user action and handle denied permissions gracefully.",
+    "accessibility": "Provide clear Start/Stop and device-picker controls with status text."
   }
 }
