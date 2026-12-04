@@ -56,6 +56,10 @@ A text box with `PasswordChar` keeps its real text from accessibility clients, i
 
 From code, `RichEditBox::document()` returns the text object model, `RichEditTextDocument`: `get_text` and `set_text`, ranges (`get_range`), the selection, character and paragraph formatting, undo and redo, and RTF import and export. The editor supports the rich clipboard, input method composition on every platform, and the UI Automation text pattern. `rich_document()` gives the shared document model, which a `RichTextBlock` can show; the ControlCatalog's RichEditBox page keeps a live preview this way. RTF code pages beyond Windows-1252 and Unicode are the `rtf-codepages` feature of `ferroui-controls`.
 
+:::note[New since 0.6.0 · Paragraph lists in `RichEditBox`]
+`ParagraphFormat` and `Paragraph` support bulleted and numbered lists (`ListType` / `MarkerType`, `ListStyle` / `MarkerStyle`, `ListStart`, `ListTab`, `ListLevelIndex`, and `ListAlignment` / `MarkerAlignment`). Apply or clear a list in a single undo unit via `set_paragraph_format` or `RichEditBox::apply_paragraph_format`. Consecutive items at the same level number automatically (supporting bullets, Arabic, Latin letters, Roman numerals, circled numbers, CJK, Hebrew, Arabic, Thai, Devanagari, and `UnicodeSequence`), with hanging indents and RTL marker placement. Keyboard editing supports Enter (continue list or exit/outdent on empty item), Backspace at item start (clear marker), and Tab / Shift+Tab (`AcceptsTab`, changing list nesting via `RichTextEditor::change_list_level`).
+:::
+
 The template of `RichEditBox` is in the [WinUI theme]({{BASE}}/theming/themes/).
 
 ## Fonts and shaping

@@ -15,6 +15,10 @@ description: "Render with Vello instead of Skia: the CPU, hybrid, and GPU modes,
 
 `VelloOptions::rendering_modes` sets the order in which the modes are tried; the default is hybrid, then GPU, then CPU, among the modes the build includes. A window is drawn in the first mode its device supports. Bitmaps, render targets in memory, and the headless platform draw in the CPU mode, which is deterministic and needs no device.
 
+:::note[New since 0.6.0]
+On GPU targets, Vello polls device waits without blocking the thread, treats slow waits safely without mistaking them for lost devices, and participates in cooperative Metal live resize on macOS.
+:::
+
 ## Desktop applications without Skia
 
 Select a Vello feature instead of Skia. With the declarative API:

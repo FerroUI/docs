@@ -19,6 +19,7 @@ Text controls take care of shaping, layout, and rendering. This page describes w
 | --- | --- |
 | Skia | HarfBuzz (`ferroui-harfbuzz`), with Skia's font manager |
 | Vello | HarfBuzz, with `fontique` for the system's fonts |
+| ProGPU | ProGPU's OpenType shaper, font catalog, and persistent glyph atlas (`use_progpu()`; can be overridden by calling `use_harfbuzz()` after it) |
 | Quartz | Core Text |
 | Direct2D | DirectWrite |
 

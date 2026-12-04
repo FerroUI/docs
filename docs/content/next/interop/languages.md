@@ -1,6 +1,6 @@
 ---
 title: "Using FerroUI from other languages"
-description: "Generated bindings for C++, Go, Dart, and C#, the fastest path for each kind of work, calling the C ABI from each language, and controls written in your language."
+description: "Generated bindings for C++, Go, Dart (and Flutter), C#, Osprey, Python, Swift, and Zig, the fastest path for each kind of work, calling the C ABI, and controls written in your language."
 ---
 
 Every language with a C foreign function interface can use FerroUI through the [C ABI]({{BASE}}/interop/c-abi/). Bindings are generated from one language-neutral API model, so each language is a backend of the same facts, and an application can generate a binding of only the classes it uses.
@@ -13,9 +13,12 @@ The repository has generated bindings under `bindings/`:
 | --- | --- | --- |
 | C++ | A header-only library with RAII handles and typed accessors (`bindings/cpp`) | `samples/CApi/cpp` |
 | Go | A cgo package with the UI thread locked (`bindings/go`) | `samples/CApi/go` |
-| Dart | Extension types over `dart:ffi` (`bindings/dart`) | `samples/CApi/dart` |
+| Dart & Flutter | Extension types over `dart:ffi`, plus `FerroHost` and `HostView` for Flutter (`bindings/dart`) | `samples/CApi/dart` and `samples/CApi/flutter` |
 | C# | Value-type wrappers with typed extension methods (`bindings/csharp`) | `samples/CApi/csharp` |
 | Osprey | Pipe-chained objects and declarative view frames (`bindings/osprey`) | `samples/CApi/osprey-bindings` and `samples/CApi/osprey` |
+| Python | `ctypes` bindings with `load_markup` and `find` (`bindings/python`, new since 0.6.0) | `samples/CApi/python` |
+| Swift | Structs and protocols over `dlopen` with `loadMarkup` and `find` (`bindings/swift`, new since 0.6.0) | `samples/CApi/swift` |
+| Zig | Compile-time checked class hierarchy, properties, events, and `loadMarkup` (`bindings/zig`, new since 0.6.0) | `samples/CApi/zig` |
 
 The API model (`bindings/model/ferroui-api.json`) is built from the framework's metadata by `scripts/generate_api_model.py`, and each backend writes the full binding and the selection of each application from its manifest (`ferroui.json`: the classes it uses). CI checks that the bindings are generated again whenever a control, property, event, or the ABI changes. Start from a generated binding when your language has one; it passes constant IDs and takes the fastest path for each operation.
 
@@ -65,4 +68,4 @@ A control can be a class registered from your language on one of four bases: a c
 
 ## Ship a library for your application
 
-A program can link the static library and keep only the classes it registers, or ship a dynamic library built for one application that exports only what its manifest selects. See [C ABI custom controls, Osprey, and shipping]({{BASE}}/interop/custom-controls/) for `ferro_class_register`, the Osprey Native host (`ferroui-osprey-native`), by-use linking, and `scripts/capi/app_library.py`. The [languages guide](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi-languages.md) of the FerroUI repository has the details for each language, callbacks, the signal table, static linking, and a checklist, and the [bindings design](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/bindings-design.md) the rules generated bindings follow.
+A program can link the static library and keep only the classes it registers, ship a dynamic library built for one application that exports only what its manifest selects, or embed FerroUI views into an existing host window or Flutter app. See [C ABI custom controls, Osprey, and shipping]({{BASE}}/interop/custom-controls/) and [host-driven loop, embedding, and markup]({{BASE}}/interop/embedding/). The [languages guide](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi-languages.md) of the FerroUI repository has the details for each language, callbacks, the signal table, static linking, and a checklist, and the [bindings design](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/bindings-design.md) the rules generated bindings follow.

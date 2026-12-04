@@ -60,7 +60,7 @@ Three ways bring your own GPU work into a window:
 
 ## The render thread
 
-On the desktop, the render thread is the default: the UI thread records and commits, and the render thread draws. Set `FERROUI_RENDER_THREAD=0` to keep rendering on the UI thread while diagnosing a problem. In the browser, a page renders on its main thread unless the application is built with threads. See [threads and the dispatcher]({{BASE}}/concepts/threading/) and [inside the framework]({{BASE}}/overview/internals/#the-visual-tree-the-compositor-and-the-render-thread).
+On the desktop, the render thread is the default: the UI thread records and commits, and the render thread draws. During live window resize on macOS (Metal) and Windows (Direct2D), the compositor performs atomic synchronous commit-and-render passes and gates stale-size frames cooperatively across Skia, ProGPU, Quartz Metal, Vello Metal, IOSurface, and Direct2D to prevent rubber-banding or blank flashes. Set `FERROUI_RENDER_THREAD=0` to keep rendering on the UI thread while diagnosing a problem. In the browser, a page renders on its main thread unless the application is built with threads. See [threads and the dispatcher]({{BASE}}/concepts/threading/) and [inside the framework]({{BASE}}/overview/internals/#the-visual-tree-the-compositor-and-the-render-thread).
 
 ## Public APIs
 

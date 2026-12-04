@@ -7,6 +7,10 @@ Use TreeDataGrid when records need columns, sorting, cell editing, or expandable
 
 Add `ferroui-controls-treedatagrid` and the data-model crate `ferroui-treedatagrid-core` at the same version as your framework. Register the control types and load the matching theme resources; the complete demo shows that setup.
 
+:::note[New since 0.6.0]
+In code, construct the Fluent styles directly with `TreeDataGridFluentTheme`: `application.styles().add(TreeDataGridFluentTheme::new().as_style())`. This builds the Fluent document without registering a runtime loader table.
+:::
+
 ## Run the data-grid demo
 
 ```sh

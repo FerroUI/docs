@@ -120,8 +120,9 @@ A crate linked here has an API reference in this documentation, extracted for th
 | [`ferroui-opengl`]({{BASE}}/api/ferroui-opengl/) | The OpenGL platform contracts of FerroUI: contexts, surfaces and the entry points the framework itself uses |
 | `ferroui-quartz` | Apple native renderer using Metal, Core Graphics, Core Text and ImageIO on macOS and iOS |
 | `ferroui-vulkan` | The Vulkan platform contracts of FerroUI: the instance, the device, the graphics context, the swap chain render target of a surface and the import of external objects |
-| [`ferroui-skia`]({{BASE}}/api/ferroui-skia/) | The Skia render backend of FerroUI: Graphite on Metal, Ganesh on WebGL and raster |
+| [`ferroui-skia`]({{BASE}}/api/ferroui-skia/) | The Skia render backend of FerroUI: Graphite on Metal and opt-in Vulkan, Ganesh on OpenGL, ANGLE, WebGL and Vulkan, and raster |
 | [`ferroui-vello`]({{BASE}}/api/ferroui-vello/) | The Vello render backend: the render contracts of the base library on kurbo, peniko and the renderers of the Vello project |
+| `ferroui-progpu` | The ProGPU render backend (built from repository): WebGPU, WGSL shaders, and ProGPU text stack; see [ProGPU]({{BASE}}/rendering/progpu/) |
 
 ## Platforms
 
@@ -181,7 +182,9 @@ A crate linked here has an API reference in this documentation, extracted for th
 | [`ferroui-designer-collaboration-host`]({{BASE}}/api/ferroui-designer-collaboration-host/) | Durable authenticated designer rooms, reconnecting clients and an MCP collaboration service |
 | `ferroui-designer-support` | Designer support of FerroUI: the loader of the previewed window and the previewer that talks to an IDE over the remote protocol |
 | [`ferroui-designer`]({{BASE}}/api/ferroui-designer/) | Embeddable FerroUI visual XAML designer with native workspace, transactional preview and timeline |
+| [`ferroui-capi`]({{BASE}}/api/ferroui-capi/) | The universal C ABI of FerroUI (published from 0.7): integer handles, scalar setters/getters, frames, signals, custom controls, host-driven loop, and host views; see [the C ABI]({{BASE}}/interop/c-abi/) |
+| [`ferroui-osprey-native`]({{BASE}}/api/ferroui-osprey-native/) | Osprey Native host on FerroUI (published from 0.7): runs Osprey Native applications compiled as C libraries on FerroUI controls and GPU drawing; see [custom controls & shipping]({{BASE}}/interop/custom-controls/) |
 
 ## Built from the repository
 
-These parts are in the FerroUI repository and not published to crates.io: the C ABI (`ferroui-capi`, see [the C ABI]({{BASE}}/interop/c-abi/)), the Osprey Native host (`ferroui-osprey-native`, see [custom controls & shipping]({{BASE}}/interop/custom-controls/)), the docking library (`ferrodock-*`, see [docking]({{BASE}}/catalog/dock/)), the ribbon library (FerroRibbon, see [ribbon]({{BASE}}/catalog/ribbon/)), and the on-screen keyboard component (FerroBoard, see [on-screen keyboard]({{BASE}}/catalog/keyboard/)). See [status and support]({{BASE}}/overview/status/).
+These parts are in the FerroUI repository and not published to crates.io yet: the ProGPU backend (`ferroui-progpu`, see [ProGPU]({{BASE}}/rendering/progpu/)), the browser Brotli decoder (`ferroui-browser-brotli`, see [browser hosting]({{BASE}}/platforms/browser/#size-startup-and-brotli-packaging)), the docking library (`ferrodock-*`, see [docking]({{BASE}}/catalog/dock/)), the ribbon library (FerroRibbon, see [ribbon]({{BASE}}/catalog/ribbon/)), and the on-screen keyboard component (FerroBoard, see [on-screen keyboard]({{BASE}}/catalog/keyboard/)). See [status and support]({{BASE}}/overview/status/).
