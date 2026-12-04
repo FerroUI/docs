@@ -21,22 +21,92 @@ env:
   CARGO_BUILD_JOBS: 3
 
 jobs:
+  cache-check:
+    name: Check extracted cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      hit: ${{ steps.lookup.outputs.cache-hit }}
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: key
+        name: Compute extracted bundle cache key
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import hashlib, json, os, pathlib
+
+          version = os.environ['DOCS_REQUEST_VERSION']
+          pins = json.loads(pathlib.Path('framework.json').read_text())
+          commit = pins['next'] if version == 'next' else pins['releases'][version]
+
+          h = hashlib.sha256()
+          h.update(f'v1|rust-1.99.0|{version}|{commit}\n'.encode())
+          inputs = [
+              pathlib.Path('docs/site/tooling/extract.py'),
+              pathlib.Path('docs/site/tooling/snapshot.py'),
+              pathlib.Path('docs/site/tooling/check-example.py'),
+              pathlib.Path('docs/site/tooling/example-main.rs'),
+              pathlib.Path(f'docs/content/{version}/examples.json'),
+          ]
+          inputs.extend(sorted(p for p in pathlib.Path('samples/Docs.Browser').rglob('*') if p.is_file()))
+          for path in inputs:
+              h.update(path.as_posix().encode())
+              h.update(b'\0')
+              h.update(path.read_bytes())
+              h.update(b'\0')
+
+          key = f'docs-extracted-v1-{version}-{commit[:12]}-{h.hexdigest()[:16]}'
+          print(f'key={key}')
+          PY
+      - id: lookup
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            docs/site/.cache/api
+            docs/site/.cache/markup.json
+            docs/site/public/runner
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+
   api:
     name: API (${{ matrix.name }})
+    needs: cache-check
+    if: needs.cache-check.outputs.hit != 'true'
     strategy:
       fail-fast: false
       matrix:
         include:
-          # GitHub's arm64 macOS runners are often not acquired ("not acquired ... due to capacity
-          # constraints") and the job is cancelled after its queue time. The macOS API and the
-          # registered markup metadata do not depend on the host architecture, so this job runs on the
-          # Intel image too; its API pages name the x86_64-apple-darwin target.
-          - { name: macos, os: macos-15-intel, target: '', packages: '' }
-          - { name: linux, os: ubuntu-latest, target: '', packages: 'ferroui-x11,ferroui-wayland,ferroui-freedesktop,ferroui-linuxframebuffer,ferroui-headless,ferroui-headless-vnc' }
-          - { name: windows, os: windows-latest, target: '', packages: 'ferroui-win32,ferroui-winui' }
-          # The iOS API is a cross-compiled extraction that needs the Apple SDK, not an arm64 host.
-          - { name: ios, os: macos-15-intel, target: aarch64-apple-ios, packages: ferroui-ios }
-          - { name: android, os: ubuntu-latest, target: aarch64-linux-android, packages: ferroui-android }
+          # Linux extracts all cross-platform and Linux crates, Android cross-extraction, and the
+          # registered markup metadata on an unqueued ubuntu-latest runner (avoiding the ~35m macOS
+          # Skia Graphite source build for ~130 platform-independent crates).
+          - name: linux
+            os: ubuntu-latest
+            packages: ''
+            application_features: true
+            markup: true
+            extra_name: android
+            extra_target: aarch64-linux-android
+            extra_packages: ferroui-android
+          # macOS extracts only Apple-specific crates plus iOS cross-extraction. GitHub's arm64
+          # macOS runners are often not acquired due to capacity constraints, so this runs on
+          # macos-15-intel.
+          - name: macos
+            os: macos-15-intel
+            packages: 'ferroui,ferroui-native,ferroui-metal,ferroui-quartz,ferroui-skia,ferroui-media-apple,ferroui-media-camera-apple,ferroui-media-metal,ferroui-media-qr-apple,ferroui-media-video-apple'
+            application_features: false
+            markup: false
+            extra_name: ios
+            extra_target: aarch64-apple-ios
+            extra_packages: ferroui-ios
+          - name: windows
+            os: windows-latest
+            packages: 'ferroui-win32,ferroui-winui'
+            application_features: false
+            markup: false
+            extra_name: ''
+            extra_target: ''
+            extra_packages: ''
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     defaults:
@@ -55,32 +125,40 @@ jobs:
           key: docs-api-${{ matrix.name }}
       - name: Linux build dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libfreetype6-dev
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+            pkg-config libfontconfig1-dev libfreetype6-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libpipewire-0.3-dev \
+            libx11-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev
       - name: macOS build dependencies
         if: runner.os == 'macOS'
         run: command -v ninja || brew install ninja
-      - name: Target toolchain
-        if: matrix.target != ''
-        run: rustup target add '${{ matrix.target }}'
-      - name: Android C++ environment
-        if: matrix.name == 'android'
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;28.2.13676358' > /dev/null || true
-          source "$DOCS_FRAMEWORK_ROOT/scripts/android/env.sh"
-          env | grep -E '^(CC_|CXX_|AR_|CARGO_TARGET_|ANDROID_NDK)' >> "$GITHUB_ENV"
       - name: Extract compiler API
         run: |
           flags=()
           if [ '${{ matrix.name }}' = windows ]; then flags+=(--no-default-features); fi
-          if [ '${{ matrix.name }}' = macos ]; then flags+=(--application-features); fi
-          python3 docs/site/tooling/extract.py --source "$DOCS_FRAMEWORK_ROOT" --target '${{ matrix.target }}' --packages '${{ matrix.packages }}' --output 'docs/site/.cache/api/${{ matrix.name }}' "${flags[@]}"
+          if [ '${{ matrix.application_features }}' = true ]; then flags+=(--application-features); fi
+          python3 docs/site/tooling/extract.py --source "$DOCS_FRAMEWORK_ROOT" --packages '${{ matrix.packages }}' --output 'docs/site/.cache/api/${{ matrix.name }}' "${flags[@]}"
       - name: Registered markup and control metadata
-        if: matrix.name == 'macos'
+        if: matrix.markup
         run: |
           mkdir -p docs/site/.cache
           cargo run --locked --manifest-path "$DOCS_FRAMEWORK_ROOT/samples/Docs.Browser/Cargo.toml" > docs/site/.cache/markup.json
           cargo run --locked --manifest-path "$DOCS_FRAMEWORK_ROOT/samples/Docs.Browser/Cargo.toml" -- --verify-examples "$DOCS_CONTENT_ROOT/examples.json"
           python3 docs/site/tooling/check-example.py
+      - name: Cross-target toolchain
+        if: matrix.extra_target != ''
+        run: rustup target add '${{ matrix.extra_target }}'
+      - name: Android C++ environment
+        if: matrix.extra_name == 'android'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;28.2.13676358' > /dev/null || true
+          source "$DOCS_FRAMEWORK_ROOT/scripts/android/env.sh"
+          env | grep -E '^(CC_|CXX_|AR_|CARGO_TARGET_|ANDROID_NDK)' >> "$GITHUB_ENV"
+      - name: Extract cross-target API (${{ matrix.extra_name }})
+        if: matrix.extra_target != ''
+        run: |
+          python3 docs/site/tooling/extract.py --source "$DOCS_FRAMEWORK_ROOT" --target '${{ matrix.extra_target }}' --packages '${{ matrix.extra_packages }}' --output 'docs/site/.cache/api/${{ matrix.extra_name }}'
       - uses: actions/upload-artifact@v7
         with:
           name: docs-api-${{ inputs.version }}-${{ matrix.name }}
@@ -91,6 +169,8 @@ jobs:
 
   browser:
     name: Interactive examples
+    needs: cache-check
+    if: needs.cache-check.outputs.hit != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -103,6 +183,27 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - id: browser_tools_key
+        name: Compute browser toolchain cache key
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import hashlib, os, pathlib, re
+          root = pathlib.Path(os.environ['DOCS_FRAMEWORK_ROOT'])
+          setup = (root / 'scripts/browser/setup.sh').read_bytes()
+          cargo = (root / 'Cargo.toml').read_text()
+          m = re.search(r'^wasm-bindgen\s*=\s*"=([^"]+)"', cargo, re.M)
+          wb = m.group(1) if m else 'unknown'
+          h = hashlib.sha256(setup + wb.encode()).hexdigest()[:16]
+          print(f'hash={h}')
+          PY
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/browser-tools
+          key: docs-browser-tools-${{ runner.os }}-${{ steps.browser_tools_key.outputs.hash }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: '.framework/${{ inputs.version }} -> target'
+          key: docs-browser-${{ inputs.version }}
       - name: Install upstream browser toolchain
         run: bash "$DOCS_FRAMEWORK_ROOT/scripts/browser/setup.sh" "$RUNNER_TEMP/browser-tools"
       - name: Build the real WASM runner
@@ -127,30 +228,52 @@ jobs:
 
   site:
     name: Build, verify, and package
-    needs: [api, browser]
+    needs: [cache-check, api, browser]
+    if: ${{ !cancelled() && (needs.cache-check.outputs.hit == 'true' || (needs.api.result == 'success' && needs.browser.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-        with:
-          toolchain: 1.99.0
       - name: Exact source identity
-        run: python3 docs/site/tooling/snapshot.py --version "$DOCS_REQUEST_VERSION"
+        run: python3 docs/site/tooling/snapshot.py --version "$DOCS_REQUEST_VERSION" --site-only
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: docs/site/package-lock.json
-      - uses: actions/download-artifact@v8
+      - name: Restore cached API and browser runner
+        if: needs.cache-check.outputs.hit == 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            docs/site/.cache/api
+            docs/site/.cache/markup.json
+            docs/site/public/runner
+          key: ${{ needs.cache-check.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Download freshly extracted API artifacts
+        if: needs.cache-check.outputs.hit != 'true'
+        uses: actions/download-artifact@v8
         with:
           pattern: docs-api-${{ inputs.version }}-*
           path: docs/site/.cache
           merge-multiple: true
-      - uses: actions/download-artifact@v8
+      - name: Download freshly built browser runner
+        if: needs.cache-check.outputs.hit != 'true'
+        uses: actions/download-artifact@v8
         with:
           name: docs-browser-${{ inputs.version }}
           path: docs/site/public/runner
+      - name: Save extracted API and browser runner cache
+        if: needs.cache-check.outputs.hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            docs/site/.cache/api
+            docs/site/.cache/markup.json
+            docs/site/public/runner
+          key: ${{ needs.cache-check.outputs.key }}
       - run: npm ci --prefix docs/site
       - name: Generator and publication tests
         run: |
@@ -167,8 +290,19 @@ jobs:
           npm run check --prefix docs/site
       - name: Size report
         run: python3 docs/site/tooling/size-report.py docs/site/dist --title '${{ inputs.version }}' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Cache Playwright browsers
+        id: playwright_cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: docs-playwright-${{ runner.os }}-${{ hashFiles('docs/site/package-lock.json') }}
       - name: Browser engines
-        run: cd docs/site && npx playwright install --with-deps chromium firefox webkit
+        run: |
+          if [ '${{ steps.playwright_cache.outputs.cache-hit }}' = true ]; then
+            cd docs/site && npx playwright install-deps chromium firefox webkit
+          else
+            cd docs/site && npx playwright install --with-deps chromium firefox webkit
+          fi
       - name: Browser behavior and responsive navigation
         run: npm run test:browser --prefix docs/site
       - uses: actions/upload-artifact@v7
