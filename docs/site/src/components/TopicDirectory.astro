@@ -1,7 +1,294 @@
 ---
-import {topicsFor} from '../data/navigation';
+import { topicsFor, pillars } from '../data/navigation';
 const topics = topicsFor(process.env.DOCS_VERSION || 'next');
-const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const totalTopics = topics.reduce((sum, g) => sum + g.items.length, 0);
 ---
-<div class="topic-directory">{topics.map(group=><section id={group.id}><h2>{group.title}</h2><p>{group.description}</p><ul>{group.items.map(([title,slug])=><li><a href={`${base}/${slug}/`}>{title}<span aria-hidden="true">→</span></a></li>)}</ul></section>)}</div>
-<style>.topic-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}.topic-directory section{margin:0!important;border:1px solid var(--sl-color-hairline);padding:1.5rem;border-radius:10px;scroll-margin-top:7rem}.topic-directory h2{font-size:1.1rem;margin:0!important;color:var(--sl-color-white)}.topic-directory p{font-size:.85rem;line-height:1.6;margin:.6rem 0 1.2rem}.topic-directory ul{list-style:none;padding:0;margin:0}.topic-directory a{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;text-decoration:none;font-size:.85rem}.topic-directory a:hover{text-decoration:underline}.topic-directory a span{color:var(--sl-color-gray-3)}@media(max-width:650px){.topic-directory{grid-template-columns:1fr}}</style>
+<topic-directory-view class="not-content">
+  <div class="dir-controls">
+    <div class="dir-pills" role="group" aria-label="Filter topic sections by area">
+      <button type="button" data-pillar="all" aria-pressed="true">All ({topics.length})</button>
+      {pillars.map((p) => {
+        const count = topics.filter((g) => g.pillar === p.id).length;
+        return (
+          <button type="button" data-pillar={p.id} aria-pressed="false">
+            {p.label} ({count})
+          </button>
+        );
+      })}
+    </div>
+    <label class="dir-filter">
+      <span class="sr-only">Filter all topics</span>
+      <input type="search" placeholder={`Filter ${totalTopics} topics…`} />
+    </label>
+  </div>
+
+  <p class="dir-status" role="status">{topics.length} sections · {totalTopics} topics</p>
+
+  <div class="topic-directory">
+    {topics.map((group) => {
+      const pillarMeta = pillars.find((p) => p.id === group.pillar);
+      return (
+        <section
+          id={group.id}
+          data-pillar={group.pillar}
+          data-group={`${group.title} ${group.description} ${pillarMeta?.label || ''}`.toLowerCase()}
+        >
+          <div class="dir-card-head">
+            <span class="dir-pillar">{pillarMeta?.label}</span>
+            <span class="dir-count">{group.items.length}</span>
+          </div>
+          <h2>{group.title}</h2>
+          <p>{group.description}</p>
+          <ul>
+            {group.items.map(([title, slug]) => (
+              <li data-item={`${title} ${group.title}`.toLowerCase()}>
+                <a href={`${base}/${slug}/`}>{title}<span aria-hidden="true">→</span></a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+
+  <p class="dir-empty" data-empty hidden>
+    No matching topics. Try <button type="button" class="dir-search-link" data-open-search>Search documentation (⌘K)</button> for full-text and Rust API lookup.
+  </p>
+</topic-directory-view>
+
+<script>
+  class TopicDirectoryView extends HTMLElement {
+    connectedCallback() {
+      const pills = [...this.querySelectorAll<HTMLButtonElement>('[data-pillar]')];
+      const input = this.querySelector<HTMLInputElement>('input[type="search"]')!;
+      const sections = [...this.querySelectorAll<HTMLElement>('.topic-directory > section')];
+      const status = this.querySelector<HTMLElement>('.dir-status')!;
+      const empty = this.querySelector<HTMLElement>('[data-empty]')!;
+      let pillar = 'all';
+
+      const apply = () => {
+        const query = input.value.trim().toLowerCase();
+        let shownSections = 0;
+        let shownItems = 0;
+        for (const section of sections) {
+          const pillarOk = pillar === 'all' || section.dataset.pillar === pillar;
+          if (!pillarOk) {
+            section.hidden = true;
+            continue;
+          }
+          const items = [...section.querySelectorAll<HTMLElement>('li[data-item]')];
+          const groupMatch = !query || (section.dataset.group || '').includes(query);
+          let matchedItems = 0;
+          for (const li of items) {
+            const hit = !query || groupMatch || (li.dataset.item || '').includes(query);
+            li.hidden = !hit;
+            if (hit) matchedItems++;
+          }
+          section.hidden = matchedItems === 0;
+          if (!section.hidden) {
+            shownSections++;
+            shownItems += matchedItems;
+          }
+        }
+        status.textContent = `${shownSections} ${shownSections === 1 ? 'section' : 'sections'} · ${shownItems} ${shownItems === 1 ? 'topic' : 'topics'}`;
+        empty.hidden = shownSections > 0;
+      };
+
+      pills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pillar = btn.dataset.pillar || 'all';
+          pills.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          apply();
+        });
+      });
+      input.addEventListener('input', apply);
+    }
+  }
+  if (!customElements.get('topic-directory-view')) customElements.define('topic-directory-view', TopicDirectoryView);
+</script>
+
+<style>
+  topic-directory-view {
+    display: block;
+  }
+
+  .dir-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .dir-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .dir-pills button {
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 500;
+    min-block-size: 2rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    cursor: pointer;
+  }
+
+  .dir-pills button[aria-pressed='true'] {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+    font-weight: 600;
+  }
+
+  .dir-filter {
+    flex: 1 1 14rem;
+    max-width: 20rem;
+  }
+
+  .dir-filter input {
+    width: 100%;
+    box-sizing: border-box;
+    min-block-size: 2.15rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: 0.82rem;
+  }
+
+  .dir-status {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-3);
+    margin: 0 0 1rem;
+  }
+
+  .topic-directory {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .topic-directory section {
+    margin: 0 !important;
+    border: 1px solid var(--sl-color-hairline);
+    padding: 1.35rem;
+    border-radius: 11px;
+    background: var(--sl-color-bg);
+    scroll-margin-top: 7rem;
+    transition: border-color 0.14s ease;
+  }
+
+  .topic-directory section:hover {
+    border-color: var(--sl-color-accent);
+  }
+
+  .topic-directory section[hidden],
+  .topic-directory li[hidden],
+  .dir-empty[hidden] {
+    display: none;
+  }
+
+  .dir-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.45rem;
+  }
+
+  .dir-pillar {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-accent);
+  }
+
+  .dir-count {
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-3);
+    background: var(--docs-surface-subtle);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 999px;
+    padding: 0.05rem 0.45rem;
+  }
+
+  .topic-directory h2 {
+    font-size: 1.12rem;
+    margin: 0 !important;
+    color: var(--sl-color-white);
+  }
+
+  .topic-directory p {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin: 0.5rem 0 1rem;
+    color: var(--sl-color-text);
+  }
+
+  .topic-directory ul {
+    list-style: none;
+    padding: 0.65rem 0 0;
+    margin: 0;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .topic-directory a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.38rem 0;
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--sl-color-white);
+  }
+
+  .topic-directory a:hover {
+    color: var(--sl-color-accent);
+    text-decoration: underline;
+  }
+
+  .topic-directory a span {
+    color: var(--sl-color-gray-3);
+  }
+
+  .dir-empty {
+    padding: 1.5rem;
+    border: 1px dashed var(--sl-color-hairline);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .dir-search-link {
+    font: inherit;
+    font-weight: 600;
+    color: var(--sl-color-accent);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 720px) {
+    .topic-directory {
+      grid-template-columns: 1fr;
+    }
+
+    .dir-filter {
+      max-width: none;
+      width: 100%;
+    }
+  }
+</style>

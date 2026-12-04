@@ -1,0 +1,119 @@
+---
+import Search from './Search.astro';
+import SiteTitle from './SiteTitle.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { primaryNav } from '../data/navigation';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const route = Astro.url.pathname.slice(base.length + 1).replace(/\/$/, '');
+const topSegment = route.split('/')[0] || '';
+
+function isCurrent(item: (typeof primaryNav)[number]) {
+  if (!route) return false;
+  if (item.slug === 'start/playground') return route === 'start/playground';
+  if (item.slug === 'start/first-application' && route === 'start/playground') return false;
+  return item.match.includes(route) || item.match.includes(topSegment);
+}
+---
+
+<div class="docs-header">
+  <div class="title-wrapper sl-flex">
+    <SiteTitle />
+  </div>
+  <nav class="primary-nav print:hidden" aria-label="Primary">
+    {primaryNav.map((item) => (
+      <a
+        href={`${base}/${item.slug}/`}
+        aria-current={isCurrent(item) ? 'page' : undefined}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+  <div class="header-actions sl-flex print:hidden">
+    <Search />
+    <div class="sl-hidden md:sl-flex right-group">
+      <div class="sl-flex social-icons">
+        <SocialIcons />
+      </div>
+      <ThemeSelect />
+    </div>
+  </div>
+</div>
+
+<style>
+  .docs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 100%;
+    min-width: 0;
+  }
+
+  .title-wrapper {
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .primary-nav {
+    display: none;
+    align-items: center;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 72rem) {
+    .primary-nav {
+      display: flex;
+    }
+  }
+
+  .primary-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2rem;
+    padding-inline: 0.65rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--sl-color-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .primary-nav a:hover {
+    color: var(--sl-color-white);
+    background: var(--docs-surface-subtle);
+  }
+
+  .primary-nav a[aria-current='page'] {
+    color: var(--sl-color-accent-high);
+    background: var(--sl-color-accent-low);
+    font-weight: 600;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-inline-start: auto;
+    min-width: 0;
+  }
+
+  .right-group,
+  .social-icons {
+    gap: 0.85rem;
+    align-items: center;
+  }
+
+  .social-icons::after {
+    content: '';
+    height: 1.5rem;
+    border-inline-end: 1px solid var(--sl-color-hairline);
+  }
+</style>

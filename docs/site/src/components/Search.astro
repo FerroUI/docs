@@ -1,108 +1,629 @@
 ---
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const version = process.env.DOCS_VERSION || 'next';
+const suggestions =
+  version === 'next'
+    ? ['Components & hooks', 'Data binding', 'TreeDataGrid', 'ProGPU', 'C ABI', 'Animations', 'Browser']
+    : ['Components & hooks', 'Data binding', 'TreeDataGrid', 'Skia', 'C ABI', 'Animations', 'Browser'];
 ---
-<docs-search data-base={base} data-version={process.env.DOCS_VERSION || 'next'}>
-  <button type="button" class="search-trigger" aria-label="Search documentation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Search documentation</span><kbd>⌘ K</kbd></button>
-  <dialog aria-label="Search FerroUI documentation"><div class="search-input-row"><input type="search" placeholder="What would you like to build?" aria-label="Search query" autocomplete="off" /><button type="button" data-close aria-label="Close search">Esc</button></div><div class="search-filters"><label>Search in <select data-section><option value="">Everything</option><option value="guides">Application guides</option><option value="controls">Controls</option><option value="api">API reference</option><option value="declarative">Declarative Rust</option><option value="xaml">XAML</option><option value="ecosystem">Ecosystem</option><option value="platforms">Platforms</option><option value="tools">Tools</option></select></label><label><input type="checkbox" data-all /> All versions</label></div><p class="search-status" role="status">Search guides, controls, Rust APIs, and XAML.</p><ol class="search-results"></ol></dialog>
+<docs-search data-base={base} data-version={version}>
+  <button type="button" class="search-trigger" aria-label="Search documentation">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m16 16 5 5" />
+    </svg>
+    <span>Search docs…</span>
+    <kbd>⌘K</kbd>
+  </button>
+  <dialog closedby="any" aria-label="Search FerroUI documentation">
+    <div class="search-input-row">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 5 5" />
+      </svg>
+      <input
+        type="search"
+        placeholder="Search guides, controls, C ABI, or Rust APIs…"
+        aria-label="Search query"
+        autocomplete="off"
+        autofocus
+      />
+      <button type="button" data-close aria-label="Close search">Esc</button>
+    </div>
+    <div class="search-filters">
+      <label>
+        <span>Section</span>
+        <select data-section>
+          <option value="">Everything</option>
+          <option value="start">Get started</option>
+          <option value="overview">How it works</option>
+          <option value="concepts">Concepts</option>
+          <option value="declarative">Declarative Rust</option>
+          <option value="xaml">Compiled XAML</option>
+          <option value="guides">Data &amp; guides</option>
+          <option value="controls">Control gallery</option>
+          <option value="catalog">Control libraries</option>
+          <option value="theming">Theming &amp; animations</option>
+          <option value="rendering">Rendering</option>
+          <option value="platforms">Platforms</option>
+          <option value="text">Text &amp; fonts</option>
+          <option value="interop">Interop &amp; C ABI</option>
+          <option value="tools">Tools</option>
+          <option value="performance">Size &amp; performance</option>
+          <option value="releases">Releases</option>
+          <option value="api">API reference</option>
+        </select>
+      </label>
+      <label class="search-all-toggle">
+        <input type="checkbox" data-all />
+        <span>All versions</span>
+      </label>
+    </div>
+    <div class="search-suggestions" data-suggestions>
+      <span>Popular searches</span>
+      <div class="suggestion-pills">
+        {suggestions.map((term) => (
+          <button type="button" data-suggest={term}>{term}</button>
+        ))}
+      </div>
+    </div>
+    <p class="search-status" role="status">Search guides, controls, Rust APIs, and XAML.</p>
+    <ol class="search-results"></ol>
+    <div class="search-footer" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>Esc</kbd> close</span>
+    </div>
+  </dialog>
 </docs-search>
+
 <script>
+  const TASK_SECTIONS = [
+    'guides', 'start', 'overview', 'concepts', 'declarative', 'xaml', 'reactive',
+    'controls', 'catalog', 'theming', 'rendering', 'platforms', 'text',
+    'behaviors', 'localization', 'accessibility', 'tools', 'interop',
+    'performance', 'releases', 'reference', 'design', 'ecosystem',
+  ];
+
+  const TASK_WEIGHTS: Record<string, number> = {
+    guides: 30,
+    start: 30,
+    overview: 30,
+    concepts: 30,
+    declarative: 30,
+    xaml: 30,
+    design: 30,
+    catalog: 30,
+    theming: 30,
+    rendering: 30,
+    interop: 30,
+    platforms: 28,
+    text: 28,
+    reactive: 28,
+    behaviors: 26,
+    localization: 26,
+    accessibility: 26,
+    controls: 22,
+    tools: 26,
+    performance: 26,
+    ecosystem: 22,
+    releases: 22,
+    reference: 22,
+  };
+
+  const SECTION_LABELS: Record<string, string> = {
+    api: 'API reference',
+    start: 'Get started',
+    overview: 'How it works',
+    concepts: 'Concepts',
+    declarative: 'Declarative Rust',
+    xaml: 'XAML',
+    guides: 'Guide',
+    reactive: 'Reactive',
+    controls: 'Control',
+    catalog: 'Controls',
+    theming: 'Theming',
+    rendering: 'Rendering',
+    platforms: 'Platforms',
+    text: 'Text',
+    behaviors: 'Behaviors',
+    localization: 'Localization',
+    accessibility: 'Accessibility',
+    tools: 'Tools',
+    interop: 'Interop',
+    performance: 'Performance',
+    releases: 'Releases',
+    reference: 'Reference',
+  };
+
   class DocsSearch extends HTMLElement {
     controller = new AbortController();
     engine: any;
     token = 0;
     merged = false;
     timer: ReturnType<typeof setTimeout> | undefined;
+
     connectedCallback() {
       const signal = this.controller.signal;
       const dialog = this.querySelector('dialog')!;
       const input = this.querySelector<HTMLInputElement>('input[type=search]')!;
-      const open = () => { dialog.showModal(); input.focus(); };
-      this.querySelector('.search-trigger')!.addEventListener('click', open, { signal });
+      const open = (initial?: string) => {
+        if (!dialog.open) dialog.showModal();
+        if (typeof initial === 'string' && initial.length > 0) {
+          input.value = initial;
+          this.search(initial);
+        }
+        input.focus();
+      };
+
+      this.querySelector('.search-trigger')!.addEventListener('click', () => open(), { signal });
       this.querySelector('[data-close]')!.addEventListener('click', () => dialog.close(), { signal });
-      dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }, { signal });
-      document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dialog.open ? dialog.close() : open(); } }, { signal });
-      const search = () => { clearTimeout(this.timer); this.timer = setTimeout(() => this.search(input.value), 160); };
-      input.addEventListener('input', search, { signal });
-      this.querySelector('[data-section]')!.addEventListener('change', search, { signal });
-      this.querySelector('[data-all]')!.addEventListener('change', search, { signal });
-      dialog.addEventListener('keydown', (e) => {
-        if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
-        const links = [...this.querySelectorAll<HTMLAnchorElement>('.search-results a')];
-        if (!links.length) return; e.preventDefault();
-        const current = links.indexOf(document.activeElement as HTMLAnchorElement);
-        links[(current + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length]?.focus();
-      }, { signal });
+
+      // External open triggers (e.g., landing page hero search bar).
+      document.addEventListener(
+        'click',
+        (e) => {
+          const trigger = (e.target as Element | null)?.closest<HTMLElement>('[data-open-search]');
+          if (trigger) {
+            e.preventDefault();
+            open(trigger.dataset.searchQuery);
+          }
+        },
+        { signal }
+      );
+
+      // Progressive-enhancement fallback for light-dismiss when dialog.closedBy is unsupported.
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e: PointerEvent) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); }, { signal });
+        dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(); }, { signal });
+      }
+
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            dialog.open ? dialog.close() : open();
+            return;
+          }
+          if (e.key === '/' && !dialog.open && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            const active = document.activeElement as HTMLElement | null;
+            const editable = active && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable);
+            if (!editable) {
+              e.preventDefault();
+              open();
+            }
+          }
+        },
+        { signal }
+      );
+
+      this.querySelectorAll<HTMLButtonElement>('[data-suggest]').forEach((btn) => {
+        btn.addEventListener(
+          'click',
+          () => {
+            input.value = btn.dataset.suggest || '';
+            input.focus();
+            this.search(input.value);
+          },
+          { signal }
+        );
+      });
+
+      const scheduleSearch = () => {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.search(input.value), 140);
+      };
+      input.addEventListener('input', scheduleSearch, { signal });
+      this.querySelector('[data-section]')!.addEventListener('change', scheduleSearch, { signal });
+      this.querySelector('[data-all]')!.addEventListener('change', scheduleSearch, { signal });
+
+      dialog.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            dialog.close();
+            return;
+          }
+          if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+          const links = [...this.querySelectorAll<HTMLAnchorElement>('.search-results a')];
+          if (!links.length) return;
+          e.preventDefault();
+          const current = links.indexOf(document.activeElement as HTMLAnchorElement);
+          links[(current + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length]?.focus();
+        },
+        { signal }
+      );
     }
+
     async search(query: string) {
       const token = ++this.token;
       const status = this.querySelector('.search-status')!;
       const list = this.querySelector('.search-results')!;
-      if (!query.trim()) { list.replaceChildren(); status.textContent = 'Search guides, controls, Rust APIs, and XAML.'; return; }
+      const suggestions = this.querySelector<HTMLElement>('[data-suggestions]');
+      if (!query.trim()) {
+        list.replaceChildren();
+        if (suggestions) suggestions.hidden = false;
+        status.textContent = 'Search guides, controls, Rust APIs, and XAML.';
+        return;
+      }
+      if (suggestions) suggestions.hidden = true;
       status.textContent = 'Searching…';
       try {
-        if (!this.engine) { this.engine = await import(/* @vite-ignore */ `${this.dataset.base}/pagefind/pagefind.js`); await this.engine.init(); }
+        if (!this.engine) {
+          this.engine = await import(/* @vite-ignore */ `${this.dataset.base}/pagefind/pagefind.js`);
+          await this.engine.init();
+        }
         const all = this.querySelector<HTMLInputElement>('[data-all]')!.checked;
         if (all && !this.merged) {
           const root = this.dataset.base!.replace(/\/[^/]+$/, '');
           const response = await fetch(`${root}/versions.json`);
-          if (response.ok) for (const v of (await response.json()).versions) if (v.id !== this.dataset.version) await this.engine.mergeIndex(`${root}/${v.id}/pagefind/pagefind.js`);
+          if (response.ok) {
+            for (const v of (await response.json()).versions) {
+              if (v.id !== this.dataset.version) {
+                await this.engine.mergeIndex(`${root}/${v.id}/pagefind/pagefind.js`);
+              }
+            }
+          }
           this.merged = true;
         }
         const section = this.querySelector<HTMLSelectElement>('[data-section]')!.value;
-        const filters: Record<string,string> = {};
+        const filters: Record<string, string> = {};
         if (!all) filters.version = this.dataset.version!;
         if (section) filters.section = section;
         const result = await this.engine.search(query, { filters });
-        // Task queries should lead to explanations, rather than be dominated by
-        // repeated property names in generated builder/trait reference pages.
-        // A page has one section, so the sections are a compound `any` filter: a plain
-        // array asks Pagefind for pages in all of them, which is none.
-        const task = !section && !/::|\(|\)/.test(query)
-          ? await this.engine.search(query, { filters: { ...filters, section: { any: ['guides','controls','start','xaml','design','platforms','tools','ecosystem','declarative'] } } })
-          : null;
-        // The candidates the ranking below sees: the first results of each search and every result
-        // tied with the last of them, so that which pages take part does not depend on how Pagefind
-        // orders equal scores. 30 task results leave room for the guides among the many control
-        // pages that mention the same words.
-        const leading = (results: any[], count: number) => results.filter((r: any, i: number) => i < count || (count > 0 && results[count - 1] && r.score === results[count - 1].score));
+        // Task queries lead to explanations rather than being drowned out by repeated property
+        // names in generated builder/trait reference pages.
+        const task =
+          !section && !/::|\(|\)/.test(query)
+            ? await this.engine.search(query, { filters: { ...filters, section: { any: TASK_SECTIONS } } })
+            : null;
+        const leading = (results: any[], count: number) =>
+          results.filter((r: any, i: number) => i < count || (count > 0 && results[count - 1] && r.score === results[count - 1].score));
         const candidates = [...leading(task?.results || [], 30), ...leading(result.results, 35)];
         const data = await Promise.all(candidates.map(async (r: any) => ({ ...(await r.data()), pagefindScore: r.score || 0 })));
         if (token !== this.token) return;
-        const context = (item: any) => new URL(item.url,location.href).pathname.slice(this.dataset.base!.replace(/\/[^/]+$/,'').length+1).split('/');
+        const context = (item: any) =>
+          new URL(item.url, location.href).pathname.slice(this.dataset.base!.replace(/\/[^/]+$/, '').length + 1).split('/');
         const score = (item: any) => {
-          const [,kind] = context(item);
+          const [, kind] = context(item);
+          const q = query.trim().toLowerCase();
           const title = String(item.meta.title || '').toLowerCase();
-          const terms=(query.toLowerCase().match(/[a-z0-9]+/g)||[]).map(word=>word.replace(/s$/,''));
-          const words=(title.match(/[a-z0-9]+/g)||[]).map(word=>word.replace(/s$/,''));
-          const overlap=terms.filter(term=>words.includes(term)).length*3;
-          const exact = title === query.toLowerCase() ? 100 : 0;
-          const taskWeight = task ? ({guides:30,start:30,xaml:30,design:30,controls:20,platforms:15,ecosystem:15,tools:15,declarative:30} as Record<string,number>)[kind] || 0 : 0;
-          return exact + taskWeight + overlap;
+          const terms = (q.match(/[a-z0-9]+/g) || []).map((word) => word.replace(/s$/, ''));
+          const words = (title.match(/[a-z0-9]+/g) || []).map((word) => word.replace(/s$/, ''));
+          const overlap = terms.filter((term) => words.includes(term)).length * 8;
+          const phrase = q.length >= 2 && title.includes(q) ? 18 : 0;
+          const exact = title === q ? 100 : 0;
+          const taskWeight = task ? TASK_WEIGHTS[kind] || 0 : 0;
+          return exact + phrase + taskWeight + overlap;
         };
-        // Score, then Pagefind's score, then title, then URL: the same index always gives the same order.
         const text = (value: unknown) => String(value || '');
         const compare = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
-        data.sort((a: any,b: any) => score(b)-score(a) || b.pagefindScore-a.pagefindScore || compare(text(a.meta.title), text(b.meta.title)) || compare(text(a.url), text(b.url)));
+        data.sort(
+          (a: any, b: any) =>
+            score(b) - score(a) ||
+            b.pagefindScore - a.pagefindScore ||
+            compare(text(a.meta.title), text(b.meta.title)) ||
+            compare(text(a.url), text(b.url))
+        );
         list.replaceChildren();
         const seen = new Set();
         for (const item of data) {
-          if(seen.has(item.url))continue;seen.add(item.url);if(seen.size>25)break;
-          const li = document.createElement('li'), a = document.createElement('a'); a.href = item.url;
-          if(context(item)[1]==='api'&&/::|_|\(|\)/.test(query))a.href=item.sub_results?.find((sub:any)=>sub.url.includes('#'))?.url||item.url;
-          const title = document.createElement('strong'); title.textContent = item.meta.title || item.url;
+          if (seen.has(item.url)) continue;
+          seen.add(item.url);
+          if (seen.size > 25) break;
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = item.url;
+          if (context(item)[1] === 'api' && /::|_|\(|\)/.test(query)) {
+            a.href = item.sub_results?.find((sub: any) => sub.url.includes('#'))?.url || item.url;
+          }
+          const title = document.createElement('strong');
+          title.textContent = item.meta.title || item.url;
           const excerpt = document.createElement('p');
           // Pagefind excerpts contain highlighting markup; retain only text and <mark>.
           const parsed = new DOMParser().parseFromString(item.excerpt || '', 'text/html');
-          const walk = (node: Node, target: Node) => { for (const c of node.childNodes) { if (c.nodeType === Node.TEXT_NODE) target.appendChild(document.createTextNode(c.textContent || '')); else if ((c as Element).tagName === 'MARK') { const mark = document.createElement('mark'); mark.textContent = c.textContent; target.appendChild(mark); } else walk(c,target); } };
-          walk(parsed.body,excerpt); const label=document.createElement('small');const [version,kind]=context(item);label.textContent=`${kind==='api'?'API reference':kind || 'Guide'} · ${version}`; a.append(label,title,excerpt); li.append(a); list.append(li);
+          const walk = (node: Node, target: Node) => {
+            for (const c of node.childNodes) {
+              if (c.nodeType === Node.TEXT_NODE) target.appendChild(document.createTextNode(c.textContent || ''));
+              else if ((c as Element).tagName === 'MARK') {
+                const mark = document.createElement('mark');
+                mark.textContent = c.textContent;
+                target.appendChild(mark);
+              } else walk(c, target);
+            }
+          };
+          walk(parsed.body, excerpt);
+          const label = document.createElement('small');
+          const [ver, kind] = context(item);
+          label.textContent = `${SECTION_LABELS[kind] || kind || 'Guide'} · ${ver}`;
+          a.append(label, title, excerpt);
+          li.append(a);
+          list.append(li);
         }
         status.textContent = `${result.results.length} results${all ? ' across versions' : ' in ' + this.dataset.version}`;
-      } catch { if (token === this.token) status.textContent = 'Search is available in the built site. Run npm run build, then npm run preview.'; }
+      } catch {
+        if (token === this.token) status.textContent = 'Search is available in the built site. Run npm run build, then npm run preview.';
+      }
     }
-    disconnectedCallback() { this.controller.abort(); clearTimeout(this.timer); }
+
+    disconnectedCallback() {
+      this.controller.abort();
+      clearTimeout(this.timer);
+    }
   }
+
   if (!customElements.get('docs-search')) customElements.define('docs-search', DocsSearch);
 </script>
+
 <style>
-docs-search{display:block;width:100%;max-width:420px}.search-trigger{display:flex;align-items:center;gap:.7rem;width:100%;border:1px solid var(--sl-color-hairline);border-radius:7px;padding:.55rem .7rem;background:var(--sl-color-bg-sidebar);color:var(--sl-color-gray-3);font:inherit;font-size:.75rem;cursor:pointer}.search-trigger kbd{margin-left:auto;font-size:.6rem;border:1px solid var(--sl-color-hairline);border-radius:4px;padding:0 .3rem}dialog{padding:0;border:1px solid var(--sl-color-hairline);background:var(--sl-color-bg);color:var(--sl-color-text);border-radius:12px;width:min(700px,calc(100% - 2rem));max-height:80vh;margin:10vh auto auto;box-shadow:0 20px 80px #0003}dialog::backdrop{background:#0d172970;backdrop-filter:blur(4px)}.search-input-row{display:flex;gap:1rem;padding:1rem;border-bottom:1px solid var(--sl-color-hairline)}.search-input-row input{font:inherit;background:transparent;color:var(--sl-color-white);border:0;outline:0;width:100%;font-size:1rem}.search-input-row button{border:1px solid var(--sl-color-hairline);border-radius:4px;font-size:.65rem;background:transparent;color:inherit}.search-filters{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 1rem;font-size:.7rem}.search-filters select{font:inherit;background:var(--sl-color-bg);color:inherit;border:1px solid var(--sl-color-hairline);border-radius:4px;padding:.2rem}.search-status{font-size:.7rem;color:var(--sl-color-gray-3);padding:.3rem 1rem}.search-results{list-style:none;padding:0;margin:0;max-height:55vh;overflow:auto}.search-results :global(a){display:block;padding:.85rem 1rem;text-decoration:none;color:inherit;border-top:1px solid var(--sl-color-hairline)}.search-results :global(a:hover),.search-results :global(a:focus){background:var(--sl-color-accent-low)}.search-results :global(small){display:block;font-size:.6rem;color:var(--sl-color-gray-3);margin-bottom:.25rem}.search-results :global(strong){color:var(--sl-color-white);font-size:.86rem}.search-results :global(p){font-size:.75rem;margin:.3rem 0 0}.search-results :global(mark){background:var(--sl-color-accent-low);color:var(--sl-color-accent)}@media(max-width:800px){.search-trigger span,.search-trigger kbd{display:none}.search-trigger{width:auto;border:0;background:transparent}docs-search{width:auto}}
+  docs-search {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+  }
+
+  .search-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    min-block-size: 2.2rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 8px;
+    padding: 0.35rem 0.65rem;
+    background: var(--docs-surface-subtle);
+    color: var(--sl-color-gray-3);
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color 0.14s ease;
+  }
+
+  .search-trigger:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+
+  .search-trigger kbd {
+    margin-inline-start: auto;
+    font-family: var(--sl-font-mono);
+    font-size: 0.65rem;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    border-radius: 4px;
+    padding: 0.08rem 0.32rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  dialog {
+    padding: 0;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    border-radius: 14px;
+    width: min(720px, calc(100% - 1.5rem));
+    max-block-size: 82dvh;
+    margin: 8dvh auto auto;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.28);
+    overflow: hidden;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    background: rgb(10 16 28 / 0.58);
+    backdrop-filter: blur(5px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .search-icon {
+    color: var(--sl-color-accent);
+    flex-shrink: 0;
+  }
+
+  .search-input-row input {
+    font: inherit;
+    background: transparent;
+    color: var(--sl-color-white);
+    border: 0;
+    outline: 0;
+    width: 100%;
+    font-size: 0.98rem;
+  }
+
+  .search-input-row button {
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 5px;
+    font-size: 0.68rem;
+    font-family: var(--sl-font-mono);
+    padding: 0.2rem 0.45rem;
+    background: var(--docs-surface-subtle);
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .search-filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.74rem;
+    background: var(--docs-surface-subtle);
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .search-filters label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .search-filters select {
+    font: inherit;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 6px;
+    padding: 0.22rem 0.45rem;
+  }
+
+  .search-suggestions {
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .search-suggestions[hidden] {
+    display: none;
+  }
+
+  .search-suggestions > span {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+    margin-bottom: 0.55rem;
+  }
+
+  .suggestion-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .suggestion-pills button {
+    font: inherit;
+    font-size: 0.76rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--docs-surface-subtle);
+    color: var(--sl-color-white);
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+
+  .suggestion-pills button:hover {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+
+  .search-status {
+    font-size: 0.72rem;
+    color: var(--sl-color-gray-3);
+    padding: 0.45rem 1.1rem;
+    margin: 0;
+  }
+
+  .search-results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-block-size: 50dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .search-results :global(a) {
+    display: block;
+    padding: 0.8rem 1.1rem;
+    text-decoration: none;
+    color: inherit;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .search-results :global(a:hover),
+  .search-results :global(a:focus) {
+    background: var(--sl-color-accent-low);
+  }
+
+  .search-results :global(small) {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--sl-color-accent);
+    margin-bottom: 0.2rem;
+  }
+
+  .search-results :global(strong) {
+    display: block;
+    color: var(--sl-color-white);
+    font-size: 0.9rem;
+  }
+
+  .search-results :global(p) {
+    font-size: 0.78rem;
+    margin: 0.25rem 0 0;
+    line-height: 1.5;
+  }
+
+  .search-results :global(mark) {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    padding: 0 0.15rem;
+    border-radius: 3px;
+  }
+
+  .search-footer {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 0.55rem 1.1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    background: var(--docs-surface-subtle);
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .search-footer kbd {
+    font-family: var(--sl-font-mono);
+    font-size: 0.62rem;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    border-radius: 4px;
+    padding: 0.05rem 0.28rem;
+    margin-inline-end: 0.2rem;
+  }
+
+  @media (max-width: 56rem) {
+    .search-trigger span,
+    .search-trigger kbd {
+      display: none;
+    }
+
+    .search-trigger {
+      width: auto;
+      padding: 0.4rem;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    docs-search {
+      width: auto;
+    }
+  }
 </style>

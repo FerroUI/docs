@@ -16,6 +16,7 @@ export default defineConfig({
     social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/wieslawsoltes/FerroUI' }],
     customCss: ['./src/styles/theme.css'],
     components: {
+      Header: './src/components/Header.astro',
       SiteTitle: './src/components/SiteTitle.astro',
       Head: './src/components/Head.astro',
       Footer: './src/components/Footer.astro',
