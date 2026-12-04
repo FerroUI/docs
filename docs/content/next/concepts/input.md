@@ -60,7 +60,7 @@ Input events tunnel first and then bubble. A handler on a window can therefore s
 
 Mouse, touch, and pen input arrive as one pointer model: `PointerPressed`, `PointerMoved`, `PointerReleased`, `PointerWheelChanged`, `PointerEntered`, `PointerExited`, and `PointerCaptureLost`. The arguments give the pointer type, the position relative to any visual (`get_position`), the pressed buttons, and the key modifiers. A control captures the pointer to keep receiving its events while a drag leaves its bounds.
 
-Gesture recognizers turn pointer sequences into higher-level events: `Tapped`, `DoubleTapped`, `Holding`, pinch, pull, and scroll gestures. Attach a recognizer to a control and handle the gesture events.
+Gesture recognizers turn pointer sequences into higher-level events: `Tapped`, `DoubleTapped`, `Holding`, pinch, pull, and scroll gestures. Attach a recognizer to a control and handle the gesture events. From 0.6.0, `PinchEventArgs::angle_delta` reports the shortest signed rotation in degrees in `(-180, 180]`, positive clockwise. For drag thumbs, `Thumb.DragStartPolicy` (`ThumbDragStartPolicy::AnyPress` or `PrimaryPressWhenIdle`) controls when a drag gesture starts.
 
 ## Keyboard and focus
 
@@ -70,7 +70,7 @@ The focus manager keeps one focused element per focus scope. `Tab` and `Shift+Ta
 
 ## Input methods and the on-screen keyboard
 
-Text controls connect to the platform input method for composition (East Asian input, dictation, emoji panels) on every platform: IMM32 on Windows, the macOS text input system, XIM, IBus, and Fcitx on X11, the text input protocol on Wayland, the system keyboards on iOS and Android, and the browser's composition events in a web page. A control reports its caret rectangle so the candidate window appears next to the text.
+Text controls connect to the platform input method for composition (East Asian input, dictation, emoji panels) on every platform: IMM32 on Windows, the macOS text input system, XIM, IBus, and Fcitx on X11, the text input protocol on Wayland, the system keyboards on iOS and Android, and the browser's composition events in a web page. A control reports its caret rectangle so the candidate window appears next to the text. For touch kiosks or embedded screens without a system keyboard, FerroUI also provides [FerroBoard]({{BASE}}/catalog/keyboard/).
 
 ## Drag and drop
 

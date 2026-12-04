@@ -22,21 +22,33 @@ Vulkan is the `vulkan` feature of `ferroui-skia` (and of `ferroui-android`); on 
 
 The first build of a target downloads a prebuilt Skia binary for it, or builds Skia from source where no prebuilt binary matches. HarfBuzz is built from source with the C++ compiler. Allow time for the first build; later builds reuse both.
 
+### Graphite Metal ownership fix on macOS
+
+The published `skia-bindings` 0.153.3 binary leaks shader functions and descriptors for Metal pipelines made under Graphite. The FerroUI repository includes a patched copy (`external/rust-skia-bindings`) that fixes the leak on macOS. Applications using FerroUI as a submodule pick it up automatically via `sync-workspace.py`; applications built from crates.io can unpack the release's `skia-bindings-0.153.3-ferroui-<version>.tar.gz` archive and point `[patch.crates-io]` to it. Call `ferroui_skia::graphite_metal_ownership_fixed()` at run time (or in a test) to check whether the fix is active (`Some(true)` on a patched macOS build, `Some(false)` without it, `None` when not using Graphite on Metal).
+
 ## Text
 
-Glyphs are drawn with the platform's text rendering settings: ClearType contrast and gamma on Windows, greyscale antialiasing on high-density displays, and color emoji. Variable fonts are drawn at their instance and at the optical size of their text size.
+Glyphs are drawn with the platform's text rendering settings: ClearType contrast and gamma on Windows, greyscale antialiasing on high-density displays, and color emoji. Variable fonts are drawn at their instance and at the optical size of their text size. Each Skia typeface caches glyph ink bounds per size so pipelined recording threads avoid contending on Skia's global strike-cache lock.
 
-## Effects and 3D
+## Effects, 3D, and media frames
 
-Shader effects run as SkSL runtime effects on every Skia surface: the program is compiled once per device and checked against its parameters, and the content of the visual stays a GPU texture. 3D scenes draw with the shared 3D shader on Metal, OpenGL, and Vulkan. See [effects and materials]({{BASE}}/theming/effects/) and [3D]({{BASE}}/catalog/3d/).
+Shader effects run as SkSL runtime effects on every Skia surface: the program is compiled once per device and checked against its parameters, and the content of the visual stays a GPU texture. 3D scenes draw with the shared 3D shader on Metal, OpenGL, and Vulkan. On Linux with Vulkan, setting `FERROUI_VULKAN_DMA_BUF=1` enables zero-copy DMA-BUF import (including NV12 frames through Ganesh's YUVA pipeline) in 2D and on 3D meshes. See [effects and materials]({{BASE}}/theming/effects/) and [3D]({{BASE}}/catalog/3d/).
 
 ## Fast first frames
 
-A GPU pipeline must be compiled before it draws for the first time. FerroUI compiles pipelines on a thread pool as soon as the platform starts, requesting them from a record of the pipelines the framework draws with, and ships ahead-of-time compiled Metal shader libraries with the crate, so the first start on macOS does not wait for the shader compiler. In 0.6.0 this took the first paint of a sampled first start from 814 ms to 137 ms.
+A GPU pipeline must be compiled before it draws for the first time. FerroUI compiles pipelines on a thread pool as soon as the platform starts, requesting them from a record of the pipelines the framework draws with, and ships ahead-of-time compiled Metal shader libraries with `ferroui-skia` (77 libraries for Apple silicon), so the first start on macOS does not wait for the shader compiler. In 0.6.0 this took the first paint of a sampled first start from 814 ms to 137 ms.
+
+Applications can also precompile libraries for their own screens:
+
+1. Run your application with `FERROUI_METAL_LIBRARY_RECORD=<folder>` to record the Metal shader texts it compiles.
+2. Build a table from the recorded folder with `scripts/perf/metal-libraries.py`.
+3. Register the table at startup with `ferroui_skia::register_metal_libraries`.
+
+Set `FERROUI_METAL_LIBRARIES=off` to bypass precompiled libraries while diagnosing shader behavior.
 
 ## Frames
 
-The Skia backend skips the parts of a frame that did not change, records pipelined bands of a frame on worker threads, and adds bands when a frame needs them. On Vulkan it keeps up to two frames in flight without waiting for the GPU every frame.
+The Skia backend skips the parts of a frame that did not change, records pipelined bands of a frame on worker threads, and adapts the number of bands automatically when `SkiaOptions::frame_pipelining_bands` is left at its default (adding bands under heavy frames up to the machine's performance core count minus the UI and render threads, and returning them when frames become light again). On Vulkan it keeps up to two frames in flight without waiting for the GPU every frame.
 
 ## Public APIs
 

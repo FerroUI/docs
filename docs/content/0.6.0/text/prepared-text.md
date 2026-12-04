@@ -3,7 +3,17 @@ description: "Prepare a paragraph once and measure it at multiple widths using a
 title: Prepare and flow text
 ---
 
-The Pretext libraries provide application-facing prepared text and reusable text flow. Prepare content once, then measure or wrap it repeatedly rather than reconstructing every intermediate result for each layout pass.
+The Pretext libraries and `ferroui-base`'s `PreparedParagraph` provide application-facing prepared text and reusable text flow. Prepare content once, then measure or wrap it repeatedly rather than reconstructing every intermediate result for each layout pass.
+
+## Lightweight prepared paragraphs in `ferroui-base`
+
+When you only need to shape a paragraph once and measure or lay it out at different widths using FerroUI's built-in text formatter (without adding the Pretext crates), use `PreparedParagraph` from `ferroui_base::media::text_formatting`:
+
+- `PreparedParagraph` prepares the shaped runs once and computes `layout`, `lines`, `line_count`, `height`, and `natural_width` at any width, producing the same lines as a fresh `TextLayout`.
+- `PreparedParagraph::shared` caches prepared paragraphs per thread (up to 512 paragraphs / 1 MB of text, LRU-evicted) from their second use; applications that do not call it link none of the cache.
+- Lines compute ink bounds, extents, and overhangs lazily on first read and build platform glyph runs only when drawn, so measurement-only passes allocate no GPU glyph runs.
+
+## Multi-column and obstacle flow with Pretext
 
 
 ## Measure the same paragraph at two widths

@@ -61,7 +61,26 @@ A control that your application creates only from data, such as a type name read
 theme-roots = ["Calendar", "ColorPicker"]
 ```
 
-`$OUT_DIR/xaml/theme_roots.txt` lists what the build found, which is the quickest way to see why a control is or is not kept. For a comparison build, `theme-roots = "all"` keeps every unit, and `theme-trimming = false` turns trimming off.
+`$OUT_DIR/xaml/theme_roots.txt` lists what the build found across the library and every binary target (`[[bin]]`) of the package, and `$OUT_DIR/xaml/theme_parts_why.txt` explains why each kept unit was included (naming its first root and whether the match was exact or conservative). For a comparison build, `theme-roots = "all"` keeps every unit, and `theme-trimming = false` turns trimming off.
+
+When an application depends on a library crate that constructs a theme in markup, the application automatically widens that theme's parts table (`rt::wider_theme_parts`) to cover controls added by the application.
+
+### Close the document and asset export plan
+
+By default (`ExportPlan::all()`), a crate's build script registers every XAML document for runtime URI loading and embeds all matching assets. When your application loads only specific documents by URI (or none at all), use `Build::export_plan(ExportPlan::closed()...)` so unused factories and raw asset payloads are dropped at link time:
+
+```rust
+use ferroui_build::{Build, ExportPlan, TypeSystem};
+
+fn main() {
+    Build::from_env()
+        .type_system(TypeSystem::Model)
+        .export_plan(ExportPlan::closed().asset("Assets/logo.png"))
+        .run();
+}
+```
+
+Every build writes `$OUT_DIR/xaml/exports.txt` listing all documents and assets with their sizes and whether each is registered. Naming a missing document or asset in `ExportPlan::closed()` fails the build immediately.
 
 Typed resource keys (`keys::Name` of a theme crate) are read exactly, from the path, an import, or a macro. Importing `keys::*` or renaming the module hides which keys you use, and every capitalized name of the crate may then keep a key. Use text keys for keys that come from data, and list them as roots.
 

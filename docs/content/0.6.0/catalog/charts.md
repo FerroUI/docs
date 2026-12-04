@@ -32,6 +32,18 @@ The samples declare charts in XAML. A chart is a control like any other, so a de
 
 This markup defines presentation; populate or bind the series values using the sample's view model and the exact APIs in the selected version. An empty series is not a failure to render axes or data binding.
 
+## Chart families and LiveCharts2 features
+
+The LiveCharts2 port (`ferroui-livecharts` and `ferroui-controls-livecharts`) provides six chart controls: [CartesianChart]({{BASE}}/controls/reference/cartesianchart/), [PieChart]({{BASE}}/controls/reference/piechart/), [PolarChart]({{BASE}}/controls/reference/polarchart/), [GeoMap]({{BASE}}/controls/reference/geomap/), [SankeyChart]({{BASE}}/controls/reference/sankeychart/), and [TreemapChart]({{BASE}}/controls/reference/treemapchart/).
+
+Key capabilities available from 0.6.0:
+
+- **Gauges:** `GaugeGenerator::build_solid_gauge` and `GaugeGenerator::build_angular_gauge_sections` with `GaugeItem` build solid and angular gauges using the theme's gauge rules, with animated needles.
+- **Heat maps and heat legends:** `HeatSeries` supports custom SVG cell geometries (`GeometrySvg`), configurable `DataLabelsPosition` (`Middle`, `Top`, `Bottom`, `Left`, `Right`, `Start`, `End`), animated initial cell colors, and a gradient `HeatLegend` (`BadgePadding`, `BadgeWidth`, `Formatter`) on Cartesian charts and maps.
+- **Data label wrapping:** every series supports `DataLabelsMaxWidth` (default 170) so long data labels wrap cleanly onto multiple lines.
+- **Sankey and treemap models:** `SankeySeries::set_mapped_nodes`, `SankeySeries::set_mapped_links`, and `TreemapSeries::set_mapped_nodes` map custom application models (`LabelMapper`, `NodeColorMapper`, `LinkColorMapper`, `ValueMapper`, `ChildrenMapper`) with entrance and exit animations.
+- **Map tooltips:** `Chart::tooltip_formatter` (`GeoTooltipFormatter`) formats series lines inside a `GeoMap` tooltip; custom tooltips can also subscribe to `hover_changed`.
+
 ## Keep updates responsive
 
 Retain stable series identities when possible, notify collection/item changes through the appropriate data model, and deliver UI updates on the correct scheduler. Aggregate high-frequency telemetry before updating a complex chart.

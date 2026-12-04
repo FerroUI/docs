@@ -31,7 +31,7 @@ With the desktop crate:
 ferroui-desktop = { version = "=0.6.0", default-features = false, features = ["vello-gpu"] }
 ```
 
-`use_platform_detect` (and `launch` in `ferroui-view`) then installs Vello with HarfBuzz. The FerroUI samples build either way, for example `cargo run -p hello-world-hooks --no-default-features --features vello-gpu`.
+`use_platform_detect` (and `launch` in `ferroui-view`) then installs Vello with HarfBuzz. `ferroui-view` also exposes `desktop-platform` (desktop entry points without a default renderer) alongside `vello`, `vello-hybrid`, and `vello-gpu`, so declarative applications can switch renderers cleanly. The FerroUI samples build either way, for example `cargo run -p hello-world-hooks --no-default-features --features vello-gpu`.
 
 ## Browser applications without Skia
 
@@ -44,11 +44,18 @@ ferroui-browser = { version = "=0.6.0", default-features = false, features = ["v
 
 A module built with both renderers chooses at start with `BrowserPlatformOptions::renderer` (`BrowserRenderer::Skia` or `BrowserRenderer::Vello`). The media browser crates have the same `skia` and `vello` features. The GPU mode needs WebGPU, which the Emscripten target does not offer, so a browser build uses the hybrid and CPU modes.
 
-On WebGL2, Vello draws on the GPU what a user interface needs beyond paths: color matrix layers, lighting, blend modes and other two-source pixel operations, matrix convolution, luminance masks, shader effects, box shadows, 3D scenes, video and camera frames, and page transitions. For example, a lit scene with 12 lights takes 3.2 ms a frame in WebGL2 in headless Chrome against 135.6 ms in the CPU mode, and a box shadow scene draws its frames in a median 5.4 ms on the GPU against 17.2 ms on the CPU.
+On WebGL2, Vello draws on the GPU what a user interface needs beyond paths: color matrix layers, lighting (including scenes with more than 8 lights on the device), blend modes and other two-source pixel operations, matrix convolution, luminance masks, shader effects, box shadows, 3D scenes, video and camera frames, and page transitions (`DissolveTransitionEffect`, `MaskTransitionEffect`). For example, a lit scene with 12 lights takes 3.2 ms a frame in WebGL2 in headless Chrome against 135.6 ms in the CPU mode (and 13.1 ms on Vello GPU on Apple M1 against 237.9 ms on the CPU), and the `shadow_scene` box-shadow benchmark draws in a median 5.4 ms on WebGL2 against 17.2 ms on the CPU.
 
-## Text, fonts, and effects
+## Text, fonts, effects, and zero-copy media
 
-Text is shaped by HarfBuzz, as with Skia, and glyph metrics come from the base library's font tables, so layout is the same under either renderer. On the desktop, fonts come from the system through `fontique`; in the browser there are no system fonts, and the application registers its fonts, as it does with Skia. Custom shader effects provide WGSL for Vello beside SkSL for Skia; for WebGL2 the build translates it ahead of time. See [effects and materials]({{BASE}}/theming/effects/#write-your-own-effect).
+Text is shaped by HarfBuzz, as with Skia, and glyph metrics come from the base library's font tables, so layout is the same under either renderer. On the desktop, fonts come from the system through `fontique`; in the browser there are no system fonts, and the application registers its fonts, as it does with Skia.
+
+Custom shader effects provide WGSL for Vello beside SkSL for Skia. For WebGL2, generate GLSL ES 3.0 stages in your build script with `ferroui_build::write_shader_effect_stages` and attach them via `ShaderEffectDescription::with_glsl`, so the browser module carries no runtime shader translator. See [effects and materials]({{BASE}}/theming/effects/#write-your-own-effect).
+
+On desktop platforms, optional opt-in zero-copy media import routes feed hardware video and camera frames directly into Vello's GPU device without CPU readback:
+
+- **Linux (Vulkan DMA-BUF):** enable with `FERROUI_MEDIA_DMA_BUF=1` and `FERROUI_VELLO_DMA_BUF_IMPORT=1` (supports NV12 two-plane frames converted with BT.709 on the GPU).
+- **Windows (Direct3D 12 NT handles):** enable with `FERROUI_MEDIA_NT_HANDLE=1` and `FERROUI_VELLO_NT_HANDLE_IMPORT=1`.
 
 ## Before you ship with Vello
 

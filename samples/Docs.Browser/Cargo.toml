@@ -28,6 +28,14 @@ ferroui-controls-charts.workspace = true
 ferroui-controls-livecharts.workspace = true
 ferroui-controls-inking.workspace = true
 ferroui-controls-repeater.workspace = true
+ferroui-controls-flip-view.workspace = true
+ferroui-controls-icons.workspace = true
+ferroui-controls-items-view.workspace = true
+ferroui-controls-password-box.workspace = true
+ferroui-controls-split-menu.workspace = true
+ferroui-controls-teaching-tip.workspace = true
+ferroui-edit.workspace = true
+ferroui-media3d.workspace = true
 
 [target.'cfg(target_os = "emscripten")'.dependencies]
 # The workspace dependency has no default features from FerroUI 0.6.0: name the backend.

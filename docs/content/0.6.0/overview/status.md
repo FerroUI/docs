@@ -49,7 +49,7 @@ These parts are in the FerroUI repository and are not published to crates.io in 
 | [The C ABI]({{BASE}}/interop/c-abi/) (`ferroui-capi`) and its generated bindings | `src/FerroUI.CApi`, samples in `samples/CApi` |
 | [The docking library]({{BASE}}/catalog/dock/) (`ferrodock-*`) | `src/Dock`, sample in `samples/Dock` |
 | [The ribbon library]({{BASE}}/catalog/ribbon/) (FerroRibbon) | `components/FerroRibbon`, a workspace of its own |
-| The on-screen keyboard (FerroBoard) | `components/FerroBoard` |
+| [The on-screen keyboard]({{BASE}}/catalog/keyboard/) (FerroBoard) | `components/FerroBoard` |
 
 ## Areas with a narrower scope
 

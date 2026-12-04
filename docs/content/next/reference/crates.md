@@ -184,4 +184,4 @@ A crate linked here has an API reference in this documentation, extracted for th
 
 ## Built from the repository
 
-These parts are in the FerroUI repository and not published to crates.io: the C ABI (`ferroui-capi`, see [the C ABI]({{BASE}}/interop/c-abi/)), the docking library (`ferrodock-*`, see [docking]({{BASE}}/catalog/dock/)), the ribbon library (FerroRibbon, see [ribbon]({{BASE}}/catalog/ribbon/)), and the on-screen keyboard component (FerroBoard). See [status and support]({{BASE}}/overview/status/).
+These parts are in the FerroUI repository and not published to crates.io: the C ABI (`ferroui-capi`, see [the C ABI]({{BASE}}/interop/c-abi/)), the Osprey Native host (`ferroui-osprey-native`, see [custom controls & shipping]({{BASE}}/interop/custom-controls/)), the docking library (`ferrodock-*`, see [docking]({{BASE}}/catalog/dock/)), the ribbon library (FerroRibbon, see [ribbon]({{BASE}}/catalog/ribbon/)), and the on-screen keyboard component (FerroBoard, see [on-screen keyboard]({{BASE}}/catalog/keyboard/)). See [status and support]({{BASE}}/overview/status/).

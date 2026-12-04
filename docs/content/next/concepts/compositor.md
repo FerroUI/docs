@@ -27,6 +27,10 @@ impl VisualImpl for Meter {
 
 `Meter` and its `value` stand for your control and its property. The drawing context offers rectangles, ellipses, lines, geometry, formatted text, glyph runs, and images, with brushes, pens, transforms, clips, opacity masks, and layers (`push_transform`, `push_clip`, `push_opacity`). The drawing is recorded, not executed: `render` runs again only when the control is invalidated, so register the properties that change the drawing with `affects_render`.
 
+Custom visuals whose output does not depend on their own size can override `VisualImpl::resize_changes_drawing` to return `false` so resizing forwards the new size directly to the compositor without re-recording. Custom `Shape` subclasses can override `ShapeImpl::update_defining_geometry` and reuse `StreamGeometry::reopen` to update figures in place without reallocating the geometry object.
+
+After a large burst of layout or rendering work, emptied internal buffers shrink back to resting size at idle priority (`ferroui_base::utilities::ReleaseAtRest`) and ask the platform allocator to return free pages to the OS (`FERROUI_RELEASE_FREE_PAGES=0` disables allocator release).
+
 ## What the compositor does
 
 For every visual, the compositor keeps a composition visual with the visual's transform, opacity, clip, effect, and recorded drawing. When something changes, only the changed composition visuals are updated and committed in a batch. The render thread applies the batch, computes the region of the window that changed, and asks the backend to redraw only that region.

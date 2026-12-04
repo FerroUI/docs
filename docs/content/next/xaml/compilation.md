@@ -43,6 +43,15 @@ Add `ferroui-build` as a build dependency and use the complete `samples/HelloWor
 
 Generated Rust names the crates it calls directly. Depend on those crates explicitly rather than assuming a facade re-export will satisfy generated absolute paths.
 
+Additional build-script options available from 0.6.0:
+
+- **Compile-time declared properties:** `Build::compile_time_declared_properties(true)` resolves nested markup extensions and plain properties in compiled paths by declaration slot instead of runtime name search (off by default).
+- **Compact bytecode backend (opt-in):** `Build::xaml_backend` (or `FERROUI_XAML_BACKEND=theme-bytecode|bytecode`) encodes resolved markup operations as constant instruction streams with typed imports instead of expanded Rust statements (`native` remains the default).
+- **Packed theme rows:** compiled themes store deferred resource aliases and brush rows in compact packed tables with shared deferred captures by default, cutting theme initialization time dramatically while keeping checked decoding.
+- **Closed export plan:** `Build::export_plan(ExportPlan::closed()...)` restricts which documents are registered for URI loading and which assets are embedded; see [theme trimming]({{BASE}}/theming/trimming/#close-the-document-and-asset-export-plan).
+
+When inspecting compiler transform errors programmatically from `ferroui-markup-xaml-loader`, match `XamlError::transform_kind()` against `FerroTransformErrorKind` (replacing the deprecated `Xaml*TransformException` factory structs).
+
 ## Resource includes and document identity
 
 A document URI supplies context for relative assets and includes. A document loaded from an anonymous string cannot assume the same resource identity as a compiled application document. Keep assembly names, asset URIs, and namespace registration consistent.

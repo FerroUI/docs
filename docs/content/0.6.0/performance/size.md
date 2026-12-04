@@ -22,6 +22,10 @@ In 0.6.0, hello world in the `dist` profile is 15.92 MB on macOS (stripped), and
 | The `dist` profile: fat LTO, one code generation unit, stripped symbols | The executable to ship; see [build profiles]({{BASE}}/performance/build-profiles/) |
 | `panic = "abort"` | No unwind tables or landing pads; no production path of the framework relies on catching a panic |
 | [Theme trimming]({{BASE}}/theming/trimming/) | Only the units of a theme the application reaches; a Rust-only application turns it on with one build script line |
+| Closed export plan (`Build::export_plan(ExportPlan::closed()...)`) | Registers only the XAML documents loaded by URI and embeds only listed assets (`exports.txt`) |
+| Strip executable export trie on macOS/iOS (`ferroui_build::strip_executable_exports()`) | Applied automatically by `ferroui_build::Build` outside dev builds (`-Wl,-no_exported_symbols`); opt out with `executable-exports = true` under `[package.metadata.ferroui]` when plug-ins resolve host symbols |
+| Leave out embedded theme fonts when using system fonts | `ferroui-themes-material` with `default-features = false` omits the 474 kB embedded Roboto assets (`embedded-font-assets`) |
+| Keep `type-tables` off in declarative apps | `ferroui-view` does not enable `ferroui-base/type-tables` unless you enable its `xaml` feature, so string selectors do not pull in unused controls |
 | Depend only on the themes and libraries you use | A theme or library that is not named is not linked |
 | Leave developer tools and the run-time XAML loader out of the shipped build | They keep every unit of every theme and the tables of types |
 | `opt-level = "z"` for theme crates in `dist` | Compiled theme markup runs once at start-up and takes less space |

@@ -62,11 +62,11 @@ To replace the whole look, give the control a new control theme with `Theme="{St
 
 ## Visual states
 
-Templates react to state through pseudo-classes and nested styles. Controls ported from WinUI also drive the `VisualStateManager` states their WinUI templates declare, with storyboards and `VisualTransition`s, so the WinUI theme matches the original visual behavior.
+Templates react to state through pseudo-classes and nested styles. Controls ported from WinUI also drive the `VisualStateManager` states their WinUI templates declare, with `Storyboard`s and `VisualTransition`s, so the WinUI theme matches the original visual behavior.
 
 ## Transitions and animations
 
-`Transitions` animate a property from its old to its new value whenever it changes, for example a `DoubleTransition` on `Opacity` over 150 ms. Key-frame `Animation`s in styles run while their style applies, such as an indeterminate progress animation. Both run through the property system with animation priority. For effects that should run on the render thread, use [composition animations]({{BASE}}/concepts/compositor/#composition-animations).
+`Transitions` animate a property from its old to its new value whenever it changes, for example a `DoubleTransition` on `Opacity` over 150 ms. Key-frame `Animation`s in styles run while their style applies, such as an indeterminate progress animation. Both run through the property system with animation priority. For effects that should run on the render thread, use [composition animations]({{BASE}}/concepts/compositor/#composition-animations). See [animations, transitions, and visual states]({{BASE}}/theming/animations/) for transitions, key-frame animations, WinUI storyboards, connected animations, and composition animations.
 
 ## Container and screen queries
 
