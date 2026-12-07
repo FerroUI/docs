@@ -69,6 +69,15 @@ cargo run -p ferroui-progpu --features text-quality-example --example progpu_tex
 
 See the [ProGPU backend design record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/progpu-backend.md) in the FerroUI repository for detailed architecture, measurements, and step-by-step progress.
 
+## Startup & pipeline caching
+
+Both `ferroui-progpu` (C++) and `ferroui-progpu-rust` (pure Rust) share full startup optimization parity:
+
+- **Lazy pipeline compilation:** unused solid-box, stroke, text-clip, general text (`Text.wgsl`), and analytic vector (`Vector.wgsl`) pipelines are compiled on demand rather than during Frame-1 initialization.
+- **Persistent per-app pipeline records (`PGPR`) & Metal PSO archives:** observed pipeline keys are persisted asynchronously after Frames 2 and 16 to the per-app cache directory (`~/Library/Caches/<exe>/progpu/` on macOS, `%LOCALAPPDATA%/<exe>/progpu/` on Windows, `$XDG_CACHE_HOME/<exe>/progpu/` on Linux) alongside Apple `MTLBinaryArchive` PSO caches (`metal-pso/`), enabling worker-thread prewarming on warm launches. Unit tests remain hermetic unless `FERROUI_PROGPU_PIPELINE_CACHE` or `FERROUI_SHADER_CACHE_DIR` is set.
+- **Fast default fonts & lazy ASCII shaping:** common OS default font families are resolved directly without an eager full-disk `FontCatalog` scan, and per-face ASCII glyph tables populate lazily via `cmap`.
+- **Environment controls:** set `FERROUI_SHADER_CACHE=0` or `FERROUI_PROGPU_PIPELINE_CACHE=off` to measure cold pipeline builds, or `FERROUI_SHADER_CACHE_DIR=<dir>` to relocate caches. See [Measure performance & size]({{BASE}}/performance/measure/#startup-optimization-across-platforms-and-rendering-backends).
+
 ## Public APIs
 
 - [Choose a renderer]({{BASE}}/rendering/overview/) — compare Skia, Vello, ProGPU, Quartz, and Direct2D.

@@ -75,6 +75,38 @@ The FerroUI repository includes focused attribution tools for executables, WebAs
 - **Browser module attribution:** `scripts/browser/wasm-size-report.py` breaks a WebAssembly module down by crate, generic family, and largest functions (also available in CI via `size-report: true` on `.github/workflows/app.yml`).
 - **Unchanged drawings counter:** running with `perf-counters` and `FERROUI_UNCHANGED_DRAWINGS=1` reports how many drawings replayed per frame have remained unchanged and their share of operations and replay time.
 
+## Startup optimization across platforms and rendering backends
+
+FerroUI minimizes cold and warm time-to-first-frame across all rendering backends (`Skia`, `ProGPU C++`, `ProGPU Rust`, `Quartz Metal`, `Vello GPU`, `Vulkan`, and `OpenGL/EGL`) and hosts (`macOS`, `iOS`, `Win32`, `X11`, `Wayland`, `Android`, and `LinuxFB`):
+
+| Area | Built-in optimization |
+| --- | --- |
+| **Apple Metal PSO cache (`FerroUI.Metal`)** | Per-app, per-renderer persistent `MTLBinaryArchive` (`~/Library/Caches/<exe>/metal-pso/pso-<renderer>-<registryID>-<osHash>.metallib`) plus AOT `.fmz` shader library interception for both sync and async Metal library compilation. |
+| **ProGPU C++ & Rust parity** | Fine-grained lazy shader/pipeline compilation (unused fast, text, and vector pipelines are deferred past Frame 1), bypass of `wgpu-hal`'s Metal ICB startup probe, multi-candidate default font lookup without full-disk font catalog scans, lazy per-character ASCII `cmap` shaper tables, Frame-1 `LoadOp::Clear`, and default per-app persistent `PGPR` pipeline records (`~/Library/Caches/<exe>/progpu/`) with async Frame-2/Frame-16 persistence. |
+| **Skia & Graphite** | Lazy `FontManagerImpl` with cached OS default family, Graphite effect pipeline prewarming moved off the live Frame-2 canvas into a background recorder, `skip_gl_error_checks` in release, and `GL_DEPTH24_STENCIL8` first-choice desktop FBO probing. |
+| **Quartz Metal & Vello GPU** | Lazy compilation of 8/11 Quartz Metal pipelines and deferred 4096-slot command queue creation; Vello fast-path default font lookup bypassing `fontique` system disk scans, Metal ICB probe bypass, PSO archive hooks, and automatic GPU overflow-chunk splitting for mega-scenes. |
+| **Core framework & platform hosts** | Lazy `SystemFontCollection` and `GlyphTypeface` table parsing, cross-platform `Compositor::prepare_render_interface()`, batched `Host::Panel` child insertion (`add_range`/`insert_range`), Metal/CGL/Vulkan device reuse, lazy X11 `XCreateFontSet`, single-config `eglChooseConfig` fast path, and Win32/iOS first-frame guard skips. |
+
+### Startup & shader cache environment controls
+
+- `FERROUI_RENDERER`: select the runtime backend when multiple backends are compiled in (`skia`, `progpu`, `progpu-rust`, `quartz-metal`, `vello-gpu`).
+- `FERROUI_SHADER_CACHE=0` (or `off`): disable persistent disk PSO and ProGPU `PGPR` caching for cold-start profiling.
+- `FERROUI_SHADER_CACHE_DIR=<dir>`: redirect Metal PSO archives and ProGPU pipeline caches to a custom directory.
+- `FERROUI_PROGPU_PIPELINE_CACHE=<path|off>`: override or disable the ProGPU `PGPR` pipeline record path.
+
+### Validating startup with the Cranpose comparison harness
+
+From a FerroUI checkout on macOS, build and compare all five backends across cold (`first`) and warm (`second`) launches:
+
+```sh
+python3 benchmarks/comparison/compare.py build local --progpu --progpu-rust --quartz-metal --vello-gpu
+python3 benchmarks/comparison/compare.py run --sides local \
+  --compare-backends skia,progpu,progpu-rust,quartz-metal,vello-gpu \
+  --scenario gauntlet:12 --scenario wall:9 --scenario patchwork:17 --run 3 --rounds 1
+```
+
+See the FerroUI repository's [desktop performance record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/desktop-performance.md) (§9.108) for measured before/after startup latency, frame rate, and visual parity numbers across every backend.
+
 Record the framework revision, target, profile, features, hardware, and workload. A change that helps one renderer or platform needs verification on the others you support. Keep benchmark results beside the reproduction rather than treating a framework-wide headline as your application's result.
 
 ## Public APIs and controls

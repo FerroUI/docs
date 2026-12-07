@@ -70,3 +70,8 @@ Compare the pictures and frame times of your heaviest screens with Skia on your 
 - [`ferroui-vello`]({{BASE}}/api/ferroui-vello/) — `VelloApplicationExtensions::use_vello`, `VelloOptions`, `VelloRenderingMode`.
 - [`BrowserPlatformOptions`]({{BASE}}/api/ferroui-browser/struct-browserplatformoptions/) — the browser renderer.
 - [Choose a renderer]({{BASE}}/rendering/overview/).
+
+## Startup & large-scene resilience
+
+- **Fast-path font resolution & Metal PSO caching:** `ferroui-vello` resolves common OS default font families directly before falling back to a full `fontique` system disk scan, bypasses `wgpu-hal`'s Metal ICB startup probe, skips unused OpenGL window creation when GPU initialization succeeds, and installs `ferroui-metal` persistent PSO archive hooks.
+- **Automatic GPU overflow chunking:** scenes whose path/draw/segment counts exceed `vello_encoding`'s fixed GPU bump-allocator limits (such as high-tier `patchwork` benchmarks) are automatically split into `overflow_chunks` and composited sequentially on the GPU via a scratch texture, preventing blank-frame bailouts while keeping zero overhead on normal frames. See [Measure performance & size]({{BASE}}/performance/measure/#startup-optimization-across-platforms-and-rendering-backends).
