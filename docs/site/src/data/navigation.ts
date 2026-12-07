@@ -281,9 +281,28 @@ const sharedTopics: TopicGroup[] = [
 
 // Releases keep only the pages that apply to them; `next` adds guides for features landed on main
 // toward 0.7.0 (ProGPU and C ABI host-driven embedding).
+// The memory and resource lifetimes section, documented for `next` only.
+const memoryTopics: TopicGroup = {
+  id: 'memory',
+  pillar: 'foundations',
+  title: 'Memory & resource lifetimes',
+  description: 'How controls, images, GPU textures, subscriptions, and platform resources are owned and released, and how to keep memory bounded.',
+  items: [
+    ['Overview', 'memory/overview'],
+    ['Ownership of controls & objects', 'memory/ownership'],
+    ['Images & bitmaps', 'memory/images'],
+    ['Events, bindings & subscriptions', 'memory/subscriptions'],
+    ['Lists & navigation', 'memory/lists-and-navigation'],
+    ['GPU memory & text caches', 'memory/gpu-and-text'],
+    ['Media, web views & platform', 'memory/media-and-platform'],
+    ['Diagnose leaks & growth', 'memory/diagnostics'],
+    ['Coming from .NET', 'memory/from-dotnet'],
+  ],
+};
+
 export function topicsFor(version: string): TopicGroup[] {
   if (version !== 'next') return sharedTopics;
-  return sharedTopics.map((group) => {
+  return sharedTopics.flatMap((group) => (group.id === 'concepts' ? [group, memoryTopics] : [group])).map((group) => {
     if (group.id === 'rendering') {
       return {
         ...group,
@@ -311,7 +330,7 @@ export function topicsFor(version: string): TopicGroup[] {
 
 export const primaryNav: Array<{ label: string; slug: string; match: string[] }> = [
   { label: 'Get started', slug: 'start/first-application', match: ['start', 'overview'] },
-  { label: 'Guides', slug: 'topics', match: ['topics', 'concepts', 'declarative', 'xaml', 'guides', 'reactive', 'theming', 'text', 'behaviors', 'localization', 'accessibility', 'tools', 'performance', 'releases', 'reference'] },
+  { label: 'Guides', slug: 'topics', match: ['topics', 'concepts', 'memory', 'declarative', 'xaml', 'guides', 'reactive', 'theming', 'text', 'behaviors', 'localization', 'accessibility', 'tools', 'performance', 'releases', 'reference'] },
   { label: 'Controls', slug: 'controls', match: ['controls', 'catalog'] },
   { label: 'Rendering', slug: 'rendering/overview', match: ['rendering', 'platforms'] },
   { label: 'Interop', slug: 'interop/c-abi', match: ['interop'] },
