@@ -3,7 +3,7 @@ title: "Hot reload"
 description: "Change a running application without restarting it: rsx! literals, XAML documents through reload sessions, and Rust functions through hot patching."
 ---
 
-FerroUI applies three kinds of edits to a running application, each with its own mechanism. All of them are development tools: they are opt-in features, are linked only into development builds, and run with an unwinding profile such as `dev` or `fast-release`.
+FerroUI applies three kinds of edits to a running application, each with its own mechanism. All of them are development tools: they are opt-in features, are linked only into development builds (`cfg(debug_assertions)`), and run with an unwinding profile such as `dev`, `fast-dev`, or `fast-release` (with `debug-assertions` kept enabled).
 
 | You edit | Mechanism | Crate or feature |
 | --- | --- | --- |

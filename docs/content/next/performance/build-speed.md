@@ -5,27 +5,36 @@ description: "Keep Cargo rebuilds fast while developing FerroUI apps: compiler c
 
 FerroUI builds with stock Cargo and `rustc`, so standard Rust compilation hygiene pays off immediately—especially in workspaces that include large graphics crates or XAML build scripts.
 
-## 1. Keep debug info lean in development
+## 1. Use hybrid development (`fast-dev`) and keep dependency debug info lean
 
-Full DWARF/PDB debug symbols dominate link time and disk I/O during UI iteration. Setting `debug = 0` (or `debug = "line-tables-only"`) in your development profile dramatically speeds up linking while keeping panic backtraces readable:
+Full DWARF/PDB debug symbols and incremental caches on dependencies dominate link time and disk usage during UI iteration. FerroUI's `fast-dev` profile compiles external dependencies (FerroUI crates and crates.io libraries) with `dist`'s per-crate optimization levels (`3`, themes `"z"`), `debug = false`, `overflow-checks = false`, and `incremental = false`, while keeping your application crate unoptimized, incremental, and fully debuggable—with `debug-assertions` kept on so hot reload, the inspector, and trimmed-theme diagnostics keep working:
 
 ```toml
-[profile.dev]
-debug = 0
-```
+[profile.fast-dev]
+inherits = "dev"
 
-Or pass it per command via environment variable:
+[profile.fast-dev.package."*"]
+opt-level = 3
+debug = false
+overflow-checks = false
+incremental = false
+
+[profile.fast-dev.package.ferroui-themes-winui]
+opt-level = "z"
+```
 
 ```sh
-CARGO_PROFILE_DEV_DEBUG=0 cargo run
+cargo run --profile fast-dev
+cargo test --profile fast-dev
 ```
 
-For dependencies that rarely change, compiling them with optimization while keeping your app crate fast to rebuild also improves runtime FPS during debug sessions:
+In a measured external FerroUI consumer app, `fast-dev` cut incremental app edits from **10.25 s** (`dev`) to **3.06 s** (3.3× faster), reduced `target/` from **13.54 GB** to **1.41 GB**, and matched `dist` theme startup speed (**2.36 ms** vs **25.68 ms**). Because `incremental = false` applies only to dependencies, `sccache` can also cache submodule path dependencies while your app stays incremental.
 
-```toml
-[profile.dev.package."*"]
-opt-level = 1
-```
+- **For plain `cargo run` / IDE defaults:** replace `fast-dev` with `dev` in the `package` sections above (or include `../FerroUI/.cargo/fast-dev.toml` in a submodule app's `.cargo/config.toml`).
+- **For fast cold builds (for example short-lived CI):** omit `opt-level` and strip only debug info and incremental caches on dependencies (`debug = false`, `incremental = false`), which cut cold builds by 21.7% and `target/` by 84.7%.
+- **For one-off debug-symbol stripping everywhere:** pass `CARGO_PROFILE_DEV_DEBUG=0 cargo run`.
+
+See [Build profiles]({{BASE}}/performance/build-profiles/#hybrid-development-fast-dev-optimized-dependencies-with-debug-app-code) for full benchmarks, Cargo limits, and per-crate debugger overrides.
 
 ## 2. Optimize XAML & theme scanners (`build-tools.toml`)
 
