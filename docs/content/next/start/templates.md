@@ -67,8 +67,9 @@ cargo generate --git https://github.com/FerroUI/templates cross-platform --name 
 From a generated single-crate project:
 
 ```sh
-cargo run                         # develop
-cargo test                        # run the tests
+cargo run                         # develop (unoptimized everywhere)
+cargo run --profile fast-dev      # develop (optimized deps, full-debug app)
+cargo test --profile fast-dev     # run the tests with optimized deps
 cargo run --profile fast-release  # try optimized code locally
 cargo build --profile dist        # build what you ship
 ```
