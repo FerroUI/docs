@@ -69,7 +69,9 @@ Shipped profiles abort instead of unwinding, and an application that compiles it
 
 The FerroUI repository includes focused attribution tools for executables, WebAssembly modules, and frames:
 
-- **Generic instantiation breakdown:** `scripts/generic_instances.py` attributes code size by generic function family from a link map or unstripped binary.
+- **Generic instantiation breakdown:** `scripts/generic_instances.py` attributes code size by generic function family from a link map or unstripped binary, and `scripts/symsize.py` attributes symbols by crate and section.
+- **Whole-program LLVM IR root analysis:** `scripts/irpaths.py` traces why a symbol is kept alive from `main` in a fat-LTO `.ll` module, and `scripts/ircut.py` predicts exact byte savings from cutting a root or edge before changing code.
+- **LLVM LTO generic merging & OOP root trimmer:** `scripts/ferroui-llvm-trim.py` runs `tools/ferroui-llvm-pass` (`ferroui-oop-trim` + `ferroui-merge-similar`) inside a stable-Rust fat-LTO build; see [Binary size]({{BASE}}/performance/size/#compiler-and-toolchain-oop-trimming).
 - **Browser module attribution:** `scripts/browser/wasm-size-report.py` breaks a WebAssembly module down by crate, generic family, and largest functions (also available in CI via `size-report: true` on `.github/workflows/app.yml`).
 - **Unchanged drawings counter:** running with `perf-counters` and `FERROUI_UNCHANGED_DRAWINGS=1` reports how many drawings replayed per frame have remained unchanged and their share of operations and replay time.
 

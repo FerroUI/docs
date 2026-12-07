@@ -63,8 +63,11 @@ Abort on panic requires FerroUI 0.5.0 or later, the first release in which no pr
 | `panic = "abort"` | Removes unwind tables and landing pads: hello world was about a fifth smaller | A panic ends the process |
 | `strip = "symbols"` | Removes the symbol table, a sixth to a quarter of a macOS or Linux executable. Windows keeps symbols in the PDB, so this changes nothing there | Panic backtraces show addresses instead of names |
 | `opt-level = "z"` on theme crates | Compiled theme markup runs once, at startup, and takes less space | Startup cost within measurement noise in FerroUI's samples |
+| `-C llvm-args=-enable-machine-outliner=always` (ARM64) | Deduplicates repeated machine-code sequences in `dist`: -19.5 % smaller stripped macOS ARM64 `hello-world` (-24.6 % `__text`) with neutral startup and lower peak RSS | ARM64 targets only; slightly longer codegen time |
+| `--cfg ferroui_no_reflection` (compiled-only / `ferroui-view` apps) | Strips `TypeInfo::markup`, `handle_registration`, and unused reflection hooks at compile time (-8.0 % alone; -25.2 % with Machine Outliner) | Disables runtime string reflection (`TypeInfo::markup()` returns `None`) |
+| `scripts/ferroui-llvm-trim.py` (`tools/ferroui-llvm-pass`) | Whole-program LLVM LTO constant-parameterized generic merging and dead OOP root trimming on stable Rust (up to -30.0 % file / -35.1 % `__text` with Machine Outliner) | Requires LLVM `opt` / `llc` (LLVM 18–22+) and a one-time CMake build of `libferroui_size_pass` |
 
-Your application's numbers will differ. Measure it as described below.
+Your application's numbers will differ. Measure it as described below. See [Binary size]({{BASE}}/performance/size/#compiler-and-toolchain-oop-trimming) for full commands and measurements.
 
 ## Decide how panics should behave
 

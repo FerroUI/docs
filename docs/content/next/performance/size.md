@@ -51,6 +51,64 @@ A browser module is downloaded and compiled by every visitor, so its size matter
 - **External site assets:** A crate's build can leave large assets out of the module as files of the site, with an asset list that says `"loader": true`: the loader fetches them while the module downloads and registers them before the application starts. `ferroui-fonts-inter` does this for its faces with the feature `separate-assets`, and Thin and Light are the default feature `all-weights`, which an application that does not use them turns off.
 - **Brotli packaging for static hosts:** `scripts/build-browser.sh --brotli` (or `browser-brotli: true` in `.github/workflows/app.yml`) packages `.wasm.br` with streaming decode (`ferroui-browser-brotli` fallback) and Cache Storage caching for repeat visits, cutting wire transfer by about a third on gzip-only hosts such as GitHub Pages. See [browser hosting]({{BASE}}/platforms/browser/#size-startup-and-brotli-packaging).
 - **Profiles & deduplication:** The `browser-unwind` profile builds a module that links code which throws exceptions. Compact XML namespace tables and `ferroui-base` generic deduplication further reduce generated code size.
+- **Compiler-driven OOP generics & roots trimming:** Default builds collapse `Ref<T>` / `ElementRef<T>` / `WeakRef<T>` property storage onto `#[repr(transparent)]` `StoredRef` / `StoredWeakRef` with zero-cost trusted reads, eliminate `DirectProperty<TOwner, T>` per-owner vtables, constant-fold `both_not_a_number<T>` via `TypeId`, outline cold first-use registration (`ferro_routed_event!`, `ValueTypes`), and defer `ferroui-dialogs` file-chooser metadata. Pure compiled-markup / declarative apps can add `--cfg ferroui_no_reflection`, ARM64 `dist` builds can add `-C llvm-args=-enable-machine-outliner=always`, and LTO builds can run `tools/ferroui-llvm-pass` via `scripts/ferroui-llvm-trim.py` (up to **-30.0 %** stripped binary size and **-35.1 %** `__text`).
+:::
+
+## Compiler and toolchain OOP trimming
+
+:::note[New since 0.6.0]
+After fat LTO (`MergeFunctions`, `GlobalDCE`) and bounded reflection, two OOP costs dominate the remaining machine code of an executable: structurally identical generic monomorphizations differing only in 1–8 constant operands (`TypeId` `i128`s, `&'static TypeInfo`, statics) and unreachable runtime reflection roots (`TypeInfo::markup`, `MarkupTyped::MARKUP`, `ValueTypes::register_object`).
+
+FerroUI addresses both through compiler and toolchain features rather than manual boilerplate:
+
+1. **Default framework optimizations (on automatically in `dist`):**
+   - **Zero-cost trusted handle storage collapse (`StyledValue`):** `Ref<T>` shares storage via `StoredRef` and `ElementRef<T>` / `WeakRef<T>` share `StoredWeakRef` (`#[repr(transparent)]`), using `#[doc(hidden)] unsafe fn from_storage_trusted` / `with_storage_trusted` inside the property store for zero extra read instructions while keeping public `from_storage()` safe.
+   - **`DirectProperty<TOwner, T>` vtable elimination:** replaces per-`(TOwner, T)` trait-object vtables and `OnceCell`s with typed `unsafe fn(&FerroObject)` getter/setter function pointers validated by one shared `check_owner` helper (`DirectPropertyBase as PropertyRoutes` IR functions cut by 56.5 %).
+   - **Compile-time `TypeId` folding & cold first-use outlining:** `both_not_a_number<T>` folds to `false` at compile time for non-float types; `ferro_routed_event!` and `ValueTypes::with_registry` outline their cold initialization paths (`#[cold] #[inline(never)]`).
+   - **Lazy optional dialog metadata:** `ferroui-dialogs` registers file-chooser metadata only under `ValueTypes::TYPE_TABLES` or when `ManagedFileChooser` is constructed.
+2. **Opt-in compiled-only reflection stripping (`--cfg ferroui_no_reflection`):**
+   - Mirrors `--cfg ferroui_bounded_reflection` in `ferroui-base`: omits `TypeInfo::markup`, `TypeInfo::handle_registration`, `MarkupType::register_used`, and `ValueTypes::register_used` at compile time for pure compiled-markup or `ferroui-view` applications that do not use runtime string reflection (-8.0 % stripped binary size on `hello-world`, pure stable Rust).
+3. **LLVM Machine Outliner on ARM64 (`-C llvm-args=-enable-machine-outliner=always`):**
+   - Built into stable `rustc` with zero plugins. Cuts stripped `hello-world` by **-19.5 %** (-24.6 % `__text`) on its own, or **-25.2 %** (-29.0 % `__text`) combined with `--cfg ferroui_no_reflection`, with neutral startup time and lower peak RSS.
+4. **LLVM New Pass Manager LTO plugin (`tools/ferroui-llvm-pass` + `scripts/ferroui-llvm-trim.py`):**
+   - `ferroui-merge-similar` factors 1–8 differing constant operands (and optionally identical-ABI callees in a second stage) across structurally identical functions into shared `internal fastcc` cores with tail-call thunks.
+   - `ferroui-oop-trim` nulls unreachable `TypeInfo::markup` / `handle_registration` / dead `PropertyRoutes::route_unregister` slots before `GlobalDCE`.
+   - `scripts/ferroui-llvm-trim.py` runs the plugin on **stable Rust** via a fat-LTO linker wrapper (no `-Z llvm-plugins` ABI lock). Combined with `--cfg ferroui_no_reflection` and the Machine Outliner, it reduces macOS ARM64 `hello-world` (`quartz`, stripped) from `9.67 MB` to **`6.77 MB` (-30.0 % file, -35.1 % `__text`)** with 2.22 MB lower peak RSS.
+
+### Measured configurations (`hello-world`, macOS ARM64 `quartz`, stripped fat LTO)
+
+| Configuration | File size | Delta vs baseline | `__text` | Max RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline (`main` `f5866a722`, `dist`) | 9.67 MB | — | 7.67 MB | — |
+| Default `dist` (Rust OOP optimizations) | 9.59 MB | -0.9 % | 7.59 MB | 92.32 MB |
+| + LLVM plugin (`auto`, 0 new indirect calls) | 9.16 MB | -5.3 % | 7.15 MB | 102.30 MB |
+| + LLVM plugin (`2-stage auto`) | 9.06 MB | -6.3 % | 7.06 MB | 97.85 MB |
+| + `--cfg ferroui_no_reflection` (stable Rust, no plugin) | 8.90 MB | -8.0 % | 7.10 MB | 97.55 MB |
+| + Machine Outliner (stable Rust, no plugin) | 7.79 MB | -19.5 % | 5.79 MB | 91.16 MB |
+| + `--cfg ferroui_no_reflection` + Machine Outliner (stable Rust) | 7.23 MB | -25.2 % | 5.44 MB | 90.72 MB |
+| + LLVM plugin (`2-stage` + `force` OOP trim + Outliner, no cfg) | 6.87 MB | -29.0 % | 5.03 MB | 96.01 MB |
+| + `--cfg ferroui_no_reflection` + LLVM plugin (`2-stage` + Outliner) | **6.77 MB** | **-30.0 %** | **4.98 MB** | **90.10 MB** |
+
+### Shipping commands (pure stable Rust and LLVM plugin)
+
+```sh
+# Pure stable Rust, full compatibility (ARM64)
+RUSTFLAGS="-C llvm-args=-enable-machine-outliner=always" cargo build --profile dist
+
+# Pure stable Rust, compiled-only / ferroui-view apps (ARM64)
+RUSTFLAGS="--cfg ferroui_no_reflection -C llvm-args=-enable-machine-outliner=always" \
+  cargo build --profile dist
+
+# With the LLVM LTO pass plugin (built once from FerroUI/tools/ferroui-llvm-pass)
+cmake -S FerroUI/tools/ferroui-llvm-pass -B target/ferroui-llvm-pass \
+  -DLLVM_DIR="$(brew --prefix llvm)/lib/cmake/llvm" -DCMAKE_BUILD_TYPE=Release
+cmake --build target/ferroui-llvm-pass -j
+python3 FerroUI/scripts/ferroui-llvm-trim.py \
+  --plugin target/ferroui-llvm-pass/libferroui_size_pass.dylib \
+  --two-stage --oop-trim=auto --machine-outliner \
+  --extra-rustc=-C --extra-rustc=strip=symbols \
+  -- --profile dist --bin my-app
+```
 :::
 
 ## Size rules for libraries
@@ -63,10 +121,12 @@ The FerroUI repository holds its crates and components to hard rules for binary 
 3. Do not require a global framework feature (`type-tables`, `full-themes`) for a library's bindings or behavior; register the library's own metadata instead.
 4. Put heavy optional capabilities behind a feature, and do not enable system or native features on `wasm32`.
 5. Do not add a second version of a crate to the browser or desktop graph without recording why.
-6. Give a generic function instantiated per call site a non-generic core.
-7. Do not build per-type descriptors with code instantiated per type when the entries are shared; keep no single function above about 50 kB in the size report.
+6. Give a generic function instantiated per call site a non-generic core, and outline cold first-use registration (`#[cold] #[inline(never)]`) so hot accessors do not duplicate setup code.
+7. Do not build per-type descriptors or per-owner accessors with monomorphized vtables when typed function pointers or `#[repr(transparent)]` shared storage (such as `StoredRef`/`StoredWeakRef`) apply; keep no single function above about 50 kB in the size report.
 8. State the reason next to each per-package `opt-level` of the `browser` and `dist` profiles.
-9. Record the size before and after in every change that affects it.
+9. Record the size before and after in every change that affects it, and verify start-up and runtime performance do not regress.
+10. Keep rarely used members out of start-up platform vtables; expose them through extension traits and lazy tables.
+11. **Document and propagate every optimization:** whenever a binary-size, startup, or compiler/toolchain optimization is added to FerroUI, update `docs/binary-size.md`, `CONTRIBUTING.md`, and `docs/apps.md` in `wieslawsoltes/FerroUI`, update the official guides in `FerroUI/docs` (`performance/size.md`, `performance/build-profiles.md`, `performance/measure.md`), and update `FerroUI/templates` so new applications inherit the technique and defaults.
 :::
 
 ## Public APIs and records

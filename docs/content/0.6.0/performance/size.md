@@ -31,6 +31,7 @@ In 0.6.0, hello world in the `dist` profile is 15.92 MB on macOS (stripped), and
 | `opt-level = "z"` for theme crates in `dist` | Compiled theme markup runs once at start-up and takes less space |
 | [Vello]({{BASE}}/rendering/vello/), [Quartz]({{BASE}}/rendering/quartz/), or [Direct2D]({{BASE}}/rendering/direct2d/) | No Skia: on Windows, HelloWorld with Direct2D is 31.98 % smaller than with Skia |
 | `opt-level = "s"` for the whole program | About 15 % smaller, for about 19 % more processor time in layout and rendering; not set by default |
+| `-C llvm-args=-enable-machine-outliner=always` (ARM64 `dist`) | Deduplicates repeated machine-code sequences on ARM64 targets (macOS Apple Silicon, iOS, Android ARM64, Linux ARM64): up to ~19.5 % smaller stripped executable with neutral startup and lower peak RSS |
 
 Measure the build you ship, not a debug build:
 
