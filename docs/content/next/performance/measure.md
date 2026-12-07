@@ -82,3 +82,4 @@ Record the framework revision, target, profile, features, hardware, and workload
 - [`JoinHandle`]({{BASE}}/api/ferroui-system/task/struct-joinhandle/) — asynchronous work and completion.
 - [ListBox]({{BASE}}/controls/reference/listbox/) and [TreeDataGrid]({{BASE}}/controls/reference/treedatagrid/) — collection presentation.
 - [Developer tools]({{BASE}}/tools/devtools/) and [browser hosting]({{BASE}}/platforms/browser/).
+- [Memory and resource lifetimes]({{BASE}}/memory/overview/) — who owns memory, the bounded caches, and [how to find a leak]({{BASE}}/memory/diagnostics/).

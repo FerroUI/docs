@@ -88,3 +88,4 @@ On the desktop, frames are drawn on a render thread that the framework owns. The
 - [`DispatcherPriority`]({{BASE}}/api/ferroui-base/threading/struct-dispatcherpriority/) — job priorities.
 - [`JoinHandle`]({{BASE}}/api/ferroui-system/task/struct-joinhandle/) — the outcome of a future.
 - [`DispatcherTimer`]({{BASE}}/api/ferroui-base/threading/struct-dispatchertimer/) — timers on the UI thread.
+- [Memory and resource lifetimes]({{BASE}}/memory/overview/) — where resources are created and released.

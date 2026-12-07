@@ -59,4 +59,4 @@ The cleanup runs when the component is removed, so the observation ends with the
 
 Open and close the view twice, then change the source. An active view should update once; a detached view should not update. If a callback never fires, check whether the guard was dropped at the end of setup. If it fires twice, check whether the prior activation released its observer.
 
-See the [`Subscription` API]({{BASE}}/api/ferroui-system/struct-subscription/), [reactive API]({{BASE}}/api/ferroui-reactive/), [`on_cleanup`]({{BASE}}/api/ferroui-view/reactive/function-on_cleanup/), and [MVVM activation guide]({{BASE}}/guides/mvvm/).
+See the [`Subscription` API]({{BASE}}/api/ferroui-system/struct-subscription/), [reactive API]({{BASE}}/api/ferroui-reactive/), [`on_cleanup`]({{BASE}}/api/ferroui-view/reactive/function-on_cleanup/), and [MVVM activation guide]({{BASE}}/guides/mvvm/). [Events, bindings, and subscriptions]({{BASE}}/memory/subscriptions/) explains who owns each kind of handler and subscription.
