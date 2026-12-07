@@ -5,6 +5,17 @@ description: "How an image is loaded, decoded, uploaded to the GPU, displayed, a
 
 An image in FerroUI is a value with owners, like any other. The decoded pixels and the platform bitmap are released when the last owner drops its reference, and the GPU texture made from them is released by the renderer once no frame draws it. This page follows an image through its life and then applies the rules to each way an application obtains one.
 
+## In short
+
+- An `Image` control owns its `Source`, an `Rc<dyn IImage>`. When the page that contains the control is dropped, or the source is replaced or cleared, the control's reference goes away.
+- A `Bitmap` releases its decoded pixels and its platform bitmap when its last reference is dropped. No `Dispose` call is needed; `Bitmap::dispose` exists only to let go of a reference early.
+- The renderer keeps a reference while a recorded frame still draws the bitmap, and the GPU texture made from it is freed by the backend's own cache policy once nothing draws it.
+- Decode to the size you display with `Bitmap::decode_to_width` or `decode_to_height`: a full-resolution photo shown as a thumbnail otherwise costs its full size in memory and on the GPU.
+- FerroUI has no built-in HTTP image loader and no shared cache of decoded images. Download the bytes in your own code, decode them on the UI thread, and keep a cache only when you want one, with a limit you choose.
+- A page that is navigated away from is dropped unless its `NavigationCacheMode` asks the `Frame` to keep it, so the image goes with it.
+
+The sections below cover each step and each scenario in detail.
+
 ## The types
 
 | Type | Module | What it is |
