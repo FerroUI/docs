@@ -11,19 +11,6 @@ This section explains that model and applies it to each kind of resource.
 
 Every object of the framework is reference counted. A control is held by a [`Ref<T>`]({{BASE}}/api/ferroui-base/struct-ref/), a bitmap by an `Rc<dyn IImage>`, a view model by an `Rc`; cloning such a handle adds an owner, and dropping it removes one. When the count reaches zero, Rust runs the value's `Drop`, which releases what it holds: child controls, decoded pixels, the platform bitmap, a native window, a timer. Trees hold their children strongly and their parents weakly, bindings hold their sources weakly, and the GPU copy of an image is released by the renderer once no frame draws it. A value stays alive only while something you can name still owns it.
 
-## The short answer for images
-
-A developer who shows one downloaded image per page of a catalog asks how image disposal works. In FerroUI:
-
-- An `Image` control owns its `Source`, an `Rc<dyn IImage>`. When the page that contains the control is dropped, or the source is replaced or cleared, the control's reference goes away.
-- A `Bitmap` releases its decoded pixels and its platform bitmap when its last reference is dropped. No `Dispose` call is needed; `Bitmap::dispose` exists only to let go of a reference early.
-- The renderer keeps a reference while a recorded frame still draws the bitmap, and the GPU texture made from it is freed by the backend's own cache policy once nothing draws it.
-- Decode to the size you display with `Bitmap::decode_to_width` or `decode_to_height`: a full-resolution photo shown as a thumbnail otherwise costs its full size in memory and on the GPU.
-- FerroUI has no built-in HTTP image loader and no shared cache of decoded images. Download the bytes in your own code, decode them on the UI thread, and keep a cache only when you want one, with a limit you choose.
-- A page that is navigated away from is dropped unless its `NavigationCacheMode` asks the `Frame` to keep it, so the image goes with it.
-
-[Images and bitmaps]({{BASE}}/memory/images/) covers each step and each scenario in detail.
-
 ## Pages in this section
 
 | Page | Covers |
