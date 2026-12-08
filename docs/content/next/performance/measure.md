@@ -107,6 +107,30 @@ python3 benchmarks/comparison/compare.py run --sides local \
 
 See the FerroUI repository's [desktop performance record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/desktop-performance.md) (§9.108) for measured before/after startup latency, frame rate, and visual parity numbers across every backend.
 
+## Interactive UI scaling and `gui-bench`
+
+For interactive latency, scrolling, resize, filtering, sorting, and memory scaling on realistic dashboards (up to 33,228 real retained elements in `app:3000` and 1,000,000 virtualized rows in `list:1000000`), FerroUI ships a cross-platform, all-backend implementation of the [`huacnlee/gui-bench`](https://huacnlee.github.io/gui-bench/) benchmark suite in `benchmarks/gui-bench/`:
+
+```sh
+cargo build --release --manifest-path benchmarks/gui-bench/Cargo.toml --features all-macos
+python3 benchmarks/gui-bench/run.py \
+  --backends skia,progpu,progpu-rust,quartz-metal,vello-gpu \
+  --surface metal \
+  --app-rows 30,300,1000,3000 \
+  --list-rows 10000,1000000 \
+  --iterations 3 --verify-pixels --output out/
+```
+
+### Recommended application patterns for large retained trees and virtual lists
+
+- **Reorder children in place with `Panel::reorder_children(&order)`**: when sorting or permuting existing rows inside a `StackPanel` or `Panel`, call `Panel::reorder_children` (backed by `FerroList::reorder_by_indices`) instead of `clear()` + `add_range()`. In-place reordering moves visuals without detaching/re-attaching logical or visual trees, avoiding style/inheritance churn and `TextLayout` eviction (58× faster sorting on 3,000 retained rows).
+- **Recycle virtualized rows in place with `IRecyclingDataTemplate`**: in `ListBox` / `VirtualizingStackPanel`, implement `IRecyclingDataTemplate::build_with_existing` to update existing row controls in place instead of allocating fresh subtrees for every scrolled item.
+- **Avoid unnecessary geometry allocations on borders**: sharp-corner `Border` elements (`CornerRadius::default()`) use FerroUI's zero-geometry `fill_rectangle` fast path regardless of non-uniform `BorderThickness` or `BackgroundSizing`.
+- **Leverage built-in compositor elision and viewport-deferred recording**: FerroUI elides hidden visuals via per-item `DRAW_ITEM_VISIBLE` flags (toggling `IsVisible` updates draw items without rebuilding container draw lists) and defers offscreen recording outside `ClipToBounds` viewports until rows scroll within one viewport of visibility.
+- **Built-in backend scaling optimizations**: ProGPU C++ and Rust frame-pacing thresholds avoid GPU fence false-triggers and cache isolated ASCII shaping runs; Quartz Metal resolves macOS default faces directly without synthetic-bold outline fallback, clips dirty regions per draw, and caches translation-invariant box shadows and shaped runs; Vello GPU uses closed-form Gaussian shadows, direct platform command queue reuse, and full-target copy bypass.
+
+See `docs/porting/desktop-performance.md` (§9.109) and `benchmarks/gui-bench/README.md` for full all-backend benchmark numbers across Metal GPU and CPU/raster surfaces.
+
 Record the framework revision, target, profile, features, hardware, and workload. A change that helps one renderer or platform needs verification on the others you support. Keep benchmark results beside the reproduction rather than treating a framework-wide headline as your application's result.
 
 ## Public APIs and controls
