@@ -10,7 +10,7 @@ Whenever a binary-size, startup, rendering, or compiler/toolchain optimization l
    - Record before/after measurements and engineering details in `docs/binary-size.md` (or the relevant performance guide under `docs/porting/`).
    - Update `CONTRIBUTING.md` and `docs/apps.md` whenever new build flags, profiles, cfgs, or contributor rules are introduced.
 2. **`FerroUI/docs` (this repository)**:
-   - Update `docs/content/next/performance/size.md`, `docs/content/next/performance/build-profiles.md`, and `docs/content/next/performance/measure.md` (and the active release directory when the technique applies to the published release as well).
+   - Update `docs/content/next/performance/size.md`, `docs/content/next/performance/build-profiles.md`, and `docs/content/next/performance/measure.md` (and `docs/content/next/interop/` for C ABI / language binding guides, plus the active release directory when the technique applies to the published release as well).
    - Include exact reproducible commands, measured before/after numbers, platform scope, and any compatibility trade-offs.
 3. **`FerroUI/templates`**:
    - Update template manifests (`Cargo.toml`), build profiles/flags, `README.md`, and `CONTRIBUTING.md` so generated projects adopt the recommended shipping configuration and documentation automatically.

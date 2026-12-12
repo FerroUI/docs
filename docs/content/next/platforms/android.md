@@ -44,6 +44,30 @@ scripts/android/emu-catalog.sh --build --pages 'Home;TextBox;ListBox'
 - **Back button:** wire hardware/gesture Back events into your in-app navigation stack so pressing Back pops pages before exiting the activity.
 - **Media & QR:** Android camera, video, and QR scanning are provided by `ferroui-media-android`, `ferroui-media-camera-android`, `ferroui-media-video-android`, and `ferroui-media-qr-android`.
 
+## Startup code layout (LLD symbol ordering and BOLT)
+
+Android native libraries (`lib*.so`) load via `dlopen` on devices using 4 KB or 16 KB page sizes (`-Wl,-z,max-page-size=16384`). Because ~86 % of framework functions are unexecuted during startup, packing startup-executed symbols contiguously at the front of `.text` reduces cold-start page faults and resident `.text` memory:
+
+```sh
+# 1. Generate a two-tier unprefixed ELF symbol order file from PGO profiles
+python3 FerroUI/scripts/perf/gen_order_file.py \
+  --binary target/aarch64-linux-android/release/libmy_app_android.so \
+  --startup-profdata target/pgo/startup.profdata \
+  --full-profdata target/pgo/full.profdata \
+  --format elf \
+  --out target/pgo/android-startup.order
+
+# 2. Relink with ld.lld symbol ordering
+RUSTFLAGS="-C link-arg=-Wl,--symbol-ordering-file=$(pwd)/target/pgo/android-startup.order"
+
+# 3. Verify 16 KB page consolidation (or print the llvm-bolt command with --bolt-cmd)
+python3 FerroUI/scripts/perf/gen_order_file.py \
+  --measure-span target/aarch64-linux-android/release/libmy_app_android.so \
+  target/pgo/android-startup.order --page-size 16384
+```
+
+For post-link basic-block and function layout optimization on Android arm64, link with `-C link-arg=-Wl,--emit-relocs`, collect an on-device `simpleperf` / `perf2bolt` `.fdata` profile, and run the command printed by `scripts/perf/gen_order_file.py --bolt-cmd`. See [Build profiles]({{BASE}}/performance/build-profiles/#profile-guided-compilation-and-startup-code-layout-dist-pgo).
+
 ## Related guides
 
 - [iOS]({{BASE}}/platforms/ios/), [Application model]({{BASE}}/concepts/application-model/), and [Navigation]({{BASE}}/guides/navigation/)

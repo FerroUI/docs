@@ -79,6 +79,29 @@ The repository includes a complete Flutter sample at [`samples/CApi/flutter/`](h
 
 See [`samples/CApi/flutter/README.md`](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/CApi/flutter/README.md) for per-platform runner wiring.
 
+## Host FerroUI in C# and .NET CoreCLR hosts
+
+:::note[New since 0.6.0]
+The generated C# bindings (`FerroUI.Bindings`) wrap the host-driven loop and embedded view APIs as `FerroHost` and `FerroView`, enabling `.NET` desktop embeds (AppKit, Win32, X11/GTK) and `.NET 11` CoreCLR mobile hosts (Android/iOS):
+
+```csharp
+using FerroUI.Bindings;
+
+FerroHost.Init();
+FerroHost.SetWake(() => PostToHostUiLoop(() => FerroHost.Pump(0)));
+
+using var view = FerroHost.CreateView(nativeParentHandle, FerroViewKind.Android);
+var root = TextBlock.Create().Text("Hosted in CoreCLR").FontSize(20);
+view.As<ContentControl>().Content(root);
+root.Release();
+```
+
+- On Android, `FerroApplication` loads `libferroui_capi.so` and initializes the Android platform; pass `FerroView.getNativeHandle()` as `parent` with `FerroViewKind.Android`.
+- On macOS, Windows, and Linux, pass `NSView*` (`FerroViewKind.NSView`), `HWND` (`FerroViewKind.Hwnd`), an X11 `Window` (`FerroViewKind.X11`), or `IntPtr.Zero` with `FerroViewKind.Detached` and insert `view.NativeHandle` into the host window hierarchy.
+- When `FerroHost.LoopKind()` returns `FerroLoopKind.Pumped`, schedule `FerroHost.Pump(timeoutMs)` whenever the wake callback fires or after `FerroHost.NextWake()` milliseconds (and call `FerroHost.TryGetWaitHandle(out fd)` on Linux X11 without GLib).
+- See [`samples/CApi/csharp/hosted_sample/`](https://github.com/wieslawsoltes/FerroUI/tree/{{COMMIT}}/samples/CApi/csharp/hosted_sample) (`make -C samples/CApi test-csharp-hosted`) for a runnable host-driven CoreCLR sample using a minimal core-only manifest (`"abi": []`).
+:::
+
 ## Load XAML at run time through the C ABI
 
 When `ferroui-capi` is built with the opt-in `markup` feature (off by default so code-only libraries omit the XAML compiler), any language can load XAML strings directly and look up named controls:
@@ -93,7 +116,7 @@ FerroHandle title = ferro_markup_find(root, "Title", -1);
 ferro_set_str(title, ferro_property_id("Text", -1), "Hello from C", -1);
 ```
 
-Without the `markup` feature, `ferro_markup_load` and `ferro_markup_find` stay exported and return `FERRO_NOT_SUPPORTED` so generated bindings remain ABI-compatible across builds. Generated bindings expose these as `load_markup` / `find` (Python) and `loadMarkup` / `find` (Swift, Zig).
+Without the `markup` feature, `ferro_markup_load` and `ferro_markup_find` stay exported and return `FERRO_NOT_SUPPORTED` so generated bindings remain ABI-compatible across builds. Generated bindings expose these as `Ferro.LoadMarkup` / `Ferro.FindMarkup` (C#), `load_markup` / `find` (Python), and `loadMarkup` / `find` (Swift, Zig).
 
 ## Public APIs
 
