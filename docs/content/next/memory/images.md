@@ -186,6 +186,35 @@ builder.with(Rc::new(ferroui_skia::SkiaOptions {
 
 Graphite does not use this setting. See [GPU memory and text caches]({{BASE}}/memory/gpu-and-text/) for the rest of the rendering memory.
 
+## Images drawn smaller than their size
+
+With the default interpolation (`BitmapInterpolationMode::Unspecified`, the same as `LowQuality`), a bitmap is sampled bilinearly without mipmaps, at any size. That is right for an image drawn at its size, enlarged, or reduced to about half: each device pixel then covers at most two pixels of the image along an axis, which bilinear filtering reads. Drawn well below half its size, the image is sampled, not averaged: fine detail aliases, and on a canvas that zooms it shimmers while the zoom changes. The size counts in device pixels, so an image drawn at its size inside a canvas zoomed out to 0.3 is reduced as much as a thumbnail.
+
+Where images are drawn well below their size, ask for mipmaps on the element that holds them, a zoomable canvas or a list of downscaled previews. The option applies to the element and everything drawn inside it:
+
+```xml
+<Canvas RenderOptions.BitmapInterpolationMode="MediumQuality">
+    <!-- the images of the canvas, at any zoom -->
+</Canvas>
+```
+
+```rust
+use ferroui_base::media::RenderOptions;
+use ferroui_base::media::imaging::BitmapInterpolationMode;
+
+RenderOptions::set_bitmap_interpolation_mode(&canvas, BitmapInterpolationMode::MediumQuality);
+```
+
+`MediumQuality` samples bilinearly between the two mip levels nearest to the drawn size. `HighQuality` does the same when an image is reduced and uses a bicubic filter when it is enlarged.
+
+The default does not use mipmaps because they cost memory and work for every image that would get them, most of which bilinear filtering draws well:
+
+- Skia on Graphite (Metal) keeps a mipmapped GPU copy of the image besides its texture: about 2.3 times the GPU memory of the image, made once, the first time the image is drawn with mipmaps.
+- Skia on Ganesh (OpenGL, ANGLE, WebGL, Vulkan) builds the mip levels of a raster image on the processor when it uploads it.
+- Vello builds the levels on the processor and keeps them in a bounded cache.
+
+So set the option only on the parts of the window that draw images reduced, and for a preview of a fixed size prefer decoding to that size ([Decode to the size you display](#decode-to-the-size-you-display)): a smaller bitmap needs neither mipmaps nor the memory of the full one.
+
 ## Worked example: a catalog of downloaded images
 
 The application shows a catalog. Each page shows one item with one image downloaded from the internet, and the user moves from page to page. The goal is that memory stays flat however many pages the user visits.
