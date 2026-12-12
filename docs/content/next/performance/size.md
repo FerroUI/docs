@@ -20,6 +20,7 @@ In 0.6.0, hello world in the `dist` profile is 15.92 MB on macOS (stripped), and
 | Setting | Effect |
 | --- | --- |
 | The `dist` profile: fat LTO, one code generation unit, stripped symbols | The executable to ship; see [build profiles]({{BASE}}/performance/build-profiles/) |
+| The `dist-pgo` profile: hybrid thin LTO + LLVM IRPGO + cold crate `opt-level = "z"` | Matches fat-LTO `dist` `__text` density (-13.4 % vs thin-LTO `release`) in 3.0×–7.8× less build time |
 | `panic = "abort"` | No unwind tables or landing pads; no production path of the framework relies on catching a panic |
 | [Theme trimming]({{BASE}}/theming/trimming/) | Only the units of a theme the application reaches; a Rust-only application turns it on with one build script line |
 | Closed export plan (`Build::export_plan(ExportPlan::closed()...)`) | Registers only the XAML documents loaded by URI and embeds only listed assets (`exports.txt`) |
@@ -51,7 +52,7 @@ A browser module is downloaded and compiled by every visitor, so its size matter
 - **External site assets:** A crate's build can leave large assets out of the module as files of the site, with an asset list that says `"loader": true`: the loader fetches them while the module downloads and registers them before the application starts. `ferroui-fonts-inter` does this for its faces with the feature `separate-assets`, and Thin and Light are the default feature `all-weights`, which an application that does not use them turns off.
 - **Brotli packaging for static hosts:** `scripts/build-browser.sh --brotli` (or `browser-brotli: true` in `.github/workflows/app.yml`) packages `.wasm.br` with streaming decode (`ferroui-browser-brotli` fallback) and Cache Storage caching for repeat visits, cutting wire transfer by about a third on gzip-only hosts such as GitHub Pages. See [browser hosting]({{BASE}}/platforms/browser/#size-startup-and-brotli-packaging).
 - **Profiles & deduplication:** The `browser-unwind` profile builds a module that links code which throws exceptions. Compact XML namespace tables and `ferroui-base` generic deduplication further reduce generated code size.
-- **Compiler-driven OOP generics & roots trimming:** Default builds collapse `Ref<T>` / `ElementRef<T>` / `WeakRef<T>` property storage onto `#[repr(transparent)]` `StoredRef` / `StoredWeakRef` with zero-cost trusted reads, eliminate `DirectProperty<TOwner, T>` per-owner vtables, constant-fold `both_not_a_number<T>` via `TypeId`, outline cold first-use registration (`ferro_routed_event!`, `ValueTypes`), and defer `ferroui-dialogs` file-chooser metadata. Pure compiled-markup / declarative apps can add `--cfg ferroui_no_reflection`, ARM64 `dist` builds can add `-C llvm-args=-enable-machine-outliner=always`, and LTO builds can run `tools/ferroui-llvm-pass` via `scripts/ferroui-llvm-trim.py` (up to **-30.0 %** stripped binary size and **-35.1 %** `__text`).
+- **Compiler-driven OOP generics & roots trimming:** Default builds collapse `Ref<T>` / `ElementRef<T>` / `WeakRef<T>` property storage onto `#[repr(transparent)]` `StoredRef` / `StoredWeakRef` with zero-cost trusted reads, eliminate `DirectProperty<TOwner, T>` per-owner vtables, constant-fold `both_not_a_number<T>` via `TypeId`, outline cold first-use registration (`ferro_routed_event!`, `ValueTypes`), and defer `ferroui-dialogs` file-chooser metadata. Pure compiled-markup / declarative apps can add `--cfg ferroui_no_reflection`, ARM64 `dist` builds can add `-C llvm-args=-enable-machine-outliner=always`, LTO builds can run `tools/ferroui-llvm-pass` via `scripts/ferroui-llvm-trim.py` (up to **-30.0 %** stripped binary size and **-35.1 %** `__text`, with opt-in `--pgo-profile` hot/cold gating), and `--profile dist-pgo` combines thin LTO with LLVM IRPGO (`scripts/perf/pgo_build.py`) and hash-mapped startup symbol ordering (`scripts/perf/gen_order_file.py`).
 :::
 
 ## Compiler and toolchain OOP trimming
@@ -100,6 +101,8 @@ RUSTFLAGS="--cfg ferroui_no_reflection -C llvm-args=-enable-machine-outliner=alw
   cargo build --profile dist
 
 # With the LLVM LTO pass plugin (built once from FerroUI/tools/ferroui-llvm-pass)
+# Add --pgo-profile target/pgo/full.profdata --order-file auto to keep hot paths unmerged,
+# mark zero-count cold local functions minsize+cold, and emit exact post-pass order files.
 cmake -S FerroUI/tools/ferroui-llvm-pass -B target/ferroui-llvm-pass \
   -DLLVM_DIR="$(brew --prefix llvm)/lib/cmake/llvm" -DCMAKE_BUILD_TYPE=Release
 cmake --build target/ferroui-llvm-pass -j
@@ -109,6 +112,19 @@ python3 FerroUI/scripts/ferroui-llvm-trim.py \
   --extra-rustc=-C --extra-rustc=strip=symbols \
   -- --profile dist --bin my-app
 ```
+
+### Profile-guided compilation (LLVM IRPGO) and hot/cold code layout
+
+An `llvm-profdata` census of `ferroui-gui-bench` (`quartz` raster, macOS ARM64) found **86.1 %** of functions (`113,303 / 131,563`) unexecuted at startup and **69.1 %** (`141,569 / 204,933`) cold across a full interactive session. Using `--profile dist-pgo` with `scripts/perf/pgo_build.py` shifts cold functions toward size optimization automatically while keeping hot paths at `-O3`:
+
+| Build profile (`ferroui-gui-bench`, `quartz` raster, macOS ARM64) | Stripped size | `__text` | `__text` vs baseline | Build time |
+| --- | ---: | ---: | ---: | ---: |
+| `baseline_thin_lto` (`release`, thin LTO) | 19.56 MB | 15.18 MB | — | ~154 s |
+| `pgo_thin_lto` (`release` + `-C profile-use`) | 18.23 MB | 13.56 MB | **-10.7 %** | ~154 s (stage 3) |
+| `hybrid_pgo_order` (`dist-pgo`: thin LTO + PGO + cold crates `opt-level="z"`) | 17.85 MB | **13.15 MB** | **-13.4 %** | **3.0×–7.8× faster** than `dist` |
+| `fat_lto_dist` (`dist`, fat LTO, `codegen-units=1`) | 17.61 MB | 13.15 MB | -13.4 % | 1,204 s |
+
+See [Build profiles]({{BASE}}/performance/build-profiles/#profile-guided-compilation-and-startup-code-layout-dist-pgo) for full `pgo_build.py`, `--crate-census`, and `gen_order_file.py` commands.
 :::
 
 ## Size rules for libraries
@@ -123,7 +139,7 @@ The FerroUI repository holds its crates and components to hard rules for binary 
 5. Do not add a second version of a crate to the browser or desktop graph without recording why.
 6. Give a generic function instantiated per call site a non-generic core, and outline cold first-use registration (`#[cold] #[inline(never)]`) so hot accessors do not duplicate setup code.
 7. Do not build per-type descriptors or per-owner accessors with monomorphized vtables when typed function pointers or `#[repr(transparent)]` shared storage (such as `StoredRef`/`StoredWeakRef`) apply; keep no single function above about 50 kB in the size report.
-8. State the reason next to each per-package `opt-level` of the `browser` and `dist` profiles.
+8. State the reason next to each per-package `opt-level` of the `browser`, `dist`, and `dist-pgo` profiles.
 9. Record the size before and after in every change that affects it, and verify start-up and runtime performance do not regress.
 10. Keep rarely used members out of start-up platform vtables; expose them through extension traits and lazy tables.
 11. **Document and propagate every optimization:** whenever a binary-size, startup, or compiler/toolchain optimization is added to FerroUI, update `docs/binary-size.md`, `CONTRIBUTING.md`, and `docs/apps.md` in `wieslawsoltes/FerroUI`, update the official guides in `FerroUI/docs` (`performance/size.md`, `performance/build-profiles.md`, `performance/measure.md`), and update `FerroUI/templates` so new applications inherit the technique and defaults.

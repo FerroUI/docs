@@ -99,11 +99,10 @@ Values that change often, such as a counter, slider value, or progress indicator
 
 ## Cost
 
-Measured on Apple silicon (0.6.0, `cargo bench -p ferroui-capi --no-default-features --bench call_overhead`):
+Measured on Apple silicon (`cargo bench -p ferroui-capi --no-default-features --bench call_overhead` and `make -C samples/CApi bench-csharp`):
 
-- A property write costs **34.8 ns** through the ABI against **28.5 ns** in Rust.
-- Reconciling a frame of 100 text blocks where one changes takes **3.18 µs**.
-- Reading a watched signal takes **0.6 ns** against **7.3 ns** through a getter call.
+- **C / Rust:** A property write costs **34.8 ns** through the ABI against **28.5 ns** in Rust; reconciling a frame of 100 text blocks where one changes takes **3.18 µs**; reading a watched signal takes **0.6 ns** against **7.3 ns** through a getter call.
+- **C# (.NET 8, macOS arm64):** Reading a watched shared-memory signal (`FerroSignalTable`) takes **8.3 ns** against **36.3 ns** for a direct property getter (**4.4× faster**); committing a 100-element frame in one `FerroFrameBuffer` byte buffer drops update time from **23.6 µs** (scalar writer) to **11.3 µs** (**2.09× faster**), and **6.3 µs** with memoized subtree reuse (**3.75× faster**). See [Using FerroUI from other languages]({{BASE}}/interop/languages/#c-and-net-deployment-guide-coreclr-readytorun-and-nativeaot) for `.NET 10` CoreCLR Composite ReadyToRun vs NativeAOT startup and memory measurements.
 
 ## Public APIs
 

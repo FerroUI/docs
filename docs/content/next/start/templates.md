@@ -70,10 +70,11 @@ From a generated single-crate project:
 cargo run                         # develop
 cargo test                        # run the tests
 cargo run --profile fast-release  # try optimized code locally
-cargo build --profile dist        # build what you ship
+cargo build --profile dist        # build what you ship (fat LTO)
+cargo build --profile dist-pgo    # hybrid thin-LTO + LLVM IRPGO profile
 ```
 
-The shipped executable is in `target/dist/`. [Build profiles]({{BASE}}/performance/build-profiles/) explains what each profile does and when to keep unwinding.
+The shipped executable is in `target/dist/` (or `target/dist-pgo/`). [Build profiles]({{BASE}}/performance/build-profiles/) explains what each profile does, how to drive LLVM IRPGO and startup symbol ordering, and when to keep unwinding.
 
 ## Add a window, control, or resources
 

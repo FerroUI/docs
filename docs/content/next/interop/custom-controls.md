@@ -63,12 +63,14 @@ python3 scripts/capi/app_library.py app/ferroui.json --out app/ferroui-library -
 
 `app_library.py` emits `exports.txt` (macOS ld64), `exports.map` (Linux ELF version script), `ferroui_capi.def` (Windows module definition), `ferroui_app.h`, and `selection.json`. The trimmed library embeds a selection fingerprint checked at startup by `ferro_selection_fingerprint()` (a full library returns `0`, which every binding also accepts), so pairing bindings with a mismatched library fails immediately instead of at a missing control later.
 
-To generate or verify a manifest automatically from source files:
+To generate or verify a manifest automatically from source files (C, C++, Go, Dart, C#, and Osprey — including automatic C# detection of `signals`, `frames`, and `controls` ABI groups):
 
 ```sh
 python3 scripts/capi/collect_manifest.py app/src --out app/ferroui.json
 python3 scripts/capi/collect_manifest.py app/src --check app/ferroui.json
 ```
+
+In C#, `scripts/generate_csharp_bindings.py` omits all P/Invokes and managed helpers for unselected `abi` groups (for example `"abi": []` in `samples/CApi/csharp/hosted_sample`), and `.NET` NativeAOT apps can statically link `libferroui_capi.a` into a single executable via `DirectPInvoke` (`-p:FerroDeployMode=NativeAot -p:FerroStaticNativeLibrary=...` using `bindings/csharp/FerroUI.Bindings.targets`). See [Using FerroUI from other languages]({{BASE}}/interop/languages/#c-and-net-deployment-guide-coreclr-readytorun-and-nativeaot).
 
 ## Related guides
 
