@@ -26,6 +26,7 @@ In 0.6.0, hello world in the `dist` profile is 15.92 MB on macOS (stripped), and
 | Closed export plan (`Build::export_plan(ExportPlan::closed()...)`) | Registers only the XAML documents loaded by URI and embeds only listed assets (`exports.txt`) |
 | Strip executable export trie on macOS/iOS (`ferroui_build::strip_executable_exports()`) | Applied automatically by `ferroui_build::Build` outside dev builds (`-Wl,-no_exported_symbols`); opt out with `executable-exports = true` under `[package.metadata.ferroui]` when plug-ins resolve host symbols |
 | Leave out embedded theme fonts when using system fonts | `ferroui-themes-material` with `default-features = false` omits the 474 kB embedded Roboto assets (`embedded-font-assets`) |
+| Disable unused theme/Skia default features (0.7+) | `ferroui-themes-winui` (`dialogs`, `media-controls`), `ferroui-themes-fluent` (`dialogs`), and `ferroui-skia` (`opengl`, `metal`, `vulkan-interop`) can disable unused subsystems with `default-features = false` |
 | Keep `type-tables` off in declarative apps | `ferroui-view` does not enable `ferroui-base/type-tables` unless you enable its `xaml` feature, so string selectors do not pull in unused controls |
 | Depend only on the themes and libraries you use | A theme or library that is not named is not linked |
 | Leave developer tools and the run-time XAML loader out of the shipped build | They keep every unit of every theme and the tables of types |
@@ -135,7 +136,7 @@ The FerroUI repository holds its crates and components to hard rules for binary 
 1. Do not embed a file of 256 kB or more unless it is behind a Cargo feature, and give it a way to be a file of the browser site.
 2. Give each theme of a library a typed constructor that builds that theme alone, and do not load a library's theme by its URI after its `register_types()`.
 3. Do not require a global framework feature (`type-tables`, `full-themes`) for a library's bindings or behavior; register the library's own metadata instead.
-4. Put heavy optional capabilities behind a feature, and do not enable system or native features on `wasm32`.
+4. Put heavy optional capabilities behind a feature, and do not enable system or native features on `wasm32` (verified in CI by `scripts/ci/check_feature_coherence.py --check-wasm`).
 5. Do not add a second version of a crate to the browser or desktop graph without recording why.
 6. Give a generic function instantiated per call site a non-generic core, and outline cold first-use registration (`#[cold] #[inline(never)]`) so hot accessors do not duplicate setup code.
 7. Do not build per-type descriptors or per-owner accessors with monomorphized vtables when typed function pointers or `#[repr(transparent)]` shared storage (such as `StoredRef`/`StoredWeakRef`) apply; keep no single function above about 50 kB in the size report.
