@@ -40,16 +40,19 @@ The sample's [layout persistence service](https://github.com/wieslawsoltes/Ferro
 
 ## Check platform behavior
 
-Floating windows, focus restoration, dragging across displays, and scaling need native testing. Keep a keyboard-accessible way to activate and close documents. Test restoring an old layout when a monitor is missing or a previously registered tool no longer exists.
+Floating windows, focus restoration, dragging across displays, and scaling should be verified on every target platform. Keep a keyboard-accessible way to activate and close documents. Test restoring an old layout when a monitor is missing or a previously registered tool no longer exists.
 
-The compact browser playground does not include this native docking host. Use the sample to evaluate the behavior. The docking crates are not published to crates.io yet, so this documentation has no generated Dock API reference; use them from a source checkout, and note that the sample links stay pinned to this build's framework revision.
+On the **browser platform**, FerroUI's default real multi-window support lets FerroDock run with `start_browser_app_with_classic_desktop_lifetime`: floating `HostWindow`s open in real separate browser windows (rendered with ProGPU WebGPU, Skia, or Vello), while transient drag previews and dock adorners stay in lightweight in-page overlays. See the standalone [FerroUI.Dock](https://github.com/FerroUI/FerroUI.Dock) browser sample for a complete ProGPU WebGPU + Brotli-packaged setup with real floating browser windows, workspace state persistence, and hash navigation.
+
+The compact documentation playground does not include the full docking workspace. The docking crates are not published to crates.io yet, so this documentation has no generated Dock API reference; use them from a source checkout, and note that the sample links stay pinned to this build's framework revision.
 
 :::note[New since 0.6.0]
-FerroDock works without `ferroui-base/type-tables`: its model contracts and ReactiveUI model classes register their own markup metadata with `MarkupType::register_all`, keeping bindings working when global type tables are trimmed.
+- FerroDock works without `ferroui-base/type-tables`: its model contracts and ReactiveUI model classes register their own markup metadata with `MarkupType::register_all`, keeping bindings working when global type tables are trimmed.
+- Browser hosts now support real floating `HostWindow` browser popups by default (`BrowserPlatformOptions::enable_browser_windows = true`), with graceful in-page overlay fallback if a browser blocks popups.
 :::
 
 ## Related public controls and guides
 
 - [TabControl]({{BASE}}/controls/reference/tabcontrol/) — a simpler document switcher for a fixed layout.
 - [Grid]({{BASE}}/controls/reference/grid/) and [GridSplitter]({{BASE}}/controls/reference/gridsplitter/) — fixed resizable application regions.
-- [MVVM]({{BASE}}/guides/mvvm/), [navigation]({{BASE}}/guides/navigation/), and [desktop packaging]({{BASE}}/platforms/desktop/).
+- [MVVM]({{BASE}}/guides/mvvm/), [navigation]({{BASE}}/guides/navigation/), [browser platform]({{BASE}}/platforms/browser/), and [desktop packaging]({{BASE}}/platforms/desktop/).

@@ -61,20 +61,39 @@ Static hosts such as GitHub Pages serve `.wasm` files with gzip only. Packaging 
 - **When to leave it off:** On CDNs that negotiate `Content-Encoding: br` natively (such as Cloudflare Pages or Netlify), serve the plain `.wasm` without `--brotli`.
 :::
 
+## Real multi-window browser support
+
+Real multi-window browser support is **enabled by default** (`BrowserPlatformOptions::enable_browser_windows = true`), while keeping full backward compatibility with `BrowserSingleViewLifetime` and `start_browser_app`:
+
+- **Classic desktop lifetime in the browser:** Start multi-window applications (including FerroDock workspaces) with `AppBuilder::start_browser_app_with_classic_desktop_lifetime("out", &args, Some(options))`. The first regular `Window` mounts into `#out`, while secondary windows, floating tool panes, and dialogs open in **real separate browser windows** via `window.open("about:blank", "_blank", "popup=yes,...")`.
+- **Single-view compatibility:** Existing `start_browser_app` / `BrowserSingleViewLifetime` apps continue unchanged and can also open secondary `Window` instances on user gesture. Set `BrowserPlatformOptions::enable_browser_windows = false` to opt out.
+- **All browser renderers supported:**
+  - **ProGPU WebGPU (`progpu` feature):** Multiplexes a shared `GPUDevice` across the main page and child windows—using zero-copy direct cross-window `GPUCanvasContext` when supported by the browser engine (Chrome/Edge, Firefox WebGPU) and automatically falling back to an opener-realm WebGPU `OffscreenCanvas` with 2D copy presentation when cross-realm WebGPU configuration is restricted (e.g. Safari/WebKit).
+  - **Skia (`WebGL2`, `WebGL1`, `Software2D`), Vello (`WebGL2`, `Software2D`), and threaded `RenderWorker` (`OffscreenCanvas`):** Each window canvas receives its own render target, per-window `devicePixelRatio` scaling, and cross-realm-safe input, IME/EditContext, accessibility, and native control host bindings.
+- **Popup-blocker fallback & frameless transients:** If a browser blocks `window.open()`, `BrowserWindowFallbackPolicy::InPageOverlay` (the default) hosts the window in a floating in-page overlay with a one-click `↗` button (`BrowserWindowImpl::promote_to_browser_window()`) to promote it to a real browser window without losing control state. Non-activatable frameless transient overlays (such as docking drag previews and adorner overlays) stay in-page automatically.
+- **Cross-browser behavior (Chrome/Edge, Firefox, Safari):** Handles Firefox `mozInnerScreenX/Y` vs Chromium/Safari chrome-compensated coordinates, migrates `requestAnimationFrame` to a visible child window when the main tab is hidden/minimized, synchronizes dark/light `color-scheme` and favicons across popups, propagates CSP style `nonce` attributes, and automatically closes all child windows when the opener page reloads or unloads.
+
+## Application state and lifecycle
+
+- **`BrowserActivatableLifetime`:** Aggregates `document.visibilityState` across the main page and all open child browser windows, keeping the application foregrounded as long as at least one window remains visible.
+- **`BrowserPlatformLifetimeEvents`:** Wires `beforeunload` to `shutdown_requested` (supporting cancellation prompts for unsaved work) and closes child windows cleanly on `pagehide`.
+- **`BrowserAppState`:** Provides private-browsing-safe `sessionStorage` and `localStorage` helpers (`save_session`, `load_session`, `save_persistent`, `load_persistent`), lifecycle events (`on_window_opened`, `on_window_closed`, `on_window_host_changed`, `on_window_blocked`), and automatic open-window snapshot persistence (`save_open_windows_snapshot`) with gesture-safe post-reload restoration (`pending_window_snapshots`, `restore_pending_windows_with`).
+
 ## Limitations
 
-Native windows, operating-system materials, unrestricted file access, and some platform integrations cannot be demonstrated faithfully in a browser. Use the native sample for those features. Test Firefox and WebKit explicitly instead of extrapolating from Chromium results.
+Operating-system window materials (Mica/Acrylic), unrestricted local filesystem access, and arbitrary programmatic window placement without user activation remain constrained by browser security policies. Browser popups must be opened inside a user gesture (pointer or keyboard activation) to avoid popup blockers; when blocked, the default in-page overlay fallback keeps the UI usable and lets the user pop the window out with one click. Test Firefox and WebKit explicitly instead of extrapolating from Chromium results.
 
 ## Verify a deployed page
 
 After the catalog opens, type in a text field, select an item, resize the viewport, and refresh the page. Check that fonts and the WASM module load from the deployed base path, not just the development server's root. A missing asset request is a hosting/path problem; a working canvas with missing semantic controls is an accessibility configuration problem.
 
-Use the [browser catalog host](https://github.com/wieslawsoltes/FerroUI/tree/{{COMMIT}}/samples/ControlCatalog.Browser) for the entry point and assets. If your application uses bookmarks or URL navigation, wire that explicitly; see [navigation]({{BASE}}/guides/navigation/#browser-considerations). `BrowserNavigationHistory` connects the browser's Back and Forward buttons to the routes of your application.
+Use the [browser catalog host](https://github.com/wieslawsoltes/FerroUI/tree/{{COMMIT}}/samples/ControlCatalog.Browser) for the entry point and assets. If your application uses bookmarks, deep links, or multi-window URL navigation, wire `BrowserNavigationHistory`; see [navigation]({{BASE}}/guides/navigation/#browser-considerations).
 
 ## Public APIs and controls
 
-- [`BrowserAppBuilder`]({{BASE}}/api/ferroui-browser/trait-browserappbuilder/) — browser startup and host selection.
-- [`BrowserPlatformOptions`]({{BASE}}/api/ferroui-browser/struct-browserplatformoptions/) and [`BrowserAccessibility`]({{BASE}}/api/ferroui-browser/struct-browseraccessibility/) — application-facing browser configuration.
+- [`BrowserAppBuilder`]({{BASE}}/api/ferroui-browser/trait-browserappbuilder/) — browser startup (`start_browser_app` and `start_browser_app_with_classic_desktop_lifetime`).
+- [`BrowserPlatformOptions`]({{BASE}}/api/ferroui-browser/struct-browserplatformoptions/) and [`BrowserAccessibility`]({{BASE}}/api/ferroui-browser/struct-browseraccessibility/) — application-facing browser configuration (including `enable_browser_windows` and `browser_window_fallback`).
+- `BrowserWindowImpl`, `BrowserAppState`, `BrowserNavigationHistory`, and `BrowserPlatformLifetimeEvents` — multi-window hosting, state persistence, and SPA navigation.
 - [UserControl]({{BASE}}/controls/reference/usercontrol/) — shared content root; [TextBox]({{BASE}}/controls/reference/textbox/) for input verification.
 - [Live XAML]({{BASE}}/start/playground/) for a small real WASM example.
 
