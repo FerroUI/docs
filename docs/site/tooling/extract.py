@@ -25,6 +25,7 @@ def run(args):
             'ferroui':['simple','winui-theme','macos-theme','material-theme','xaml','winui-xaml','color-picker','charts','livecharts','inking','repeater','treedatagrid','dialogs','browser','headless','reactive','dynamic-data','reactiveui','diagnostics'],
             'ferroui-view':['xaml','color-picker','treedatagrid','dialogs','reactiveui'],
             'ferroui-controls':['rtf-codepages'],
+            'ferroui-controls-virtual-image':['http','svg'],
             'ferroui-media-camera-controls':['qr'],
         }
         for package in packages:

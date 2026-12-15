@@ -178,6 +178,7 @@
       ],
       "names": [
         "AlphaFormat",
+        "MemoryTrimLevel",
         "PixelFormat",
         "PixelFormats",
         "ILockedFramebuffer",
