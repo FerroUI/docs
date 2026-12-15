@@ -17,14 +17,16 @@ Lists and navigation decide how many views exist at once. A virtualized list cre
 
 ### When a container is recycled
 
-- **Items controls.** `VirtualizingStackPanel` asks the items control to clear the container (`ItemsControl::clear_container_for_item_override`): a content control loses its `Content` and `ContentTemplate`, a headered control its `Header`, and the container is hidden and pushed to the recycle pool. The container no longer references the item or the controls generated for it. `ItemsControl::container_clearing` and `container_prepared` let a view take part, for example to cancel an image download for the container.
+- **Items controls.** `VirtualizingStackPanel` asks the items control to clear the container (`ItemsControl::clear_container_for_item_override`): a content control loses its `Content` and `ContentTemplate`, a headered control its `Header`, local `DataContext` is cleared, and the container is hidden and pushed to the recycle pool. The container no longer references the item or the controls generated for it. `ItemsControl::container_clearing` and `container_prepared` let a view take part, for example to cancel an image download for the container.
 - **ItemsRepeater.** The repeater raises `element_clearing` with the element and its old data context, clears the data context it set on the element, and returns the element to its `RecyclePool` through the element factory. Bindings to the old item go empty.
-- **The pool.** Pooled containers stay alive for reuse, together with their composition visuals, so that showing them again is cheap. The panel releases its pool when it leaves the tree.
+- **The pool.** Pooled containers stay alive for reuse, together with their composition visuals, so that showing them again is cheap. Both `VirtualizingStackPanel` and `ItemsRepeater`'s `RecyclePool` cap pooled containers at 64 entries per recycle key so sudden viewport shrinks do not retain unbounded pools, and the panel releases its pool when it leaves the tree.
 - **The item.** Nothing in recycling touches the item. An image, a large string, or a cache stored in the item view model stays in memory as long as the item does.
 
 ### Images in list items
 
-For a list of images, the item should hold what identifies the image (a URL, a file path, an id) and the view should create the bitmap:
+For a list of images, the item should hold what identifies the image (a URL, a file path, an id) and the view should load the image on demand. The simplest way is to use [`VirtualImage` or `VirtualImageLoader`]({{BASE}}/catalog/virtual-image/) from `ferroui-controls-virtual-image`, which handles viewport gating, offscreen handle release, scroll debouncing, DPI-quantized decode sizing, and bounded LRU caching automatically.
+
+If you manage `Image` controls manually:
 
 1. When a container is prepared for an item (`container_prepared`, `ItemsRepeater`'s element preparation, or a declarative row component), start loading the image for that item at the row's display size; see [images from the network]({{BASE}}/memory/images/#images-from-the-network).
 2. When the container is cleared (`container_clearing`, `element_clearing`, or the component's cleanup), abort the load and clear the image's `Source`.
@@ -38,7 +40,7 @@ A `DataTemplate` is shared; each realized container builds its own controls from
 
 ### TreeDataGrid
 
-`TreeDataGrid` virtualizes rows and cells in the same way: cells are realized for the visible part, and recycled. Its presentation releases a column it drops by calling `IDisposableColumn::dispose` on columns that implement it, which is where a custom column releases what it holds. Its row models refer to your model objects, which your collection owns.
+`TreeDataGrid` virtualizes rows and cells in the same way: cells are realized for the visible part, and recycled in bounded pools. Detaching or disposing cells clears model references and breaks parent-child cycles, and its presentation releases a column it drops by calling `IDisposableColumn::dispose` on columns that implement it, which is where a custom column releases what it holds. Its row models refer to your model objects, which your collection owns.
 
 ### Large data sets
 

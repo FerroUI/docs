@@ -17,6 +17,7 @@ Other parts are native ports of their own sources:
 | Behaviors, triggers, and actions | Xaml.Behaviors |
 | Hierarchical and tabular data | TreeDataGrid |
 | Charts | LiveCharts2 and WinUI charts |
+| Virtualized asynchronous image loading | VirtualImageLoader |
 | Reactive programming and MVVM | Rx.NET, DynamicData, ReactiveUI, and Splat |
 
 ## FerroUI's own parts

@@ -11,7 +11,7 @@ An image in FerroUI is a value with owners, like any other. The decoded pixels a
 - A `Bitmap` releases its decoded pixels and its platform bitmap when its last reference is dropped. No `Dispose` call is needed; `Bitmap::dispose` exists only to let go of a reference early.
 - The renderer keeps a reference while a recorded frame still draws the bitmap, and the GPU texture made from it is freed by the backend's own cache policy once nothing draws it.
 - Decode to the size you display with `Bitmap::decode_to_width` or `decode_to_height`: a full-resolution photo shown as a thumbnail otherwise costs its full size in memory and on the GPU.
-- FerroUI has no built-in HTTP image loader and no shared cache of decoded images. Download the bytes in your own code, decode them on the UI thread, and keep a cache only when you want one, with a limit you choose.
+- Core `Image` keeps zero built-in network or caching overhead. When you need viewport-gated async loading, DPI-quantized decode sizing, bounded LRU memory and disk caches, or optional HTTP/Browser/SVG loading in virtualized lists, add the pay-for-use [`ferroui-controls-virtual-image`]({{BASE}}/catalog/virtual-image/) crate.
 - A page that is navigated away from is dropped unless its `NavigationCacheMode` asks the `Frame` to keep it, so the image goes with it.
 
 The sections below cover each step and each scenario in detail.
@@ -77,12 +77,14 @@ When XAML sets an image property from text, such as `<Image Source="/Assets/hero
 
 - The element owns its bitmap, so the bitmap lives exactly as long as the element.
 - Each conversion decodes its own bitmap. FerroUI keeps no shared cache of decoded images, so two elements with the same path hold two bitmaps. To share one image across elements, create it once in code and bind both elements to it.
-- Text in XAML cannot be an `http` or `https` URL; images from the network are loaded in code, as described below.
-- XAML has no decode-size attribute. For a large asset shown small, decode it in code with `decode_to_width`.
+- Text in XAML on core `Image` cannot be an `http` or `https` URL, and core `Image` has no decode-size attribute. For URL loading, bounded caching, and XAML decode-size attributes (`DecodeWidth`, `DecodeHeight`, `AutoDecodeSize`), use [`VirtualImage` or `VirtualImageLoader`]({{BASE}}/catalog/virtual-image/) from `ferroui-controls-virtual-image`, or decode manually in code as shown below.
 
 ## Images from the network
 
-FerroUI does not include an HTTP image loader, and `Image` has no URL property. Download the bytes with the HTTP client of your choice, then decode and display them on the UI thread. The pattern below downloads on a worker thread, holds the control weakly while the download runs, and returns a handle that cancels the operation:
+Core `Image` does not link an HTTP client or take a URL directly. You have two options:
+
+- **Use `ferroui-controls-virtual-image` (recommended for lists and catalogs):** enable the opt-in `http` (desktop/mobile) or `browser` (`fetch()`) feature and use [`VirtualImage`]({{BASE}}/catalog/virtual-image/) for viewport gating, scroll debouncing, priority concurrency limits, SHA-256 disk caching, and bounded LRU memory caching with deterministic handle release.
+- **Load manually into `Image`:** download the bytes with the HTTP client of your choice, then decode and display them on the UI thread. The pattern below downloads on a worker thread, holds the control weakly while the download runs, and returns a handle that cancels the operation:
 
 ```rust
 use ferroui_base::media::IImage;
@@ -162,18 +164,18 @@ See [the worked example](#worked-example-a-catalog-of-downloaded-images) below.
 
 ## On the GPU
 
-Each backend turns a bitmap into GPU memory in its own way, and releases it by its own policy. None of them requires a call from the application.
+Each backend turns a bitmap into GPU memory in its own way, enforces bounded GPU texture caches, retires GPU textures deterministically when bitmaps drop, and responds to OS memory pressure (`MemoryTrimLevel`). None of them requires manual GPU disposal from application code.
 
-| Backend | GPU copy of a bitmap | Release |
+| Backend | GPU copy of a bitmap | Release & budget |
 | --- | --- | --- |
-| Skia, Graphite (Metal) | Uploaded on first draw, cached by image identity | Removed from the cache once nothing else holds the image, checked at flushes; Graphite also frees resources unused for 15 seconds |
-| Skia, Ganesh (OpenGL, ANGLE, WebGL, Vulkan) | Uploaded by Skia on first draw | Skia's resource cache, bounded by `SkiaOptions::max_gpu_resource_size_bytes` (128 MiB by default) |
-| Vello | Uploaded on first draw, cached by pixel data | Kept 16 renders after its last draw, then while the cache fits 128 MiB, at most 3600 renders; the least recently drawn go first |
-| Direct2D | The bitmap is a GPU bitmap | Released with the bitmap; a CPU copy is kept to rebuild it after a device loss |
-| Quartz | The bitmap is a Metal-backed surface | Released with the bitmap; textures go to a pool of at most 64 MiB for reuse |
-| ProGPU | Pixels in memory, copied into the scene | Managed by the engine |
+| Skia, Graphite (Metal & Vulkan) | Uploaded on first draw, cached by image identity | Bounded by `SkiaOptions::max_gpu_resource_size_bytes` (128 MiB by default) via Graphite's resource cache limit, LRU eviction, and deterministic drop retirement ring; trims on `MemoryTrimLevel` |
+| Skia, Ganesh (OpenGL, ANGLE, WebGL, Vulkan) | Uploaded by Skia on first draw (`Budgeted::Yes`) | Skia's resource cache, bounded by `SkiaOptions::max_gpu_resource_size_bytes` (128 MiB by default), with explicit surface flush and `MemoryTrimLevel` resource purging |
+| Vello | Uploaded on first draw, cached by pixel data | Deterministic drop retirement ring; kept 4 renders after last draw, then up to 300 renders within a platform-tiered byte budget (128 MiB desktop, 64 MiB mobile, 48 MiB browser; 2× hard burst cap); trims on `MemoryTrimLevel` |
+| Direct2D | The bitmap is a GPU bitmap | Released with the bitmap; a CPU copy is kept to rebuild it after a device loss; `IDXGIDevice3::Trim()` and pool trimming on `MemoryTrimLevel` |
+| Quartz | The bitmap is a Metal-backed surface | Released with the bitmap; textures go to a pool of at most 64 MiB for reuse; native Metal pools and caches trim on `MemoryTrimLevel` |
+| ProGPU & ProGPU.Rust | Pixels uploaded to WebGPU texture cache on draw | Deterministic drop retirement ring (`wgpuTextureDestroy`) and byte-budgeted LRU cache (128 MiB desktop, 64 MiB mobile and browser); trims on `MemoryTrimLevel` |
 
-The caches are what make scrolling back to an image cheap; they are bounded, and they never keep the `Bitmap` itself alive. With Skia on Ganesh, the budget is set when the application is built:
+The caches are what make scrolling back to an image cheap; they are bounded, and they never keep the `Bitmap` itself alive. With Skia (both Ganesh and Graphite), the budget is set when the application is built:
 
 ```rust
 use std::rc::Rc;
@@ -184,7 +186,7 @@ builder.with(Rc::new(ferroui_skia::SkiaOptions {
 }))
 ```
 
-Graphite does not use this setting. See [GPU memory and text caches]({{BASE}}/memory/gpu-and-text/) for the rest of the rendering memory.
+See [GPU memory and text caches]({{BASE}}/memory/gpu-and-text/) for `MemoryTrimLevel`, OS memory-pressure hooks, and the rest of the rendering memory.
 
 ## Images drawn smaller than their size
 
@@ -209,9 +211,9 @@ RenderOptions::set_bitmap_interpolation_mode(&canvas, BitmapInterpolationMode::M
 
 The default does not use mipmaps because they cost memory and work for every image that would get them, most of which bilinear filtering draws well:
 
-- Skia on Graphite (Metal) keeps a mipmapped GPU copy of the image besides its texture: about 2.3 times the GPU memory of the image, made once, the first time the image is drawn with mipmaps.
+- Skia on Graphite (Metal and Vulkan) replaces the non-mipmapped texture with a single in-place mipmapped GPU texture: about 1.33 times the GPU memory of the image, made once, the first time the image is drawn with mipmaps.
 - Skia on Ganesh (OpenGL, ANGLE, WebGL, Vulkan) builds the mip levels of a raster image on the processor when it uploads it.
-- Vello builds the levels on the processor and keeps them in a bounded cache.
+- Vello builds the levels on the processor and keeps them in a bounded cache keyed by image content generation.
 
 So set the option only on the parts of the window that draw images reduced, and for a preview of a fixed size prefer decoding to that size ([Decode to the size you display](#decode-to-the-size-you-display)): a smaller bitmap needs neither mipmaps nor the memory of the full one.
 
@@ -241,14 +243,13 @@ The application shows a catalog. Each page shows one item with one image downloa
 
 ## Not available
 
-- No built-in loader for `http` and `https` images, and no `Image` property that takes a URL.
-- No shared, bounded cache of decoded images; applications build one when they need it.
-- No decode-size attribute in XAML; decoding to a size is done in code.
-- No API to decode a bitmap on a worker thread: decoding runs on the UI thread, where the rendering backend is registered.
+- Core `Image` does not include a built-in URL loader or decode-size XAML attribute; add the optional [`ferroui-controls-virtual-image`]({{BASE}}/catalog/virtual-image/) crate when you want bounded decoded caching, HTTP/Browser/SVG loading, disk caching, and XAML decode sizing.
+- No API to decode a bitmap on a worker thread: decoding runs on the UI thread, where the rendering backend is registered (network fetching and disk cache I/O in `ferroui-controls-virtual-image` run off the UI thread).
 
 ## Public APIs
 
 - [`Bitmap`]({{BASE}}/api/ferroui-base/media/imaging/struct-bitmap/), [`WriteableBitmap`]({{BASE}}/api/ferroui-base/media/imaging/struct-writeablebitmap/), [`RenderTargetBitmap`]({{BASE}}/api/ferroui-base/media/imaging/struct-rendertargetbitmap/) — bitmaps.
 - [`IImage`]({{BASE}}/api/ferroui-base/media/trait-iimage/) — the image contract, including `reports_load` and `subscribe_load`.
-- [Image]({{BASE}}/controls/reference/image/) — the control.
+- [Image]({{BASE}}/controls/reference/image/) — the core control.
+- [Virtual image loading]({{BASE}}/catalog/virtual-image/) (`ferroui-controls-virtual-image`) — viewport-gated async image loading, caches, and prefetcher.
 - [`Dispatcher`]({{BASE}}/api/ferroui-base/threading/struct-dispatcher/) and [`JoinHandle`]({{BASE}}/api/ferroui-system/task/struct-joinhandle/) — loading on the UI thread with cancellation.

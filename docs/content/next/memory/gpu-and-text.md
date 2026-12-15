@@ -15,16 +15,16 @@ When a visual leaves the tree, its composition objects are not freed at once: th
 
 | Backend | How a bitmap reaches the GPU | When the GPU copy is released |
 | --- | --- | --- |
-| Skia, Graphite on Metal | A raster image, uploaded on its first draw into a cache keyed by image identity | When nothing else holds the image: the cache is swept at every flush for 60 flushes after an upload, then every 60 flushes. Every 120 flushes Graphite frees resources unused for 15 seconds. |
-| Skia, Ganesh on OpenGL, ANGLE, WebGL, and Vulkan | A raster image that Skia uploads on its first draw | Skia's resource cache, bounded by `SkiaOptions::max_gpu_resource_size_bytes` (128 MiB by default) |
-| Vello | Pixels uploaded on their first draw into a cache keyed by the pixel data | Kept for 16 renders after its last draw; then kept while the cache fits 128 MiB and it was drawn in the last 3600 renders, the least recently drawn released first |
-| Direct2D | A GPU bitmap from the start | With the bitmap. The bitmap also keeps a CPU copy (the encoded file, or the written pixels) to rebuild itself after a device loss. |
-| Quartz | A Metal-backed surface from the start | With the bitmap. Released textures go to a reuse pool keyed by size: at most 64 MiB and 32 textures per size, nothing over 64 MiB; the pool is emptied when it would exceed its limit. |
-| ProGPU | Pixels in memory, copied into the scene | Inside the engine; `ProGpuDevice::trim_memory` releases retained scene snapshots |
+| Skia, Graphite on Metal and Vulkan | A raster image, uploaded on its first draw into a cache keyed by image identity (single in-place mipmapped texture when mipmaps are requested) | Bounded by `SkiaOptions::max_gpu_resource_size_bytes` (128 MiB by default) via Graphite's resource cache limit, LRU eviction, and deterministic drop retirement ring; trims on `MemoryTrimLevel` |
+| Skia, Ganesh on OpenGL, ANGLE, WebGL, and Vulkan | A raster image that Skia uploads on its first draw (`Budgeted::Yes`) | Skia's resource cache, bounded by `SkiaOptions::max_gpu_resource_size_bytes` (128 MiB by default), with explicit surface flush and `MemoryTrimLevel` purging |
+| Vello | Pixels uploaded on their first draw into a cache keyed by the pixel data | Deterministic drop retirement ring; kept for 4 renders after its last draw, then while the cache fits a platform-tiered budget (128 MiB desktop, 64 MiB mobile, 48 MiB browser; 2× hard burst cap) and it was drawn in the last 300 renders, least recently drawn first |
+| Direct2D | A GPU bitmap from the start | With the bitmap. The bitmap also keeps a CPU copy (the encoded file, or the written pixels) to rebuild itself after a device loss. `IDXGIDevice3::Trim()` and pool trimming run on `MemoryTrimLevel`. |
+| Quartz | A Metal-backed surface from the start | With the bitmap. Released textures go to a reuse pool keyed by size (at most 64 MiB and 32 textures per size); native Metal pools and caches trim on `MemoryTrimLevel`. |
+| ProGPU and ProGPU.Rust | Pixels uploaded to a WebGPU texture cache on draw | Deterministic drop retirement ring (`wgpuTextureDestroy`) and byte-budgeted LRU cache (128 MiB desktop, 64 MiB mobile and browser); `trim_memory(level)` releases cached textures and retained snapshots |
 
-So on Skia and Vello an image on screen costs its decoded pixels in memory plus a texture on the GPU, and a texture can outlive its image for a bounded time after it was last drawn. That retention is deliberate: an image that scrolls out of view and back is not uploaded again.
+So on Skia, Vello, and ProGPU an image on screen costs its decoded pixels in memory plus a texture on the GPU, and a texture can outlive its image for a bounded time after it was last drawn. That retention is deliberate: an image that scrolls out of view and back is not uploaded again.
 
-The Skia budget for Ganesh is set when the application is built:
+The Skia budget (honored by both Ganesh and Graphite) is set when the application is built:
 
 ```rust
 use std::rc::Rc;
@@ -35,7 +35,25 @@ builder.with(Rc::new(ferroui_skia::SkiaOptions {
 }))
 ```
 
-`None` uses Skia's own default. Graphite does not use this setting, and Vello's budget is fixed.
+`None` uses Skia's own default. Vello and ProGPU automatically choose desktop, mobile, or browser texture budgets.
+
+## Memory pressure and trimming
+
+FerroUI exposes a three-level `MemoryTrimLevel` policy (`Idle`, `Background`, `Critical`) through `Compositor::trim_memory(level)` and thread-safe `Compositor::request_memory_trim(level)`:
+
+- **`Idle`**: retires dropped textures, frees expired scratch/offscreen buffers, and trims within steady-state budgets. The compositor automatically schedules one `Idle` trim when settling at rest after a disposal burst.
+- **`Background`**: releases reusable texture/frame pools and trims half of cached GPU image textures (for example when an app hides or enters the background).
+- **`Critical`**: aggressively purges all unlocked GPU caches, scratch targets, and native device pools (`IDXGIDevice3::Trim`, Skia `AllResources`, Vello/ProGPU full texture flush, Quartz Metal pool drain).
+
+Platform backends wire OS memory-pressure and backgrounding signals automatically:
+
+- **macOS**: `DISPATCH_SOURCE_TYPE_MEMORYPRESSURE` (`WARN` → `Background`, `CRITICAL` → `Critical`) and application hide (`Background`).
+- **iOS**: `UIApplicationDidReceiveMemoryWarningNotification` (`Critical`) and entering background (`Background`).
+- **Android**: `ComponentCallbacks2::onTrimMemory` levels mapped to `Idle`, `Background`, and `Critical`.
+- **Windows**: minimize / suspend (`Background`) and low-memory notifications (`Critical`).
+- **Browser**: `document.visibilityState === "hidden"` (`Background`).
+
+When using [`ferroui-controls-virtual-image`]({{BASE}}/catalog/virtual-image/), call `VirtualImagePipeline::trim_default_for_level(level)` alongside compositor trims to release unleased decoded images from CPU memory as well.
 
 ## Layer caches and offscreen targets
 
@@ -75,6 +93,7 @@ A `TextBlock` that is dropped lets go of its layout; the layout goes into the id
 
 ## Public APIs
 
-- [`SkiaOptions`]({{BASE}}/api/ferroui-skia/struct-skiaoptions/) — the Ganesh resource budget.
+- [`SkiaOptions`]({{BASE}}/api/ferroui-skia/struct-skiaoptions/) — the Skia Ganesh and Graphite GPU resource budget.
+- [`MemoryTrimLevel`]({{BASE}}/api/ferroui-base/platform/enum-memorytrimlevel/) and [`Compositor`]({{BASE}}/api/ferroui-base/rendering/composition/struct-compositor/) — explicit and OS-triggered GPU memory trimming.
 - [`FontManager`]({{BASE}}/api/ferroui-base/media/struct-fontmanager/) — font collections.
 - [Skia]({{BASE}}/rendering/skia/), [Vello]({{BASE}}/rendering/vello/), [Quartz]({{BASE}}/rendering/quartz/), [Direct2D]({{BASE}}/rendering/direct2d/), and [ProGPU]({{BASE}}/rendering/progpu/) — the backends.

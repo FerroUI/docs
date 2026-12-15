@@ -64,7 +64,7 @@ cargo run -p ferroui-progpu --features text-quality-example --example progpu_tex
 
 ## Current coverage and open work
 
-- **Implemented on macOS (Metal):** shapes, paths, fills and strokes with dashes, solid and gradient brushes, transforms, clips, opacity, compositing layers and blend modes, analytic drop shadows, `draw_color`, persistent glyph atlas and OpenType text shaping, PNG/JPEG/GIF/BMP bitmaps, brush opacity masks, blur/drop-shadow group effects, color matrix/convolution/multiply/lighting (up to 8 lights)/luminance-mask/shader layer effects, cooperative live resize, and worker-thread prewarm.
+- **Implemented on macOS (Metal):** shapes, paths, fills and strokes with dashes, solid and gradient brushes, transforms, clips, opacity, compositing layers and blend modes, analytic drop shadows, `draw_color`, persistent glyph atlas and OpenType text shaping, PNG/JPEG/GIF/BMP bitmaps with deterministic drop retirement (`wgpuTextureDestroy`) and byte-budgeted LRU GPU texture caching (128 MiB desktop, 64 MiB mobile/browser) plus `MemoryTrimLevel` trimming, brush opacity masks, blur/drop-shadow group effects, color matrix/convolution/multiply/lighting (up to 8 lights)/luminance-mask/shader layer effects, cooperative live resize, and worker-thread prewarm.
 - **In progress:** full retained GPU spans and incremental delta updates, Windows Direct3D 12 and Linux Vulkan window surfaces, tile-brush opacity masks, acrylic backdrop, ICO image decoding, and LCD subpixel text.
 
 See the [ProGPU backend design record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/progpu-backend.md) in the FerroUI repository for detailed architecture, measurements, and step-by-step progress.
