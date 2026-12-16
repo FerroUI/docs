@@ -15,16 +15,16 @@ When a visual leaves the tree, its composition objects are not freed at once: th
 
 | Backend | How a bitmap reaches the GPU | When the GPU copy is released |
 | --- | --- | --- |
-| Skia, Graphite on Metal and Vulkan | A raster image, uploaded on its first draw into a cache keyed by image identity (single in-place mipmapped texture when mipmaps are requested) | Bounded by `SkiaOptions::max_gpu_resource_size_bytes` (128 MiB by default) via Graphite's resource cache limit, LRU eviction, and deterministic drop retirement ring; trims on `MemoryTrimLevel` |
-| Skia, Ganesh on OpenGL, ANGLE, WebGL, and Vulkan | A raster image that Skia uploads on its first draw (`Budgeted::Yes`) | Skia's resource cache, bounded by `SkiaOptions::max_gpu_resource_size_bytes` (128 MiB by default), with explicit surface flush and `MemoryTrimLevel` purging |
-| Vello | Pixels uploaded on their first draw into a cache keyed by the pixel data | Deterministic drop retirement ring; kept for 4 renders after its last draw, then while the cache fits a platform-tiered budget (128 MiB desktop, 64 MiB mobile, 48 MiB browser; 2× hard burst cap) and it was drawn in the last 300 renders, least recently drawn first |
+| Skia, Graphite on Metal and Vulkan | Uploaded on first draw into a VT-S3-FIFO cache keyed by image identity (single in-place mipmapped texture when mipmaps are requested); cold bitmaps drop materialized raster pixels once GPU-resident | Bounded by `SkiaOptions::max_gpu_resource_size_bytes` (default inactive VT-S3-FIFO cap: 32 MiB desktop, 16 MiB mobile, 12 MiB browser) via Graphite's resource cache limit, 180-frame idle expiry, weak-token drop retirement, and `MemoryTrimLevel` trimming |
+| Skia, Ganesh on OpenGL, ANGLE, WebGL, and Vulkan | Uploaded on first draw (`Budgeted::Yes`) with VT-S3-FIFO upload tracking; standalone offscreen GPU targets flush on frame end and poll async GPU completion before purging unlocked textures | Bounded by `SkiaOptions::max_gpu_resource_size_bytes` (default inactive VT-S3-FIFO cap: 32 MiB desktop, 16 MiB mobile, 12 MiB browser), 180-frame idle expiry, explicit surface flush, and `MemoryTrimLevel` purging |
+| Vello (Hybrid, GPU Compute, WebGL2, CPU) | Tiles `≤ 512 × 512` pack into adaptive `576 × 576` → `1088 × 1088` 2D ShelfAtlas pages with coalesced free-span reuse and 1 px extruded halos; larger bitmaps use dedicated textures; cold bitmaps pin GPU-resident entries without CPU decompression | Deterministic drop retirement ring, pin-safe VT-S3-FIFO inactive budgets (Hybrid: 32 MiB desktop / 16 MiB mobile / 12 MiB browser; GPU Compute: 16 / 8 / 6 MiB; WebGL2: 12 MiB), 180-render idle expiry, immediate empty atlas page destruction, and `MemoryTrimLevel` trimming |
 | Direct2D | A GPU bitmap from the start | With the bitmap. The bitmap also keeps a CPU copy (the encoded file, or the written pixels) to rebuild itself after a device loss. `IDXGIDevice3::Trim()` and pool trimming run on `MemoryTrimLevel`. |
 | Quartz | A Metal-backed surface from the start | With the bitmap. Released textures go to a reuse pool keyed by size (at most 64 MiB and 32 textures per size); native Metal pools and caches trim on `MemoryTrimLevel`. |
-| ProGPU and ProGPU.Rust | Pixels uploaded to a WebGPU texture cache on draw | Deterministic drop retirement ring (`wgpuTextureDestroy`) and byte-budgeted LRU cache (128 MiB desktop, 64 MiB mobile and browser); `trim_memory(level)` releases cached textures and retained snapshots |
+| ProGPU and ProGPU.Rust | Tiles `≤ 512 × 512` pack into adaptive `576 × 576` → `1088 × 1088` 2D ShelfAtlas pages with quantized shelf heights, coalesced free-span reuse, and 1 px extruded halos; cold bitmaps retain encoded bytes or background QOI | Deterministic drop retirement ring (`wgpuTextureDestroy`), VT-S3-FIFO inactive budgets (32 MiB desktop, 16 MiB mobile, 12 MiB browser), 180-frame idle expiry, immediate empty atlas page destruction, and `trim_memory(level)` |
 
-So on Skia, Vello, and ProGPU an image on screen costs its decoded pixels in memory plus a texture on the GPU, and a texture can outlive its image for a bounded time after it was last drawn. That retention is deliberate: an image that scrolls out of view and back is not uploaded again.
+On Skia, Vello, and ProGPU, a bitmap drawn from an encoded stream drops its uncompressed CPU pixels once GPU-resident (retaining compact encoded bytes, or lossless background-compacted QOI for raw pixel bitmaps `≥ 64 KiB`), so steady-state virtualized feeds avoid holding both full raw CPU and GPU copies simultaneously. Inactive GPU textures are retained within the VT-S3-FIFO budget so scrolling back to recently seen items hits VRAM without re-uploading, while fast forward flings are absorbed by the 25% Small queue without evicting hot thumbnails from the 75% Main queue.
 
-The Skia budget (honored by both Ganesh and Graphite) is set when the application is built:
+The Skia budget (honored by both Ganesh and Graphite) can be overridden when the application is built:
 
 ```rust
 use std::rc::Rc;
@@ -35,7 +35,7 @@ builder.with(Rc::new(ferroui_skia::SkiaOptions {
 }))
 ```
 
-`None` uses Skia's own default. Vello and ProGPU automatically choose desktop, mobile, or browser texture budgets.
+`None` uses the platform-tiered VT-S3-FIFO default (32 MiB desktop, 16 MiB mobile, 12 MiB browser). Vello and ProGPU automatically select desktop, mobile, or browser budgets as well.
 
 ## Memory pressure and trimming
 
