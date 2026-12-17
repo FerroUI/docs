@@ -108,24 +108,23 @@ VirtualImageBrushLoader::release(&brush);
 - **Active-handle lease protection:** every loaded image is returned inside an RAII `ImageHandle`. Even if LRU eviction, `trim_memory`, `clear_memory`, or `dispose` removes an entry from `MemoryImageStore`'s strong cache, any live `ImageHandle` keeps the image valid until the control drops the handle; once the last handle drops, the decoded pixels and GPU texture release deterministically.
 - **Oversized-item bypass:** an image whose estimated decoded size exceeds `MemoryCacheOptions::max_memory_bytes` bypasses the strong cache instead of evicting the working set, and is freed as soon as its active handles drop.
 - **In-flight coalescing and shared cancellation:** concurrent requests for the same `(source, decode_width, decode_height)` share one fetch and decode. Canceling one waiter detaches only that waiter; the shared operation cancels only when the last waiter cancels.
-- **Memory trim integration:** forward OS or application memory pressure to the default pipeline with `VirtualImagePipeline::trim_default_for_level(level)` (`Idle` purges expired entries, `Background` trims 50% LRU, `Critical` clears all unleased strong entries) alongside `Compositor::request_memory_trim(level)`.
+- **Memory trim integration:** every `VirtualImagePipeline` automatically subscribes weakly to `Compositor::register_memory_trim_callback` (`Idle` purges expired entries and sweeps dead attached-loader states whose `Image` or `ImageBrush` owners were dropped, `Background` trims 50% LRU, `Critical` clears all unleased strong entries). You can also trigger trims manually with `VirtualImagePipeline::trim_default_for_level(level)`.
+- **Universal web resources integration:** `WebResourceSourceProvider` (order `900`, enabled by default) automatically delegates to an explicitly registered `WebResourceLoader` from [`ferroui-resources-web`]({{BASE}}/guides/web-resources/), sharing HTTP connection pooling, authentication headers, URL allowlists, browser `fetch()`, and disk caching with the rest of your application. When `ferroui-controls-virtual-image`'s standalone `http` feature is used directly, `HttpSourceProvider` reuses a shared pooled `ureq::Agent`.
 
 ## Prefetching upcoming items
 
 Use `ImagePrefetcher` to warm the cache ahead of the scroll position without pinning active leases:
 
 ```rust
-use ferroui_controls_virtual_image::{ImageFetchRequest, ImagePrefetcher, VirtualImagePipeline};
+use ferroui_controls_virtual_image::{ImagePrefetcher, VirtualImagePipeline};
 
 let prefetcher = ImagePrefetcher::new(VirtualImagePipeline::default_pipeline());
-prefetcher.prefetch(upcoming_urls.into_iter().map(|url| {
-    ImageFetchRequest::new(url).with_decode_size(256, 256)
-}));
+prefetcher.prefetch_range(upcoming_urls, Some(256), Some(256));
 ```
 
 ## Custom source providers and format decoders
 
-Register custom `IImageSourceProvider` (for example, authenticated APIs, encrypted archives, or database blobs) and `IImageFormatDecoder` implementations on `VirtualImagePipelineBuilder`. Providers execute in ascending `order()` (`data:` = 50, assets = 100, files = 200, HTTP/Browser = 1000); decoders resolve in descending `priority()` (SVG = 200, raster = 0) against an `ImageFormatProbe` containing leading header bytes, MIME content type, file extension, and optional `FormatHint`.
+Register custom `IImageSourceProvider` (for example, authenticated APIs, encrypted archives, or database blobs) and `IImageFormatDecoder` implementations on `VirtualImagePipelineBuilder`. Providers execute in ascending `order()` (`data:` = 50, assets = 100, files = 200, universal `WebResourceSourceProvider` = 900, standalone HTTP/Browser = 1000); decoders resolve in descending `priority()` (SVG = 200, raster = 0) against an `ImageFormatProbe` containing leading header bytes, MIME content type, file extension, and optional `FormatHint`.
 
 ## Public APIs
 

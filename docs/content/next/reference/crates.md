@@ -67,6 +67,7 @@ A crate linked here has an API reference in this documentation, extracted for th
 | [`ferroui-dialogs`]({{BASE}}/api/ferroui-dialogs/) | The managed dialogs of FerroUI: the managed file chooser, the managed storage provider and the about dialog |
 | [`ferroui-edit`]({{BASE}}/api/ferroui-edit/) | FerroUI code editor control with virtualized text layout, document services and TextMate highlighting |
 | [`ferroui-fonts-web`]({{BASE}}/api/ferroui-fonts-web/) | Web fonts for FerroUI: @font-face, the CSS Font Loading API, WOFF and WOFF2 |
+| [`ferroui-resources-web`]({{BASE}}/api/ferroui-resources-web/) | Cross-platform asynchronous web resource transports (HTTP/HTTPS, browser `fetch()`, SHA-256 disk cache) and `AppBuilder` integration for FerroUI |
 | [`ferroui-protranslate`]({{BASE}}/api/ferroui-protranslate/) | Native FerroUI bindings, attached properties and XAML extensions for ProTranslate localization |
 | [`ferroui-themes-fluent`]({{BASE}}/api/ferroui-themes-fluent/) | The FerroUI Fluent theme: control themes, colour palettes and resources for the control set, in light and dark variants |
 | [`ferroui-controls-treedatagrid`]({{BASE}}/api/ferroui-controls-treedatagrid/) | The TreeDataGrid control of FerroUI: hierarchical and tabular data in one virtualizing view, with sorting, selection, editing, drag and drop and its control themes |

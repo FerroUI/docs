@@ -77,6 +77,12 @@ The crate is opt-in, and so are its larger parts:
 
 `@font-face` descriptors (`font-weight` and `font-stretch` ranges, `font-style`, `unicode-range`, `font-display`, and the others), `format()` and `tech()`, variable fonts, and color fonts follow the CSS specifications. Variable fonts are drawn at their instance and at the optical size of their text size on Skia, Vello, and Direct2D. Font files are sanitized before a backend sees them.
 
+### Shared web resources and memory pressure
+
+When your application registers a universal loader with [`ferroui-resources-web`]({{BASE}}/guides/web-resources/) (`AppBuilder::with_web_resources`), `DefaultFontFaceFetcher` automatically routes non-local font URLs through `WebResourceLoader::try_current()` (or you can install `WebResourceFontFetcher` explicitly). This lets web fonts share the same pooled HTTP client, custom headers, URL allowlist, browser `fetch()` bridge, and SHA-256 disk cache as images and other assets — without even needing to enable `ferroui-fonts-web`'s standalone `http` feature.
+
+`WebFontCollection` also subscribes weakly to `Compositor::register_memory_trim_callback`: `MemoryTrimLevel::Background` trims unused decoded faces to 50% of budget, and `MemoryTrimLevel::Critical` releases all unreferenced decoded faces and invisible placeholder faces. Calling `delete`, `clear`, or `dispose` releases shaper references, pending fetches, and listeners deterministically.
+
 ## Font features
 
 `FontFeatures` turns OpenType features on and off for a text element, such as `"+tnum"` for tabular numbers or `"-liga"` to turn ligatures off.
