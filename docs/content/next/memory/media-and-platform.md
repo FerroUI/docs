@@ -33,7 +33,13 @@ A `NativeControlHost` creates its native control when it is attached to a window
 
 `WebView2` builds on this: destroying its native control closes its engine (`IWebViewEngine::close`), which destroys the platform web view, drops queued script commands, and resets its navigation state. A web view removed from the tree, or on a closed page, is therefore released with it. Keeping the `WebView2` control in a field and adding it to the tree again creates a new engine and loads the document again.
 
-FerroUI does not include a PDF viewer control.
+## PDF viewer
+
+`PdfView` (in `ferroui-controls-pdf`) renders PDF pages with bounded page-tile and decoded-image caches derived from the media frame budget. When `Source` points to a remote or custom URI handled by an explicitly registered [`WebResourceLoader`]({{BASE}}/guides/web-resources/), `PdfView` fetches the bytes asynchronously, drops the raw `WebResourceLease` once opened, and cancels any in-flight load when `Source` changes, the view detaches from the visual tree, or the control is dropped.
+
+## Web resources
+
+Bytes loaded through [`WebResourceLoader`]({{BASE}}/guides/web-resources/) are returned inside an RAII `WebResourceLease` holding a shared `Arc<[u8]>`. Dropping the lease releases the caller's pin immediately; cached entries stay bounded by platform-tiered LRU budgets and respond automatically to `Compositor::register_memory_trim_callback`. Native X11 and Wayland platform cursors also implement `Drop` with idempotent double-free guards so un-disposed cursor handles never leak native display resources.
 
 ## 3D scenes
 

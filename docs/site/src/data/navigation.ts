@@ -303,6 +303,12 @@ const memoryTopics: TopicGroup = {
 export function topicsFor(version: string): TopicGroup[] {
   if (version !== 'next') return sharedTopics;
   return sharedTopics.flatMap((group) => (group.id === 'concepts' ? [group, memoryTopics] : [group])).map((group) => {
+    if (group.id === 'data') {
+      const idx = group.items.findIndex(([, slug]) => slug === 'guides/async');
+      const items = [...group.items];
+      items.splice(idx >= 0 ? idx + 1 : items.length, 0, ['Web resources & async assets', 'guides/web-resources']);
+      return { ...group, items };
+    }
     if (group.id === 'controls') {
       const idx = group.items.findIndex(([, slug]) => slug === 'catalog/repeater');
       const items = [...group.items];

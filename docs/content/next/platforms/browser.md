@@ -44,6 +44,10 @@ The view of that lifetime is a control, written in XAML or in declarative Rust. 
 
 A browser has no system fonts that the renderer can read. Register the fonts the application uses: an embedded collection such as the Inter family (`with_inter_font`), files the host page provides, or [web fonts]({{BASE}}/text/fonts/#web-fonts) loaded with `@font-face`. Include fonts for every script the application shows.
 
+## Web resources and async assets
+
+To load remote images, SVGs, fonts, Markdown images, Lottie animations, PDFs, or arbitrary files asynchronously in the browser, enable the `browser` feature of [`ferroui-resources-web`]({{BASE}}/guides/web-resources/) and call `.with_web_resources(|w| { w.with_default_network(); })` on `AppBuilder`. `BrowserWebResourceProvider` uses `fetch()` with `AbortController` cancellation wired to `CancellationToken`, configurable CORS credentials (`ResourceCredentials`), request headers, and streaming `max_size` enforcement, while `StandardWebResourceLoader` automatically caps its browser raw-byte LRU cache at 24 MiB and trims when `document.visibilityState` becomes `"hidden"`.
+
 ## Threads
 
 The default build does not require cross-origin isolation. The optional threaded renderer uses browser workers and requires the appropriate browser capabilities and isolation. GitHub Pages cannot set arbitrary response headers; the catalog has a service-worker-assisted isolation path. Documentation examples use the non-threaded mode to avoid reloading the documentation shell.

@@ -50,10 +50,11 @@ Platform backends wire OS memory-pressure and backgrounding signals automaticall
 - **macOS**: `DISPATCH_SOURCE_TYPE_MEMORYPRESSURE` (`WARN` → `Background`, `CRITICAL` → `Critical`) and application hide (`Background`).
 - **iOS**: `UIApplicationDidReceiveMemoryWarningNotification` (`Critical`) and entering background (`Background`).
 - **Android**: `ComponentCallbacks2::onTrimMemory` levels mapped to `Idle`, `Background`, and `Critical`.
-- **Windows**: minimize / suspend (`Background`) and low-memory notifications (`Critical`).
+- **Windows**: minimize / suspend (`Background`) and low-memory `WM_COMPACTING` notifications (`Critical`).
+- **Linux (X11 and Wayland)**: window minimize (`Background`).
 - **Browser**: `document.visibilityState === "hidden"` (`Background`).
 
-When using [`ferroui-controls-virtual-image`]({{BASE}}/catalog/virtual-image/), call `VirtualImagePipeline::trim_default_for_level(level)` alongside compositor trims to release unleased decoded images from CPU memory as well.
+CPU-side resource caches subscribe automatically via `Compositor::register_memory_trim_callback`: `StandardWebResourceLoader` ([web resources]({{BASE}}/guides/web-resources/)), `WebFontCollection` ([web fonts]({{BASE}}/text/fonts/)), and `VirtualImagePipeline` ([virtual image loading]({{BASE}}/catalog/virtual-image/)) all hold weak callbacks and trim unused entries automatically alongside GPU caches without manual forwarding. Applications can also register their own trim callbacks with `Compositor::register_memory_trim_callback` (dropping the returned `Subscription` unregisters the callback).
 
 ## Layer caches and offscreen targets
 

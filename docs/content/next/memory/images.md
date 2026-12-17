@@ -11,7 +11,7 @@ An image in FerroUI is a value with owners, like any other. The decoded pixels a
 - A `Bitmap` releases its decoded pixels and its platform bitmap when its last reference is dropped. No `Dispose` call is needed; `Bitmap::dispose` exists only to let go of a reference early.
 - The renderer keeps a reference while a recorded frame still draws the bitmap, and the GPU texture made from it is freed by the backend's own cache policy once nothing draws it.
 - Decode to the size you display with `Bitmap::decode_to_width` or `decode_to_height`: a full-resolution photo shown as a thumbnail otherwise costs its full size in memory and on the GPU.
-- Core `Image` keeps zero built-in network or caching overhead. When you need viewport-gated async loading, DPI-quantized decode sizing, bounded LRU memory and disk caches, or optional HTTP/Browser/SVG loading in virtualized lists, add the pay-for-use [`ferroui-controls-virtual-image`]({{BASE}}/catalog/virtual-image/) crate.
+- Core `Image` keeps zero built-in network or caching overhead. When you need universal async web resource loading (`https:`, opt-in `http:`, browser `fetch()`, SHA-256 disk caching, and custom providers) across `Image`, `ImageBrush`, SVG, Markdown, icons, Lottie, PDFs, and web fonts, add the pay-for-use [`ferroui-resources-web`]({{BASE}}/guides/web-resources/) crate. When you also need viewport-gated async loading, DPI-quantized decode sizing, and bounded decoded-bitmap LRU caching in virtualized lists, add [`ferroui-controls-virtual-image`]({{BASE}}/catalog/virtual-image/).
 - A page that is navigated away from is dropped unless its `NavigationCacheMode` asks the `Frame` to keep it, so the image goes with it.
 
 The sections below cover each step and each scenario in detail.
@@ -22,6 +22,7 @@ The sections below cover each step and each scenario in detail.
 | --- | --- | --- |
 | `IImage` | `ferroui_base::media` | The trait of anything an `Image` control or an image brush can draw. Images compare by reference. |
 | `Bitmap` | `ferroui_base::media::imaging` | Decoded pixels in a platform bitmap of the active rendering backend. Created from a file, a stream, or pixel data. |
+| `AsyncBitmapImage` | `ferroui_base::media::imaging` | Asynchronous `IImage` and `IImageBrushSource` backed by `WebResourceLoader`. Cancels in-flight fetches on `dispose()` or `Drop`, drops its raw `WebResourceLease` immediately after decode, and notifies `Image` / `ImageBrush` on completion. |
 | `WriteableBitmap` | `ferroui_base::media::imaging` | A bitmap whose pixels the application writes through `lock()`. |
 | `RenderTargetBitmap` | `ferroui_base::media::imaging` | A bitmap that holds the rendering of a visual or the result of a drawing context. |
 | `CroppedBitmap` | `ferroui_base::media::imaging` | A part of another image; it holds its `Source` image. |
@@ -77,13 +78,14 @@ When XAML sets an image property from text, such as `<Image Source="/Assets/hero
 
 - The element owns its bitmap, so the bitmap lives exactly as long as the element.
 - Each conversion decodes its own bitmap. FerroUI keeps no shared cache of decoded images, so two elements with the same path hold two bitmaps. To share one image across elements, create it once in code and bind both elements to it.
-- Text in XAML on core `Image` cannot be an `http` or `https` URL, and core `Image` has no decode-size attribute. For URL loading, bounded caching, and XAML decode-size attributes (`DecodeWidth`, `DecodeHeight`, `AutoDecodeSize`), use [`VirtualImage` or `VirtualImageLoader`]({{BASE}}/catalog/virtual-image/) from `ferroui-controls-virtual-image`, or decode manually in code as shown below.
+- Text in XAML on core `Image` and `ImageBrush` decodes local `file:` and embedded `ferres:`/`resm:` assets synchronously. For `data:` URIs or remote URLs (such as `https://...`), `BitmapTypeConverter` returns an `AsyncBitmapImage` once the application explicitly installs a loader via [`ferroui-resources-web`]({{BASE}}/guides/web-resources/) (so untrusted XAML never makes unexpected network requests unless the app opts in). For viewport gating, bounded decoded caching, and XAML decode-size attributes (`DecodeWidth`, `DecodeHeight`, `AutoDecodeSize`), use [`VirtualImage` or `VirtualImageLoader`]({{BASE}}/catalog/virtual-image/) from `ferroui-controls-virtual-image`.
 
 ## Images from the network
 
-Core `Image` does not link an HTTP client or take a URL directly. You have two options:
+Core `Image` links no HTTP or TLS stack on its own. You have three options:
 
-- **Use `ferroui-controls-virtual-image` (recommended for lists and catalogs):** enable the opt-in `http` (desktop/mobile) or `browser` (`fetch()`) feature and use [`VirtualImage`]({{BASE}}/catalog/virtual-image/) for viewport gating, scroll debouncing, priority concurrency limits, SHA-256 disk caching, and bounded LRU memory caching with deterministic handle release.
+- **Use `ferroui-resources-web` + `AsyncBitmapImage` (universal async web resources):** call `.with_web_resources(...)` on `AppBuilder` with the `http` (desktop/mobile) or `browser` (`fetch()`) feature and optional `disk-cache`. Both XAML `<Image Source="https://..."/>` / `<ImageBrush Source="https://..."/>` and Rust `AsyncBitmapImage::from_uri_with_options(...)` load asynchronously with in-flight coalescing, bounded raw-byte caching, `Drop` cancellation, and automatic `Compositor` memory-pressure trimming. See [Web resources and async assets]({{BASE}}/guides/web-resources/).
+- **Use `ferroui-controls-virtual-image` (recommended for lists and catalogs):** builds on the same universal `WebResourceLoader` (or its own optional `http`/`browser` features) and adds [`VirtualImage`]({{BASE}}/catalog/virtual-image/) viewport gating, scroll debouncing, priority concurrency limits, DPI-quantized decode sizing, and bounded decoded-bitmap LRU caching with deterministic handle release.
 - **Load manually into `Image`:** download the bytes with the HTTP client of your choice, then decode and display them on the UI thread. The pattern below downloads on a worker thread, holds the control weakly while the download runs, and returns a handle that cancels the operation:
 
 ```rust
@@ -160,7 +162,7 @@ See [the worked example](#worked-example-a-catalog-of-downloaded-images) below.
 
 ### Images in other controls
 
-`ImageBrush` holds its image like `Image` does. `BitmapIcon` loads its `UriSource` when it is first needed and keeps the bitmap until the URI changes or the icon is dropped. `MarkdownTextBlock` shows an image only through the resolver the application sets (`set_image_resolver`) or from the application's assets, so a Markdown document never downloads images by itself.
+`ImageBrush` holds its image like `Image` does and invalidates automatically when an `AsyncBitmapImage` completes. `BitmapIcon` loads its `UriSource` asynchronously via `WebResourceLoader` when needed and cancels pending loads when the URI changes, the icon detaches, or the icon is dropped. `MarkdownTextBlock` resolves images through a custom resolver (`set_image_resolver`), application `ferres:` assets, `data:` URIs, or an explicitly registered `WebResourceLoader` (via `AsyncBitmapImage`), so an untrusted Markdown document never fetches over the network unless the application opts in. `{SvgImage}` and `AsyncSvgImage` follow the same opt-in rule (`file:` remains blocked).
 
 ## On the GPU
 
@@ -251,10 +253,13 @@ The application shows a catalog. Each page shows one item with one image downloa
 
 ## Not available
 
-- Core `Image` does not include a built-in URL loader or decode-size XAML attribute; add the optional [`ferroui-controls-virtual-image`]({{BASE}}/catalog/virtual-image/) crate when you want bounded decoded caching, HTTP/Browser/SVG loading, disk caching, and XAML decode sizing.
-- No API to decode a bitmap on a worker thread: decoding runs on the UI thread, where the rendering backend is registered (network fetching and disk cache I/O in `ferroui-controls-virtual-image` run off the UI thread).
+- Core `Image` does not include XAML decode-size attributes or viewport-gated offscreen unloading; add [`ferroui-controls-virtual-image`]({{BASE}}/catalog/virtual-image/) for virtualized lists, or pass `AsyncImageOptions` to `AsyncBitmapImage` for per-image decode sizing.
+- No API to decode a bitmap on a worker thread: decoding runs on the UI thread, where the rendering backend is registered (network fetching, `file:` reads, and disk cache I/O in `WebResourceLoader`, `ferroui-resources-web`, and `ferroui-controls-virtual-image` all run off the UI thread).
 
 ## Public APIs
+
+- [`AsyncBitmapImage`]({{BASE}}/api/ferroui-base/media/imaging/struct-asyncbitmapimage/) — asynchronous `IImage` and `IImageBrushSource`.
+- [`ferroui-base::platform::web_resources`]({{BASE}}/api/ferroui-base/platform/web_resources/) and [`ferroui-resources-web`]({{BASE}}/api/ferroui-resources-web/) — universal async web resource loading ([guide]({{BASE}}/guides/web-resources/)).
 
 - [`Bitmap`]({{BASE}}/api/ferroui-base/media/imaging/struct-bitmap/), [`WriteableBitmap`]({{BASE}}/api/ferroui-base/media/imaging/struct-writeablebitmap/), [`RenderTargetBitmap`]({{BASE}}/api/ferroui-base/media/imaging/struct-rendertargetbitmap/) — bitmaps.
 - [`IImage`]({{BASE}}/api/ferroui-base/media/trait-iimage/) — the image contract, including `reports_load` and `subscribe_load`.

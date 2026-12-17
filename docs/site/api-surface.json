@@ -174,7 +174,8 @@
       "crate": "ferroui-base",
       "path": "platform",
       "subtrees": [
-        "storage"
+        "storage",
+        "web_resources"
       ],
       "names": [
         "AlphaFormat",
@@ -204,10 +205,32 @@
         "IRuntimePlatform",
         "RuntimePlatformInfo",
         "register_assets",
-        "register_manifest_resources"
+        "register_manifest_resources",
+        "IWebResourceLoader",
+        "IWebResourceProvider",
+        "StandardWebResourceLoader",
+        "WebResourceLoader",
+        "WebResourceRequest",
+        "WebResourcePayload",
+        "WebResourceLease",
+        "WebResourceError",
+        "WebResourcePolicy",
+        "WebResourceCacheStats",
+        "WebResourceFuture",
+        "ResourceDestination",
+        "ResourceCredentials",
+        "ResourceCacheMode",
+        "ResourcePriority",
+        "DataUriResourceProvider",
+        "EmbeddedAssetResourceProvider",
+        "LocalFileResourceProvider",
+        "decode_data_uri",
+        "read_limited",
+        "read_limited_cancellable",
+        "default_platform_cache_bytes"
       ],
       "patterns": [],
-      "description": "Application assets, pixel formats, storage, system appearance, and native hosting handles."
+      "description": "Application assets, universal async web resources, pixel formats, storage, system appearance, and native hosting handles."
     },
     {
       "crate": "ferroui-controls",
