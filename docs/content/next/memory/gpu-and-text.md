@@ -94,7 +94,7 @@ A `TextBlock` that is dropped lets go of its layout; the layout goes into the id
 
 ## Public APIs
 
-- [`SkiaOptions`]({{BASE}}/api/ferroui-skia/struct-skiaoptions/) — the Skia Ganesh and Graphite GPU resource budget.
+- [`SkiaOptions`]({{BASE}}/api/ferroui-skia/use-skiaoptions/) — the Skia Ganesh and Graphite GPU resource budget.
 - [`MemoryTrimLevel`]({{BASE}}/api/ferroui-base/platform/enum-memorytrimlevel/) and [`Compositor`]({{BASE}}/api/ferroui-base/rendering/composition/struct-compositor/) — explicit and OS-triggered GPU memory trimming.
 - [`FontManager`]({{BASE}}/api/ferroui-base/media/struct-fontmanager/) — font collections.
 - [Skia]({{BASE}}/rendering/skia/), [Vello]({{BASE}}/rendering/vello/), [Quartz]({{BASE}}/rendering/quartz/), [Direct2D]({{BASE}}/rendering/direct2d/), and [ProGPU]({{BASE}}/rendering/progpu/) — the backends.
