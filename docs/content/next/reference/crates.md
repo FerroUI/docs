@@ -35,6 +35,8 @@ A crate linked here has an API reference in this documentation, extracted for th
 | [`ferroui-reactiveui`]({{BASE}}/api/ferroui-reactiveui/) | A port of ReactiveUI for FerroUI, in its System.Reactive flavour with the run time of ReactiveUI.Binding: reactive objects, commands, property observation, bindings, view location, activation and routing for MVVM, independent of the user interface |
 | [`ferroui-reactiveui-testing`]({{BASE}}/api/ferroui-reactiveui-testing/) | A port of ReactiveUI.Testing for ferroui-reactiveui: running code with test schedulers, the builders of test data and the helpers of tests of view models |
 | [`ferroui-media3d`]({{BASE}}/api/ferroui-media3d/) | WPF-style 3D for FerroUI: the Media3D values, and the scene model of Viewport3D |
+| [`ferroui-physics`]({{BASE}}/api/ferroui-physics/) | Standalone hardware-accelerated 2D physics and UI motion engine: rigid bodies, CCD, joints, XPBD cloth and soft bodies, SIMD and wgpu GPU compute particles, analytical UI springs, visual-tree bindings, and compositor simulations |
+| [`ferroui-nodegraph`]({{BASE}}/api/ferroui-nodegraph/) | Grasshopper-style parametric node graph and DataTree evaluation engine, headless GraphRuntime host API, optional physics nodes, and native-control FerroUI visual editor |
 | [`ferroui`]({{BASE}}/api/ferroui/) | FerroUI in one dependency: the facade crate that re-exports the common crates under short names, with a prelude and features that choose the platform, the theme and the backends |
 
 ## Controls and themes

@@ -28,6 +28,8 @@ def run(args):
             'ferroui-controls-virtual-image':['http','svg'],
             'ferroui-media-camera-controls':['qr'],
             'ferroui-resources-web':['http','disk-cache'],
+            'ferroui-physics':['gpu','ferroui'],
+            'ferroui-nodegraph':['ferroui','physics'],
         }
         for package in packages:
             application_features += [package['name']+'/'+f for f in approved.get(package['name'],[]) if f in package['features']]

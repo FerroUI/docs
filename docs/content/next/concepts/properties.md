@@ -60,7 +60,7 @@ A styled property can have values from several sources at once. The effective va
 6. A value inherited from an ancestor.
 7. The default value of the property.
 
-This order explains common surprises. A style cannot override a value you set in code; clear the local value instead. An animation wins while it runs and gives the value back when it ends. A control that changes one of its own properties uses `set_current_value`, which changes the effective value without replacing the binding or style that owns it.
+This order explains common surprises. A style cannot override a value you set in code; clear the local value instead. An animation wins while it runs and gives the value back when it ends. A control or motion driver that temporarily overrides one of its own properties uses `set_current_value`, which changes the effective value without replacing the binding or style that owns it, and calls `restore_current_value` when detaching so local inputs, styles, animations, inheritance, and defaults reevaluate from their live sources while preserving any later direct write or pre-existing override.
 
 `get_base_value` returns the value without animations, and the developer tools show every source of a property and which one wins.
 
@@ -103,7 +103,7 @@ When writing values generically from reactive code, `FerroObject::try_set_value_
 
 ## Public APIs
 
-- [`FerroObject`]({{BASE}}/api/ferroui-base/struct-ferroobject/) — `get_value`, `set_value`, `set_current_value`, `clear_value`, `property_changed`.
+- [`FerroObject`]({{BASE}}/api/ferroui-base/struct-ferroobject/) — `get_value`, `set_value`, `set_current_value`, `restore_current_value`, `clear_value`, `property_changed`.
 - [`StyledProperty`]({{BASE}}/api/ferroui-base/struct-styledproperty/) and [`FerroProperty`]({{BASE}}/api/ferroui-base/struct-ferroproperty/) — property definitions.
 - [`BindingPriority`]({{BASE}}/api/ferroui-base/data/enum-bindingpriority/) — the priorities of value sources.
 - [Inside the framework]({{BASE}}/overview/internals/#the-property-system-and-the-value-store) — how the value store resolves values.

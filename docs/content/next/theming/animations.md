@@ -12,6 +12,7 @@ FerroUI provides four animation layers that share the same visual tree and clock
 | WinUI `Storyboard` & `VisualStateManager` | UI thread (animation priority) | Control template visual states, `VisualTransition`s, coordinated multi-target timelines |
 | `ConnectedAnimationService` | Compositor / overlay | Flying an element (such as a card image or title) from one page to another during navigation |
 | `Compositor` animations | Render thread | Smooth offset, scale, rotation, opacity, and expression animations that stay fluid while the UI thread is busy |
+| Physics & `ICompositionSimulation` | Compositor clock / UI bridge | Interruptible analytical springs, inertia scrollers, rigid/soft-body motion, and physics-driven shader effects via `ferroui-physics` |
 
 ## Property transitions
 
@@ -106,5 +107,6 @@ Respect reduced-motion preferences and avoid fast flashing or mandatory long del
 
 - [`Storyboard`]({{BASE}}/api/ferroui-controls/animation/struct-storyboard/) and [`ConnectedAnimationService`]({{BASE}}/api/ferroui-controls/animation/struct-connectedanimationservice/) — WinUI storyboards, easing functions, and connected animations.
 - [`Animation`]({{BASE}}/api/ferroui-base/animation/struct-animation/) and [`DoubleTransition`]({{BASE}}/api/ferroui-base/animation/struct-doubletransition/) — property transitions and key-frame animations.
-- [`Compositor`]({{BASE}}/api/ferroui-base/rendering/composition/struct-compositor/) — render-thread composition animations.
+- [`Compositor`]({{BASE}}/api/ferroui-base/rendering/composition/struct-compositor/) — render-thread composition animations and simulations.
+- [Physics engine and UI motion]({{BASE}}/guides/physics/) — analytical springs, rubber-band inertia scrolling, visual-tree physics, and `CompositorPhysicsSimulation`.
 - [Styles and templates]({{BASE}}/concepts/styling/) and [styles, themes & motion]({{BASE}}/declarative/styling/).

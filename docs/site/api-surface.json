@@ -360,12 +360,23 @@
         "LoadedImageSurface",
         "SpriteVisual",
         "ThemeShadowVisual",
-        "AnimationCompletion"
+        "AnimationCompletion",
+        "ICompositionSimulation",
+        "HarmonicWaveSimulation",
+        "HarmonicEffectDriver",
+        "SimulationId",
+        "SimulationMode",
+        "SimulationFrame",
+        "SimulationStepResult",
+        "SimulationEffectUpdate",
+        "SimulationVisualPatch",
+        "SimulationTarget",
+        "SimulationVisualLease"
       ],
       "patterns": [
         "^Composition"
       ],
-      "description": "Application composition objects: visuals, shapes, brushes, effects, animations, and custom drawing. Obtain a compositor from a top-level view to build a composition visual tree."
+      "description": "Application composition objects: visuals, shapes, brushes, effects, animations, simulations, leases, and custom drawing. Obtain a compositor from a top-level view to build a composition visual tree."
     }
   ]
 }

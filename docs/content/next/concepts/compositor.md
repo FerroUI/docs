@@ -46,6 +46,30 @@ For every visual, the compositor keeps a composition visual with the visual's tr
 
 Animations of the composition layer run on the render thread. They keep running smoothly while the UI thread is busy, because no UI-thread work is needed per frame. `ElementComposition::get_element_visual` returns the composition visual of an element. Its properties, such as offset, scale, rotation, and opacity, take key-frame and expression animations (`create_expression_animation` on the compositor), and implicit animations (`create_implicit_animation_collection`) start an animation whenever a property changes. Transitions and key-frame animations of styles run on the UI thread through the property system and suit values that layout or bindings depend on.
 
+## Composition simulations and property leases
+
+`ferroui_base::rendering::composition` defines a domain-agnostic simulation contract so physics engines, spring choreographies, harmonic waves, audio-reactive shaders, or particle systems can drive composition visuals and GPU effects directly on the compositor's frame clock without triggering layout passes:
+
+- **`ICompositionSimulation` and `SimulationMode`:** implement `ICompositionSimulation` and tag it with `SimulationMode` (`Physics`, `SpringDynamics`, `Harmonic`, `AudioReactive`, `Particles`, or `Custom(&'static str)`). Return `SimulationStepResult::Active` while in motion and `SimulationStepResult::Idle` once settled so the compositor automatically sleeps the frame clock until woken via `CompositionSimulationHandle::wake` or `Compositor::wake_simulations`.
+- **RAII registration:** `Compositor::register_simulation` returns a `CompositionSimulationHandle` with `pause`, `resume`, `wake`, and automatic unregistration on drop. `HarmonicWaveSimulation` ships in `ferroui-base` as a built-in zero-physics reference mode, while [`ferroui-physics`]({{BASE}}/guides/physics/#compositor-simulation-and-gpu-shader-effects) provides `CompositorPhysicsSimulation`.
+- **Reversible per-property leases (`SimulationVisualLease`):** keep one lease per `SimulationTarget` (`Composition(Rc<CompositionVisual>)` or `Visual(Ref<Visual>)`) and apply sparse `SimulationVisualPatch` updates through `ctx.apply_leased(&mut lease, &target, &patch)` (or `lease.apply`). Each lease claims only the properties it writes (`translation`, `offset`, `rotation_angle`, `scale`, `center_point`, `opacity`, and `effect`). Multiple leases can drive disjoint fields on the same visual; when two leases write the same field, the last writer owns it and releasing an older lease cannot undo the newer owner's write. Releasing the final owner restores the original handoff value or live UI source while preserving any differing direct application write.
+
+```rust
+use ferroui_base::rendering::composition::{
+    SimulationTarget, SimulationVisualLease, SimulationVisualPatch,
+};
+
+let target = SimulationTarget::visual(card.clone());
+let mut motion = SimulationVisualLease::new();
+let mut fade = SimulationVisualLease::new();
+
+motion.apply(&target, &SimulationVisualPatch::new().with_translation_2d(24.0, 0.0));
+fade.apply(&target, &SimulationVisualPatch::new().with_opacity(0.6));
+
+motion.release(); // Restores translation; `fade` still owns opacity.
+fade.release();   // Restores the current UI opacity source.
+```
+
 ## Effects
 
 `Visual.Effect` applies an effect to a visual and its children: blur, drop shadow, and the shader effects of the effects library. Effects are compiled once per device and drawn on the GPU in every backend. See [effects and materials]({{BASE}}/theming/effects/).
@@ -67,4 +91,6 @@ On the desktop, the render thread is the default: the UI thread records and comm
 - [`DrawingContext`]({{BASE}}/api/ferroui-base/media/struct-drawingcontext/) — drawing from `render`.
 - [`Visual`]({{BASE}}/api/ferroui-base/struct-visual/) — `render`, `invalidate_visual`, `effect`, `render_transform`, `opacity`.
 - [`Compositor`]({{BASE}}/api/ferroui-base/rendering/composition/struct-compositor/) and [`CompositionVisual`]({{BASE}}/api/ferroui-base/rendering/composition/struct-compositionvisual/) — the composition layer.
+- [`ICompositionSimulation`]({{BASE}}/api/ferroui-base/rendering/composition/trait-icompositionsimulation/), [`SimulationVisualLease`]({{BASE}}/api/ferroui-base/rendering/composition/struct-simulationvisuallease/), and [`SimulationVisualPatch`]({{BASE}}/api/ferroui-base/rendering/composition/struct-simulationvisualpatch/) — composition simulations and reversible multi-owner property leases.
+- [Physics engine and UI motion]({{BASE}}/guides/physics/) — `CompositorPhysicsSimulation` and GPU shader effects built on this contract.
 - [Rendering backends]({{BASE}}/rendering/overview/) — the renderer that draws the composed tree.

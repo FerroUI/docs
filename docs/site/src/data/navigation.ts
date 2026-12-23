@@ -310,9 +310,17 @@ export function topicsFor(version: string): TopicGroup[] {
       return { ...group, items };
     }
     if (group.id === 'controls') {
-      const idx = group.items.findIndex(([, slug]) => slug === 'catalog/repeater');
       const items = [...group.items];
-      items.splice(idx >= 0 ? idx + 1 : items.length, 0, ['Virtual image loading', 'catalog/virtual-image']);
+      const repeaterIdx = items.findIndex(([, slug]) => slug === 'catalog/repeater');
+      items.splice(repeaterIdx >= 0 ? repeaterIdx + 1 : items.length, 0, ['Virtual image loading', 'catalog/virtual-image']);
+      const threeDIdx = items.findIndex(([, slug]) => slug === 'catalog/3d');
+      items.splice(threeDIdx >= 0 ? threeDIdx + 1 : items.length, 0, ['Node graph editor', 'catalog/nodegraph']);
+      return { ...group, items };
+    }
+    if (group.id === 'theming') {
+      const items = [...group.items];
+      const animIdx = items.findIndex(([, slug]) => slug === 'theming/animations');
+      items.splice(animIdx >= 0 ? animIdx + 1 : items.length, 0, ['Physics & UI motion', 'guides/physics']);
       return { ...group, items };
     }
     if (group.id === 'rendering') {
