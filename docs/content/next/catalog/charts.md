@@ -63,6 +63,6 @@ Keep the view's series type consistent with the chosen chart library. The built-
 ## Public APIs and controls
 
 - [CartesianChart]({{BASE}}/controls/reference/cartesianchart/) — LiveCharts axes, series, and properties.
-- [Built-in Chart]({{BASE}}/controls/reference/ferroui-controls-charts/chart/) and [LiveCharts Chart base]({{BASE}}/controls/reference/ferroui-livecharts/chart/) — distinct control families.
-- [`LineSeries`]({{BASE}}/api/ferroui-controls-livecharts/struct-lineseries/) — the line series used above.
+- [Built-in Chart]({{BASE}}/controls/reference/chart/) and [LiveCharts Chart base]({{BASE}}/controls/reference/livechart/) — distinct control families.
+- [`LiveLineSeries`]({{BASE}}/api/ferroui-controls-livecharts/struct-livelineseries/) — the line series used above.
 - [Collections]({{BASE}}/guides/collections/) and [async updates]({{BASE}}/guides/async/).
