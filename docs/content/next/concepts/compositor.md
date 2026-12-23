@@ -42,6 +42,8 @@ For every visual, the compositor keeps a composition visual with the visual's tr
 | A property that affects measure | Layout runs for the affected branch, then recording for what moved or changed |
 | Nothing | No frame is drawn |
 
+Non-retained full-frame export targets (such as [`ferroui-skia-svg`]({{BASE}}/rendering/svg-export/)'s `SvgRenderTarget`) can opt into `IRenderTarget::prefers_full_frame_rendering()`. When active and no intermediate-layer overlay is required, the compositor bypasses its retained bitmap intermediary, invalidates the full frame so unchanged siblings are included, and delivers original vector drawing commands directly. Destination contexts can also implement `IDrawingContextImpl::try_blit_layer` to audit resource affinity and CPU readability before blitting an offscreen layer.
+
 ## Composition animations
 
 Animations of the composition layer run on the render thread. They keep running smoothly while the UI thread is busy, because no UI-thread work is needed per frame. `ElementComposition::get_element_visual` returns the composition visual of an element. Its properties, such as offset, scale, rotation, and opacity, take key-frame and expression animations (`create_expression_animation` on the compositor), and implicit animations (`create_implicit_animation_collection`) start an animation whenever a property changes. Transitions and key-frame animations of styles run on the UI thread through the property system and suit values that layout or bindings depend on.

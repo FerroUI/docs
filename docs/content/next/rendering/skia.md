@@ -54,8 +54,19 @@ Set `FERROUI_METAL_LIBRARIES=off` to bypass precompiled libraries while diagnosi
 
 The Skia backend skips the parts of a frame that did not change, records pipelined bands of a frame on worker threads, and adapts the number of bands automatically when `SkiaOptions::frame_pipelining_bands` is left at its default (adding bands under heavy frames up to the machine's performance core count minus the UI and render threads, and returning them when frames become light again). On Vulkan it keeps up to two frames in flight without waiting for the GPU every frame.
 
+## SVG export and Skia export helpers
+
+`ferroui-skia-svg` layers deterministic SVG and SVGZ export, technical inspection views, and opt-in UI semantic metadata directly onto `ferroui-skia`'s drawing contracts. To support lossless picture capture and safe resource auditing without silent GPU readbacks, `ferroui-skia` exposes:
+
+- `PictureRenderTarget::create_export_drawing_context` and `create_export_drawing_context_with_bounds` to record Skia pictures including `ISkiaApiLeaseFeature` native canvas commands, with weak-reference lease lifetime hardening so retained features cannot outlive their drawing context.
+- `GlyphRunImpl::has_vector_outlines()` to distinguish outline-capable glyph runs (including empty-ink whitespace glyphs across CoreText, DirectWrite, and FreeType) from color or bitmap emoji runs.
+- `is_bitmap_cpu_readable()` to verify CPU pixel readability before export or native layer blitting so GPU-only textures fail closed instead of triggering hidden readbacks.
+
+See the [SVG export guide]({{BASE}}/rendering/svg-export/) for recording APIs, fidelity policies, compositor capture, and UI semantics.
+
 ## Public APIs
 
 - [`ferroui-skia`]({{BASE}}/api/ferroui-skia/) — `SkiaApplicationExtensions::use_skia` and the backend's options.
+- [`ferroui-skia-svg`]({{BASE}}/api/ferroui-skia-svg/) — Skia-based SVG/SVGZ export, inspection views, and UI semantics.
 - [Choose a renderer]({{BASE}}/rendering/overview/).
-- The [text rendering record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/text-rendering.md) and the [GPU rendering record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/gpu-rendering.md).
+- The [text rendering record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/text-rendering.md), the [GPU rendering record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/gpu-rendering.md), and the [SVG backend record](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/svg-backend.md).

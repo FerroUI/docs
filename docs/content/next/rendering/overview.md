@@ -65,8 +65,12 @@ The platform options of each backend (`Win32PlatformOptions::rendering_mode`, `X
 
 `ferroui-progpu` is now on the `main` branch (built from the repository with the `third_party/ProGPU` submodule; not yet published to crates.io). See the [ProGPU guide]({{BASE}}/rendering/progpu/) for setup, `use_progpu()`, ControlCatalog flags, and current platform coverage.
 
+## SVG export
+
+For deterministic vector `.svg` and `.svgz` export of drawings, laid-out visual trees, or full compositor frames — including technical inspection views and opt-in UI semantic metadata — use [`ferroui-skia-svg`]({{BASE}}/rendering/svg-export/), layered on `ferroui-skia`.
+
 ## Public APIs
 
 - [`AppBuilderDesktopExtensions`]({{BASE}}/api/ferroui-desktop/trait-appbuilderdesktopextensions/) — `use_platform_detect`.
-- [`ferroui-skia`]({{BASE}}/api/ferroui-skia/) and [`ferroui-vello`]({{BASE}}/api/ferroui-vello/).
+- [`ferroui-skia`]({{BASE}}/api/ferroui-skia/), [`ferroui-skia-svg`]({{BASE}}/api/ferroui-skia-svg/), and [`ferroui-vello`]({{BASE}}/api/ferroui-vello/).
 - [Rendering and the compositor]({{BASE}}/concepts/compositor/).
