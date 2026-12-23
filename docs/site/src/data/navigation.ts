@@ -326,10 +326,11 @@ export function topicsFor(version: string): TopicGroup[] {
     if (group.id === 'rendering') {
       return {
         ...group,
-        description: 'Choose a renderer: Skia, Vello, ProGPU, Quartz, or Direct2D.',
+        description: 'Choose a renderer: Skia, Vello, ProGPU, Quartz, Direct2D, or export SVG through Skia.',
         items: [
           ['Choose a renderer', 'rendering/overview'],
           ['Skia', 'rendering/skia'],
+          ['SVG export', 'rendering/svg-export'],
           ['Vello', 'rendering/vello'],
           ['ProGPU', 'rendering/progpu'],
           ['Quartz', 'rendering/quartz'],

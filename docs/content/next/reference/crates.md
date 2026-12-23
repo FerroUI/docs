@@ -125,6 +125,7 @@ A crate linked here has an API reference in this documentation, extracted for th
 | `ferroui-quartz` | Apple native renderer using Metal, Core Graphics, Core Text and ImageIO on macOS and iOS |
 | `ferroui-vulkan` | The Vulkan platform contracts of FerroUI: the instance, the device, the graphics context, the swap chain render target of a surface and the import of external objects |
 | [`ferroui-skia`]({{BASE}}/api/ferroui-skia/) | The Skia render backend of FerroUI: Graphite on Metal and opt-in Vulkan, Ganesh on OpenGL, ANGLE, WebGL and Vulkan, and raster |
+| [`ferroui-skia-svg`]({{BASE}}/api/ferroui-skia-svg/) | Layered, deterministic SVG and SVGZ export through FerroUI's Skia backend, with fidelity policies, inspection views, full-frame compositor capture, and opt-in UI semantic metadata (distinct from `ferroui-svg` SVG image decoding); see [SVG export]({{BASE}}/rendering/svg-export/) |
 | [`ferroui-vello`]({{BASE}}/api/ferroui-vello/) | The Vello render backend: the render contracts of the base library on kurbo, peniko and the renderers of the Vello project |
 | `ferroui-progpu` | The ProGPU render backend (built from repository): WebGPU, WGSL shaders, and ProGPU text stack; see [ProGPU]({{BASE}}/rendering/progpu/) |
 
