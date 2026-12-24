@@ -72,5 +72,6 @@ Because FerroUI is native Rust rather than a browser DOM, browser-only Playwrigh
 ## Related guides
 
 - [Developer tools]({{BASE}}/tools/devtools/) (in-app F12 inspector)
+- [UI automation, Appium & W3C WebDriver]({{BASE}}/tools/automation/) and [Golden visual testing]({{BASE}}/tools/golden-testing/) (`ferroui-automation`)
 - [MCP & automation]({{BASE}}/tools/mcp/) (AI agent inspection and control over `ferroui-inspect`)
 - [Testing]({{BASE}}/tools/testing/) and [Upstream CDP protocol details](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/devtools-cdp.md)

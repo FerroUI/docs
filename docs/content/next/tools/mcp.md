@@ -67,4 +67,5 @@ A destroyed control's old identity is no longer valid: query the tree again. A d
 
 - [`serve`]({{BASE}}/api/ferroui-mcp/function-serve/), [`Options`]({{BASE}}/api/ferroui-mcp/struct-options/), and [`reserve_stdout`]({{BASE}}/api/ferroui-mcp/function-reserve_stdout/) — application integration.
 - [Developer tools]({{BASE}}/tools/devtools/) for manual inspection.
+- [UI automation, Appium & W3C WebDriver]({{BASE}}/tools/automation/) and [Golden visual testing]({{BASE}}/tools/golden-testing/) for end-to-end cross-platform test suites and visual regression review.
 - [Testing]({{BASE}}/tools/testing/) for repeatable behavior checks.

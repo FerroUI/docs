@@ -30,6 +30,7 @@ def run(args):
             'ferroui-resources-web':['http','disk-cache'],
             'ferroui-physics':['gpu','ferroui'],
             'ferroui-nodegraph':['ferroui','physics'],
+            'ferroui-automation':['headless','os','appium','golden'],
         }
         for package in packages:
             application_features += [package['name']+'/'+f for f in approved.get(package['name'],[]) if f in package['features']]

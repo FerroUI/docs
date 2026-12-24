@@ -345,6 +345,21 @@ export function topicsFor(version: string): TopicGroup[] {
         items: [...group.items, ['Host-driven loop & embedding', 'interop/embedding']],
       };
     }
+    if (group.id === 'tools') {
+      const items = [...group.items];
+      const testIdx = items.findIndex(([, slug]) => slug === 'tools/testing');
+      items.splice(
+        testIdx >= 0 ? testIdx + 1 : items.length,
+        0,
+        ['UI automation & Appium', 'tools/automation'],
+        ['Golden visual testing', 'tools/golden-testing'],
+      );
+      return {
+        ...group,
+        description: 'Inspect, reload, automate, visually regression-test, and diagnose a running application, and edit XAML visually.',
+        items,
+      };
+    }
     return group;
   });
 }
