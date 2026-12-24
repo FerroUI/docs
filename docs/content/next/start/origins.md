@@ -22,7 +22,7 @@ Other parts are native ports of their own sources:
 
 ## FerroUI's own parts
 
-The declarative Rust layer (`ferroui-view`: builders, `rsx!`, signals, components with hooks, the reconciler, the router, error boundaries, and its tools), compiled `{x:Bind}`, theme trimming, the Material 3 Expressive and macOS 26 themes, the portable media stack, 3D, the hardware-accelerated 2D physics engine (`ferroui-physics`), the parametric node graph engine and visual editor (`ferroui-nodegraph`), the Skia-based SVG export backend with inspection views and UI semantics (`ferroui-skia-svg`), the cross-platform UI automation, W3C WebDriver/Appium 2/3, native OS drivers, and Golden visual testing framework (`ferroui-automation`), and the performance work are FerroUI's own.
+The declarative Rust layer (`ferroui-view`: builders, `rsx!`, signals, components with hooks, the reconciler, the router, error boundaries, and its tools), compiled `{x:Bind}`, theme trimming, the Material 3 Expressive and macOS 26 themes, the portable media stack, 3D, the hardware-accelerated 2D physics engine (`ferroui-physics`), the parametric node graph engine and visual editor (`ferroui-nodegraph`), the Skia-based SVG export backend with inspection views and UI semantics (`ferroui-skia-svg`), the GPU-rendered PDF viewer control (`ferroui-controls-pdf`, built on PDFium parsing and FerroUI's drawing context), the cross-platform UI automation, W3C WebDriver/Appium 2/3, native OS drivers, and Golden visual testing framework (`ferroui-automation`), and the performance work are FerroUI's own.
 
 ## Tracking and differences
 

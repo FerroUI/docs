@@ -51,6 +51,7 @@ A crate linked here has an API reference in this documentation, extracted for th
 | [`ferroui-controls-icons`]({{BASE}}/api/ferroui-controls-icons/) | The bitmap icons of FerroUI: BitmapIcon and ImageIcon of WinUI, in a crate an application links only when it uses them |
 | [`ferroui-controls-virtual-image`]({{BASE}}/api/ferroui-controls-virtual-image/) | Memory-bounded, virtualization-aware asynchronous image loading pipeline, LRU memory and SHA-256 disk caches, prefetcher, `VirtualImage`, and attached loaders |
 | [`ferroui-controls-password-box`]({{BASE}}/api/ferroui-controls-password-box/) | The PasswordBox of FerroUI, a port of the control of WinUI on TextBox |
+| [`ferroui-controls-pdf`]({{BASE}}/api/ferroui-controls-pdf/) | GPU-rendered PDF viewer control (`PdfView`, `PdfDocument`, `PdfPage`): PDFium content-stream parsing, virtualized pages, GPU page texture caching, text selection, search, outlines, metadata, and accessibility; see [PDF viewer]({{BASE}}/catalog/pdf/) |
 | [`ferroui-controls-split-menu`]({{BASE}}/api/ferroui-controls-split-menu/) | The SplitMenuFlyoutItem of FerroUI, a menu item with a primary action and a submenu, after the control of WinUI |
 | [`ferroui-fonts-inter`]({{BASE}}/api/ferroui-fonts-inter/) | The Inter font family as an embedded font collection of FerroUI |
 | [`ferroui-media-controls`]({{BASE}}/api/ferroui-media-controls/) | Composited shared-texture presenters for FerroUI |
