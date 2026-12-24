@@ -59,9 +59,15 @@ Construct the view model directly. Change inputs, execute commands, advance a vi
 
 Use the headless platform for deterministic control behavior. Install the expected theme and fonts when layout depends on them. Do not depend on timing sleeps when you can wait for dispatcher or rendering completion.
 
-## Test rendering
+## Test rendering and Golden visual regressions
 
 Keep rendering fixtures small and intentional. A screenshot comparison should protect a behavior that matters, such as clipping, alignment, text rendering, or visual state. Account for renderer and platform differences explicitly rather than continually replacing baselines.
+
+For scalable screenshot regression workflows across platforms, themes, and DPI scales, use `ferroui-automation`'s `golden` engine (`GoldenSuite`, perceptual YIQ color diffing, anti-aliasing exclusion, 8×8 SSIM, selector-driven dynamic region masking, SHA-256 `manifest.json`, JUnit XML, and an interactive 4-mode HTML Review Workbench). See [Golden visual testing]({{BASE}}/tools/golden-testing/).
+
+## End-to-end UI automation across platforms
+
+When testing complete user flows, dialogs, popups, animations, multi-window journeys, or real OS interactions across desktop, browser WebAssembly, Android, iOS, and headless CI, use [`ferroui-automation`]({{BASE}}/tools/automation/). It provides both a fluent Rust DSL (`Session`, `Locator`, `Expect`, `.fauto` scripts, APNG video recording), a 100% W3C WebDriver 1/2 & Appium 2/3 HTTP server/client (`AppiumServer`, `AppiumDriver`), and six native OS automation drivers (`os` feature).
 
 ## Test browsers and native services
 
@@ -81,6 +87,7 @@ The documentation build also checks that its example XML is valid, exported sour
 
 ## Public APIs and controls
 
+- [`ferroui-automation`]({{BASE}}/api/ferroui-automation/) — end-to-end UI automation, W3C WebDriver / Appium 2/3, native OS drivers, and Golden visual testing ([automation guide]({{BASE}}/tools/automation/), [golden guide]({{BASE}}/tools/golden-testing/)).
 - [`TestScheduler`]({{BASE}}/api/ferroui-reactive-testing/struct-testscheduler/) — deterministic observable time.
 - [`HeadlessUnitTestSession`]({{BASE}}/api/ferroui-headless/struct-headlessunittestsession/) and [`HeadlessWindowExtensions`]({{BASE}}/api/ferroui-headless/trait-headlesswindowextensions/) — public headless testing support.
 - [TextBox]({{BASE}}/controls/reference/textbox/) and [Button]({{BASE}}/controls/reference/button/) — input and command behavior worth exercising.

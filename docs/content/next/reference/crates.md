@@ -183,7 +183,8 @@ A crate linked here has an API reference in this documentation, extracted for th
 | `ferroui-remote-protocol` | The remote protocol of FerroUI: the messages of the previewer and of remote rendering, their BSON serialization and the transports that carry them |
 | `microcom-codegen` | Code generator of the FerroUI interop runtime: a C++ header and Rust bindings from an interface definition file |
 | [`ferroui-hot-reload`]({{BASE}}/api/ferroui-hot-reload/) | Development-only FerroUI hot-reload support |
-| [`ferroui-inspect`]({{BASE}}/api/ferroui-inspect/) | Opt-in application inspection core for FerroUI, shared by its MCP server and its Chrome DevTools Protocol endpoint |
+| [`ferroui-inspect`]({{BASE}}/api/ferroui-inspect/) | Opt-in application inspection core for FerroUI, shared by its MCP server, Chrome DevTools Protocol endpoint, and UI automation framework |
+| [`ferroui-automation`]({{BASE}}/api/ferroui-automation/) | Opt-in cross-platform UI automation, 100% W3C WebDriver 1/2 & Appium 2/3 server/client, six native OS automation drivers, Golden visual regression testing & 4-mode HTML Review Workbench, APNG video recording, `.fauto` scripting, and `ferroui-auto` CLI; see [UI automation]({{BASE}}/tools/automation/) and [Golden visual testing]({{BASE}}/tools/golden-testing/) |
 | [`ferroui-mcp`]({{BASE}}/api/ferroui-mcp/) | Opt-in application inspection MCP server for FerroUI |
 | [`ferroui-designer-collaboration-host`]({{BASE}}/api/ferroui-designer-collaboration-host/) | Durable authenticated designer rooms, reconnecting clients and an MCP collaboration service |
 | `ferroui-designer-support` | Designer support of FerroUI: the loader of the previewed window and the previewer that talks to an IDE over the remote protocol |
