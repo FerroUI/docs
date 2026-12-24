@@ -315,6 +315,8 @@ export function topicsFor(version: string): TopicGroup[] {
       items.splice(repeaterIdx >= 0 ? repeaterIdx + 1 : items.length, 0, ['Virtual image loading', 'catalog/virtual-image']);
       const threeDIdx = items.findIndex(([, slug]) => slug === 'catalog/3d');
       items.splice(threeDIdx >= 0 ? threeDIdx + 1 : items.length, 0, ['Node graph editor', 'catalog/nodegraph']);
+      const codeEditorIdx = items.findIndex(([, slug]) => slug === 'catalog/code-editor');
+      items.splice(codeEditorIdx >= 0 ? codeEditorIdx + 1 : items.length, 0, ['PDF viewer', 'catalog/pdf']);
       return { ...group, items };
     }
     if (group.id === 'theming') {

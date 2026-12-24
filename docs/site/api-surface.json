@@ -12,7 +12,8 @@
     "ferroui-vulkan": "Rendering backend implementation",
     "ferroui-harfbuzz": "Text backend implementation",
     "ferroui-quartz": "Native rendering backend implementation",
-    "ferroui-render3d": "Rendering backend implementation; use the Media3D scene API"
+    "ferroui-render3d": "Rendering backend implementation; use the Media3D scene API",
+    "ferroui-pdfium-sys": "Raw PDFium C FFI bindings; use ferroui-controls-pdf"
   },
   "internalModules": [
     "server",
