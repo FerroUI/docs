@@ -27,7 +27,8 @@ const rendererLinks: [string, string][] = [
 
 const interopLinks: [string, string][] = [
   ['C ABI', 'interop/c-abi'],
-  [isNext ? '8 Language bindings' : 'C++, C#, Go & Osprey', 'interop/languages'],
+  [isNext ? '11 Language bindings' : 'C++, C#, Go & Osprey', 'interop/languages'],
+  ...(isNext ? [['Blood bindings', 'interop/blood'] as [string, string]] : []),
   ['Custom C controls', 'interop/custom-controls'],
   ...(isNext ? [['Host embedding & Flutter', 'interop/embedding'] as [string, string]] : []),
   ['DevTools & MCP', 'tools/devtools'],
