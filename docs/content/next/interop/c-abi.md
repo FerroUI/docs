@@ -103,11 +103,13 @@ Measured on Apple silicon (`cargo bench -p ferroui-capi --no-default-features --
 
 - **C / Rust:** A property write costs **34.8 ns** through the ABI against **28.5 ns** in Rust; reconciling a frame of 100 text blocks where one changes takes **3.18 µs**; reading a watched signal takes **0.6 ns** against **7.3 ns** through a getter call.
 - **C# (.NET 8, macOS arm64):** Reading a watched shared-memory signal (`FerroSignalTable`) takes **8.3 ns** against **36.3 ns** for a direct property getter (**4.4× faster**); committing a 100-element frame in one `FerroFrameBuffer` byte buffer drops update time from **23.6 µs** (scalar writer) to **11.3 µs** (**2.09× faster**), and **6.3 µs** with memoized subtree reuse (**3.75× faster**). See [Using FerroUI from other languages]({{BASE}}/interop/languages/#c-and-net-deployment-guide-coreclr-readytorun-and-nativeaot) for `.NET 10` CoreCLR Composite ReadyToRun vs NativeAOT startup and memory measurements.
+- **Blood (`v0.0.25`, macOS arm64):** Reading a watched shared-memory signal takes **1.1 ns** (atomic store **3.3 ns**) against **12.1 ns** for a direct getter; updating one bound property in a 100-element frame takes **52.1 ns** against **3.38 µs** for a full binary frame commit (**65× faster**), and a stripped trimmed `hello_world` executable adds **+83.1 KB** over bare Blood (`216.2 KB` total, `0` unused area symbols). See [Blood bindings]({{BASE}}/interop/blood/).
 
 ## Public APIs
 
 - [`ferroui-capi`]({{BASE}}/api/ferroui-capi/) — extracted API reference of the C ABI crate.
-- [Using FerroUI from other languages]({{BASE}}/interop/languages/) — generated bindings for eight languages and calling conventions.
+- [Using FerroUI from other languages]({{BASE}}/interop/languages/) — generated bindings across 11 languages and calling conventions.
+- [Blood bindings]({{BASE}}/interop/blood/) — full-surface pay-for-use trimmable Blood bindings, C ABI samples, and 7GUIs.
 - [C ABI custom controls, Osprey, and shipping]({{BASE}}/interop/custom-controls/) — writing custom controls in C, Osprey bindings, and minimal static or single-app libraries.
 - [Host-driven loop, embedding, and markup]({{BASE}}/interop/embedding/) — embedding FerroUI inside host windows, Flutter, or another event loop, and loading XAML at run time.
 - The [C ABI reference](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi.md) of the FerroUI repository: every function, the statuses, callbacks, frames, signals, controls written in other languages, and performance.

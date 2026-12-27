@@ -1,6 +1,6 @@
 ---
 title: "Using FerroUI from other languages"
-description: "Generated bindings for C++, Go, Dart (and Flutter), C#, Osprey, Python, Swift, and Zig, the fastest path for each kind of work, calling the C ABI, and controls written in your language."
+description: "Generated bindings for Blood, C++, Go, Dart (and Flutter), C#, Lean 4, Lua/Luau, Osprey, Python, Swift, and Zig, the fastest path for each kind of work, calling the C ABI, and controls written in your language."
 ---
 
 Every language with a C foreign function interface can use FerroUI through the [C ABI]({{BASE}}/interop/c-abi/). Bindings are generated from one language-neutral API model, so each language is a backend of the same facts, and an application can generate a binding of only the classes it uses.
@@ -19,6 +19,9 @@ The repository has generated bindings under `bindings/`:
 | Python | `ctypes` bindings with `load_markup` and `find` (`bindings/python`, new since 0.6.0) | `samples/CApi/python` |
 | Swift | Structs and protocols over `dlopen` with `loadMarkup` and `find` (`bindings/swift`, new since 0.6.0) | `samples/CApi/swift` |
 | Zig | Compile-time checked class hierarchy, properties, events, and `loadMarkup` (`bindings/zig`, new since 0.6.0) | `samples/CApi/zig` |
+| Lean 4 | Zero-cost typed handles, `rsx!`/`ui!` macros, binary frames, atomic signals, and machine-checked proofs (`bindings/lean4`) | `samples/CApi/lean4` (`hello_world`, `binding_test`, `call_overhead`, `seven_guis`) |
+| Lua / Luau | LuaJIT FFI, Luau `.d.luau` types, C module, and `EngineView` (`bindings/lua`) | `bindings/lua/full` |
+| [Blood]({{BASE}}/interop/blood/) | `@repr(transparent)` handles, pure `Is<Class>` marker traits, effect-tracked `FerroAbi`, binary frames, C11 atomic signals, custom controls, and contract-verified 7GUIs (`bindings/blood`) | `samples/CApi/blood` (`hello_world`, `binding_test`, `call_overhead`, `gauge`, `pixels`, `knob`, `headless_test`, `seven_guis`) |
 
 The API model (`bindings/model/ferroui-api.json`) is built from the framework's metadata by `scripts/generate_api_model.py`, and each backend writes the full binding and the selection of each application from its manifest (`ferroui.json`: the classes it uses). CI checks that the bindings are generated again whenever a control, property, event, or the ABI changes. Start from a generated binding when your language has one; it passes constant IDs and takes the fastest path for each operation.
 
@@ -52,6 +55,8 @@ Declare the functions with plain scalar signatures: `int64_t`, `uint64_t` handle
 | Go | cgo, with `runtime.LockOSThread()` in the package that runs the UI |
 | Python | `cffi` in API mode for frequent calls; `ctypes` for setup |
 | JavaScript in the browser | The WebAssembly exports of the library, text as UTF-16 |
+| Lean 4 | Per-area C11 shims (`dlopen` / `LoadLibraryA`) and unboxed `UInt64` handles |
+| [Blood]({{BASE}}/interop/blood/) | `extern service FerroAbi` over per-area C11 shims (`dlopen` / `LoadLibraryA`), `@repr(transparent)` `u64` handles, and `@c_fn` callbacks |
 
 Rules for every caller:
 

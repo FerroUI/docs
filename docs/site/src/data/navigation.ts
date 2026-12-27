@@ -344,7 +344,11 @@ export function topicsFor(version: string): TopicGroup[] {
       return {
         ...group,
         description: 'Use FerroUI from C and other languages through its C ABI, or embed views in a host window or Flutter app.',
-        items: [...group.items, ['Host-driven loop & embedding', 'interop/embedding']],
+        items: [
+          ...group.items,
+          ['Blood bindings', 'interop/blood'],
+          ['Host-driven loop & embedding', 'interop/embedding'],
+        ],
       };
     }
     if (group.id === 'tools') {

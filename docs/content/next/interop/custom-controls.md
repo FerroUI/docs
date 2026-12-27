@@ -18,7 +18,7 @@ Fill only the callbacks you need (`create`, `destroy`, `measure`, `arrange`, `re
 
 During the `render` callback, draw with brushes, pens, rectangles, rounded rectangles, ellipses, paths, and text directly into FerroUI's retained GPU scene. The callback runs only when the control is invalidated — unchanged frames replay the retained drawing on the GPU without calling back into your language.
 
-[`samples/CApi/gauge.h`](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/CApi/gauge.h) and [`samples/CApi/gauge.c`](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/CApi/gauge.c) implement a complete custom radial gauge control in C, and `samples/CApi/osprey-bindings/gauge_control` implements the same control in Osprey.
+[`samples/CApi/gauge.h`](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/CApi/gauge.h) and [`samples/CApi/gauge.c`](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/samples/CApi/gauge.c) implement a complete custom radial gauge control in C, `samples/CApi/osprey-bindings/gauge_control` implements the same control in Osprey, and [`samples/CApi/blood/{gauge,pixels,knob}`](https://github.com/wieslawsoltes/FerroUI/tree/main/samples/CApi/blood) implement custom controls (gauge, shared-buffer pixel zoom, and animated vector knob) in [Blood]({{BASE}}/interop/blood/).
 
 ## Osprey bindings and the Osprey Native host
 
@@ -63,7 +63,7 @@ python3 scripts/capi/app_library.py app/ferroui.json --out app/ferroui-library -
 
 `app_library.py` emits `exports.txt` (macOS ld64), `exports.map` (Linux ELF version script), `ferroui_capi.def` (Windows module definition), `ferroui_app.h`, and `selection.json`. The trimmed library embeds a selection fingerprint checked at startup by `ferro_selection_fingerprint()` (a full library returns `0`, which every binding also accepts), so pairing bindings with a mismatched library fails immediately instead of at a missing control later.
 
-To generate or verify a manifest automatically from source files (C, C++, Go, Dart, C#, and Osprey — including automatic C# detection of `signals`, `frames`, and `controls` ABI groups):
+To generate or verify a manifest automatically from source files (C, C++, Go, Dart, C#, Osprey, Lean 4, and Blood — including automatic detection of `signals`, `frames`, and `controls` ABI groups):
 
 ```sh
 python3 scripts/capi/collect_manifest.py app/src --out app/ferroui.json
@@ -75,7 +75,8 @@ In C#, `scripts/generate_csharp_bindings.py` omits all P/Invokes and managed hel
 ## Related guides
 
 - [The C ABI]({{BASE}}/interop/c-abi/) — handles, IDs, values, events, frames, and signals.
-- [Using FerroUI from other languages]({{BASE}}/interop/languages/) — generated bindings for eight languages and calling conventions.
+- [Using FerroUI from other languages]({{BASE}}/interop/languages/) — generated bindings across 11 languages and calling conventions.
+- [Blood bindings]({{BASE}}/interop/blood/) — full-surface Blood bindings, custom controls, and 7GUIs.
 - [Host-driven loop, embedding, and markup]({{BASE}}/interop/embedding/) — embedding FerroUI in host windows, Flutter, or another event loop.
 - [Binary size]({{BASE}}/performance/size/) — build profiles and size reduction.
 - The [C ABI reference](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi.md) (sections 16–17) and [C ABI languages guide](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/c-abi-languages.md) in the FerroUI repository.
