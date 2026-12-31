@@ -76,11 +76,17 @@ Shipped profiles (`release` and `dist`) compile with `panic = "abort"`, so appli
 
 ## Thread-local state
 
-Property definitions, class registrations, styles, the reactive schedulers, and the service locator of ReactiveUI are per thread, because the object model is reference counted and single-threaded. An application has one UI thread; a test can create its own.
+Property definitions, class registrations, styles, the reactive schedulers, and the service locator of ReactiveUI are per thread, because the object model is reference counted and single-threaded. An application has one UI thread; a test can create its own. Internally, framework thread-locals use `ferro_thread_local!` so Android shares a single per-thread slot table rather than exhausting Bionic's 128-key `pthread_key_t` limit.
 
-## The render thread
+## The render thread and background pools
 
-On the desktop, frames are drawn on a render thread that the framework owns. The UI thread lays out, records the drawing of changed visuals, and commits a batch; the render thread composes and draws it. Application code never runs on the render thread, and nothing in the public API needs to be thread-safe for it. Composition animations, which run on the render thread, are defined on the UI thread and handed over in a batch. See [the compositor]({{BASE}}/concepts/compositor/).
+Frames are drawn concurrently off the UI thread whenever the platform's render timer runs in the background:
+
+- **UI thread → render thread boundary:** The UI thread lays out, records changed visuals into immutable `Send + Sync` render payloads, and commits a `CommittedBatch: Send`. The server compositor runs on the render thread (or a dedicated Web Worker in threaded browser builds), advancing composition animations and drawing dirty regions without blocking UI input.
+- **Three compositor models:** macOS and iOS use the **Compositor Lock** model (background display-link rendering plus atomic synchronous live-resize commits under `CompositorLock`); Windows Win32, Linux X11/Wayland/Framebuffer, Android, and threaded Browser builds use **Strict Render-Thread Confinement** (all GPU context access stays exclusively on the render thread); Headless, plain Browser builds, and `FERROUI_RENDER_THREAD=0` run **Single-Threaded** on the UI thread.
+- **Off-UI-thread decoding and parallel rasterization:** All six rendering backends (Skia, ProGPU C++, ProGPU.Rust, Vello, Quartz, Direct2D) register `set_backend_bitmap_decoder` for off-UI-thread `Bitmap::decode_async`, and Skia Graphite and ProGPU split heavy frames across parallel band workers (`PipelinedLayer` / `ProGpuPipelinedLayer`).
+
+Read [multithreading across platforms]({{BASE}}/concepts/multithreading-platforms/) for the complete platform matrix, browser worker / Cross-Origin Isolation design, and backend contracts, and see [the compositor]({{BASE}}/concepts/compositor/).
 
 ## Public APIs
 
@@ -88,4 +94,5 @@ On the desktop, frames are drawn on a render thread that the framework owns. The
 - [`DispatcherPriority`]({{BASE}}/api/ferroui-base/threading/struct-dispatcherpriority/) — job priorities.
 - [`JoinHandle`]({{BASE}}/api/ferroui-system/task/struct-joinhandle/) — the outcome of a future.
 - [`DispatcherTimer`]({{BASE}}/api/ferroui-base/threading/struct-dispatchertimer/) — timers on the UI thread.
+- [Multithreading across platforms]({{BASE}}/concepts/multithreading-platforms/) — per-platform and per-backend threading architecture.
 - [Memory and resource lifetimes]({{BASE}}/memory/overview/) — where resources are created and released.

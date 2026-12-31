@@ -50,7 +50,14 @@ To load remote images, SVGs, fonts, Markdown images, Lottie animations, PDFs, or
 
 ## Threads
 
-The default build does not require cross-origin isolation. The optional threaded renderer uses browser workers and requires the appropriate browser capabilities and isolation. GitHub Pages cannot set arbitrary response headers; the catalog has a service-worker-assisted isolation path. Documentation examples use the non-threaded mode to avoid reloading the documentation shell.
+The default build runs on the page's main thread and does not require Cross-Origin Isolation. To render off the main thread so composition animations and GPU presentation stay responsive while UI-thread work runs, build with threads:
+
+- **Single threaded site (`scripts/build-browser.sh <app> --threads`):** compiles with Emscripten pthreads and `SharedArrayBuffer`, running the server compositor and GPU backend (Skia WebGL2, ProGPU WebGPU via `PGPU` binary bridge, or Vello) inside a dedicated `RenderWorker` owning a transferred `OffscreenCanvas` while keeping DOM events, IME, and layout on the main thread.
+- **Dual-module site (`scripts/build-browser.sh <app> --both`):** packages both plain and threaded modules and uses `ferroui-loader.js` to detect shared memory, `Atomics`, `OffscreenCanvas` transfer, and worker `requestAnimationFrame` before downloading only the chosen module (never both).
+- **Cross-Origin Isolation on static hosts:** `SharedArrayBuffer` requires `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. On hosts that cannot set custom response headers (such as GitHub Pages), `ferroui-loader.js` registers `./ferroui-sw.js?coi=1`, waits until that exact `?coi=1` service worker reaches `activated`, and reloads once; platform startup preserves `?coi=1` so later visits are never downgraded out of isolation. Cached brotli `.wasm` responses include `Cross-Origin-Resource-Policy: cross-origin`.
+- **Diagnostic query switches:** pass `?Threads=false` or `?Threads=true` on `--both` sites to force plain or threaded mode, or `?RenderThread=false` to keep a threaded module rendering on the main thread. Inspect `globalThis.ferrouiModule` in DevTools to see the selected mode and reason.
+
+Documentation examples use the non-threaded mode to avoid reloading the documentation shell. See [multithreading across platforms]({{BASE}}/concepts/multithreading-platforms/#browser-multithreading-deep-dive) for the full worker and isolation architecture.
 
 ## Size, startup, and Brotli packaging
 

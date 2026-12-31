@@ -1,0 +1,184 @@
+---
+title: "Multithreading across platforms"
+description: "How FerroUI's UI thread, render thread, compositor threading models, parallel band rasterization, async bitmap decoders, and browser Web Worker rendering work across every platform and rendering backend."
+---
+
+FerroUI keeps application code simple and single-threaded on the UI thread while executing composition, animations, image decoding, shader compilation, and GPU rendering concurrently across background threads and Web Workers. This page explains the exact threading models used on every operating system and every rendering backend.
+
+## End-to-end multithreaded frame pipeline
+
+<figure class="diagram not-content">
+<svg viewBox="0 0 760 332" role="img" aria-labelledby="mt-pipe-title mt-pipe-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="mt-pipe-title">FerroUI multithreaded frame and worker pipeline</title>
+<desc id="mt-pipe-desc">The UI thread runs input, bindings, layout, and recording, then sends a Send CommittedBatch to the render thread. The server compositor applies the batch and dispatches work to parallel band workers, off-UI-thread image decoders, and the GPU command queue or browser PGPU bridge.</desc>
+<defs><marker id="mt-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+
+<text class="label" x="14" y="20">UI thread (single-threaded Rc / Ref&lt;T&gt; object graph, Dispatcher::ui_thread())</text>
+<rect class="lane" x="6" y="28" width="748" height="78" rx="10"/>
+<rect class="box" x="18" y="42" width="150" height="50" rx="8"/>
+<text class="label" x="30" y="64">Input &amp; State</text>
+<text class="small" x="30" y="80">Events, signals, bindings</text>
+<rect class="box" x="188" y="42" width="150" height="50" rx="8"/>
+<text class="label" x="200" y="64">Layout &amp; Record</text>
+<text class="small" x="200" y="80">Measure, arrange, draw lists</text>
+<rect class="accent" x="358" y="42" width="184" height="50" rx="8"/>
+<text class="label" x="370" y="64">CommittedBatch: Send</text>
+<text class="small" x="370" y="80">Arc brushes, paths, bitmaps</text>
+<rect class="box" x="562" y="42" width="178" height="50" rx="8"/>
+<text class="label" x="574" y="64">Free for next input</text>
+<text class="small" x="574" y="80">Posts/futures via Dispatcher</text>
+<line class="arrow" x1="168" y1="67" x2="186" y2="67" marker-end="url(#mt-arrow)"/>
+<line class="arrow" x1="338" y1="67" x2="356" y2="67" marker-end="url(#mt-arrow)"/>
+<line class="arrow" x1="542" y1="67" x2="560" y2="67" marker-end="url(#mt-arrow)"/>
+
+<text class="label" x="14" y="130">Render thread / Browser RenderWorker (ServerCompositor, ThreadBound&lt;T&gt; GPU contexts)</text>
+<rect class="lane" x="6" y="138" width="748" height="82" rx="10"/>
+<rect class="accent" x="358" y="152" width="184" height="54" rx="8"/>
+<text class="label" x="370" y="174">ServerCompositor</text>
+<text class="small" x="370" y="191">Dirty regions, animations</text>
+<rect class="box" x="18" y="152" width="318" height="54" rx="8"/>
+<text class="label" x="30" y="174">Backend Drawing &amp; GPU Submission</text>
+<text class="small" x="30" y="191">Skia / ProGPU / Vello / Quartz / Direct2D / PGPU ring</text>
+<rect class="box" x="562" y="152" width="178" height="54" rx="8"/>
+<text class="label" x="574" y="174">Present / Swapchain</text>
+<text class="small" x="574" y="191">VSync / DisplayLink / rAF</text>
+<line class="arrow" x1="450" y1="92" x2="450" y2="150" marker-end="url(#mt-arrow)"/>
+<line class="arrow" x1="358" y1="179" x2="338" y2="179" marker-end="url(#mt-arrow)"/>
+<line class="arrow" x1="542" y1="179" x2="560" y2="179" marker-end="url(#mt-arrow)"/>
+
+<text class="label" x="14" y="244">Auxiliary background worker pools (off UI thread)</text>
+<rect class="lane" x="6" y="252" width="748" height="72" rx="10"/>
+<rect class="box" x="18" y="264" width="224" height="48" rx="8"/>
+<text class="label" x="30" y="285">Parallel Band Workers</text>
+<text class="small" x="30" y="301">PipelinedLayer / ProGpuPipelinedLayer</text>
+<rect class="box" x="262" y="264" width="234" height="48" rx="8"/>
+<text class="label" x="274" y="285">Async Image Decoders</text>
+<text class="small" x="274" y="301">set_backend_bitmap_decoder (all 6)</text>
+<rect class="box" x="516" y="264" width="224" height="48" rx="8"/>
+<text class="label" x="528" y="285">Pipeline Prewarm &amp; I/O</text>
+<text class="small" x="528" y="301">16 MiB native worker / worker setTimeout</text>
+<line class="arrow" x1="130" y1="206" x2="130" y2="262" marker-end="url(#mt-arrow)"/>
+<line class="arrow" x1="379" y1="264" x2="379" y2="208" marker-end="url(#mt-arrow)"/>
+<line class="arrow" x1="628" y1="264" x2="628" y2="208" marker-end="url(#mt-arrow)"/>
+</svg>
+<figcaption>Only immutable, Send render payloads cross the batch boundary. Controls stay single-threaded on the UI thread while composition, band rasterization, image decoding, and shader compilation run off-thread.</figcaption>
+</figure>
+
+### The `Send` boundary and per-thread safety
+
+- **UI objects never cross threads:** Controls, properties, bindings, and mutable brushes stay `Rc`/`Ref<T>` on the UI thread.
+- **Immutable render payloads cross via `CommittedBatch: Send`:** During recording, brushes, pens, effects, geometries (`IGeometryImpl`), glyph runs (`IGlyphRunImpl`), bitmaps (`SharedBitmapImpl`), custom draw operations (`ICustomDrawOperation`), and animation factories (`AnimationInstanceFactory`) are converted to thread-safe `Arc`-backed immutable values. A compile-time static assertion enforces `CommittedBatch: Send`.
+- **`ThreadBound<T>` safety net:** GPU contexts and surface handles bound to one thread are wrapped in `ThreadBound<T>`, preventing accidental cross-thread dereference or teardown on the wrong thread.
+- **Android-safe thread-locals (`ferro_thread_local!`):** Every thread-local variable in the framework uses `ferro_thread_local!` (enforced by CI) so Android shares one slot table per thread instead of consuming Bionic's 128-key `pthread_key_t` budget.
+
+## Three compositor threading models
+
+`Compositor` chooses its threading behavior from two properties of the platform integration: `render_loop.runs_in_background()` and `use_ui_thread_for_synchronous_commits`:
+
+1. **Compositor Lock model (`runs_in_background == true`, `use_ui_thread_for_synchronous_commits == true`):**
+   - Steady-state frames render asynchronously on the background display-link thread under `CompositorLock`, keeping the UI thread free for input and layout.
+   - At synchronous boundaries (first show and interactive live window resize), the UI thread acquires `CompositorLock` and executes an atomic commit-and-render pass synchronously with the window system's transaction, eliminating rubber-banding and stale-size frames.
+   - Used on **macOS** and **iOS**, where Metal devices and command queues safely coordinate across threads under `CompositorLock`.
+2. **Strict Render-Thread Confinement (`runs_in_background == true`, `use_ui_thread_for_synchronous_commits == false`):**
+   - Every GPU context creation, draw pass, texture destruction, and swapchain present executes exclusively on the dedicated render thread (or Web Worker). The UI thread never enters the rendering context.
+   - At synchronous boundaries, the UI thread enqueues the batch, requests an out-of-turn render tick, and waits on `BatchCompletion`.
+   - Used on **Windows (Win32)**, **Linux X11** (default), **Linux Wayland**, **Linux Framebuffer** (default), **Android**, and **Browser (`--threads` / `--both`)**, where graphics contexts (WGL, EGL, GLX, WebGL, transferred `OffscreenCanvas`, or single-threaded bridge tables) are strictly bound to one thread.
+3. **Single-Threaded / Host-Driven mode (`runs_in_background == false`):**
+   - The server compositor ticks on the UI or host thread with zero background threads.
+   - Used by **Headless / VNC** (deterministic test stepping), **plain Browser builds** (no Cross-Origin Isolation required), **Host C ABI** host-driven loops, X11/LinuxFramebuffer with `should_render_on_ui_thread = true`, and any desktop build started with `FERROUI_RENDER_THREAD=0`.
+
+## Multithreading across every platform
+
+| Platform | Render Timer (`IRenderTimer`) | Background Render Thread | Sync Commits on UI Thread | Compositor Model | Platform-Specific Notes |
+| --- | --- | --- | --- | --- | --- |
+| **[macOS]({{BASE}}/platforms/macos/)** (`ferroui-native`) | `FerroNativeRenderTimer` (CVDisplayLink / CADisplayLink) | Yes | Yes | **Compositor Lock** | Cooperative atomic live resize across Skia Metal, ProGPU Metal, Quartz Metal, Vello Metal, and IOSurface |
+| **[iOS]({{BASE}}/platforms/ios/)** (`ferroui-ios`) | `DisplayLinkTimer` (`CADisplayLink`) | Yes | Yes | **Compositor Lock** | Dedicated display-link thread; Metal `CAMetalLayer` presentation and memory-trim hooks |
+| **[Windows Win32]({{BASE}}/platforms/windows/)** (`ferroui-win32`) | `WinUiCompositorConnection`, `DirectCompositionConnection`, or `DxgiConnection` | Yes | No | **Strict Confinement** | Synchronized DirectComposition / Windows.UI.Composition / Direct2D DXGI presentation on render thread |
+| **[Windows WinUI 3]({{BASE}}/platforms/windows/)** (`ferroui-winui`) | Host WinUI 3 composition loop | Host-driven | Host-driven | **Host-Integrated** | Renders into WinUI 3 `SwapChainPanel` / `WinUIDawnSurface` |
+| **[Linux X11]({{BASE}}/platforms/linux/)** (`ferroui-x11`) | `SleepLoopRenderTimer` (default) or `UiThreadRenderTimer` | Yes (default) | No | **Strict Confinement** | Set `X11PlatformOptions::should_render_on_ui_thread` for single-threaded diagnostics |
+| **[Linux Wayland]({{BASE}}/platforms/linux/)** (`ferroui-wayland`) | `WaylandWorkerRenderTimer` | Yes | No | **Strict Confinement** | Dedicated `WaylandWorker` owns Wayland protocol dispatch, frame callbacks, and EGL/dmabuf/SHM commits |
+| **[Linux Framebuffer]({{BASE}}/platforms/linux/)** (`ferroui-linuxframebuffer`) | `SleepLoopRenderTimer` (default) or `UiThreadRenderTimer` | Yes (default) | No | **Strict Confinement** | EGL-on-GBM/KMS or `/dev/fb0`; opt into UI-thread mode via `should_render_on_ui_thread` |
+| **[Android]({{BASE}}/platforms/android/)** (`ferroui-android`) | `ChoreographerTimer` | Yes | No | **Strict Confinement** | Background Choreographer thread; `ferro_thread_local!` prevents TLS key exhaustion |
+| **[Browser (plain)]({{BASE}}/platforms/browser/)** (`ferroui-browser`) | `BrowserRenderTimer` (`window.requestAnimationFrame`) | No | No | **Single-Threaded** | Works on any static host without Cross-Origin Isolation headers |
+| **[Browser (`--threads` / `--both`)]({{BASE}}/platforms/browser/)** (`ferroui-browser`) | `BrowserRenderTimer` on `RenderWorker` (Emscripten pthread) | Yes | No | **Strict Confinement** | UI stays on browser main thread; GPU rendering and `OffscreenCanvas` are confined to `RenderWorker` |
+| **[Headless & VNC]({{BASE}}/platforms/headless/)** (`ferroui-headless`) | `HeadlessRenderTimer` | No | No | **Single-Threaded** | Deterministic manual stepping via `force_render_timer_tick` (also advances transitions and animations) |
+| **[Host C ABI & `.NET`]({{BASE}}/interop/embedding/)** (`ferroui-host-capi`, `ferroui-capi`) | `HostRenderTimer` or platform timer | Platform / host choice | Platform choice | **Host-Driven or Platform** | Lock-free MPSC GC release queue (`ferro_host_release_any`); `'FHS1'`/`'FHE1'` rings batch work into one FFI call per frame |
+
+## Multithreading across every rendering backend
+
+All six rendering backends uphold the same multithreading contracts so switching renderers never silently degrades concurrency:
+
+### Off-UI-thread async bitmap decoding
+
+Every rendering backend registers its thread-safe `BitmapDecoder` via `set_backend_bitmap_decoder(...)` during render-interface initialization:
+
+- **Skia** (`ferroui-skia-core`), **ProGPU** (`ferroui-progpu`), **ProGPU.Rust** (`ferroui-progpu-rust`), **Vello** (`ferroui-vello`), **Quartz** (`ferroui-quartz`), and **Direct2D** (`ferroui-direct2d`) all decode PNG/JPEG/GIF/BMP/WebP streams asynchronously on worker threads via `Bitmap::decode_async` and `AsyncBitmapImage`, handing back a `Send + Sync` `SharedBitmapImpl` so image decoding never blocks UI input or layout.
+
+### Parallel band rasterization (`PipelinedLayer` / `ProGpuPipelinedLayer`)
+
+- **Skia Graphite (`PipelinedLayer`)** and **ProGPU C++ / Rust (`ProGpuPipelinedLayer`)** adaptively split heavy frames (exceeding the light-frame threshold) into horizontal bands of balanced draw cost and record/encode bands across parallel worker threads, while keeping light frames (`< 4 ms`) on a zero-overhead direct path.
+
+### Shader and pipeline prewarming
+
+- **Desktop ProGPU (`ferroui-progpu`, `ferroui-progpu-rust`):** Compiles cached `PGPR` pipeline recipes on a dedicated background worker thread (with a 16 MiB stack for deep WGSL shader validation), sharing compiled pipelines across engines on the same device (`device_pipeline_store`) and yielding per family when a live frame needs the device lock.
+- **Browser ProGPU (`BrowserWebGpuRenderTarget`):** Drives incremental async pipeline prewarming (`createRenderPipelineAsync` / `createComputePipelineAsync`, bounded concurrency) directly from the active rendering thread's JS event loop (`globalThis.setTimeout`/`clearTimeout`) rather than `DispatcherTimer` (because a browser render worker has no UI `Dispatcher`), automatically skipping speculative prewarm on software/fallback WebGPU adapters and cancelling cleanly on target disposal or device loss.
+
+### Device loss and resource confinement
+
+- **Vello** (`ferroui-vello`) keeps `VelloWgpuDevice` `Send + Sync` and polls GPU waits without blocking the thread or mistaking slow frames for lost devices.
+- **ProGPU** propagates WebGPU device loss across threads (`mark_lost()`) and guards render-target bitmap drawing on `emscripten` so off-worker threads never construct a dead engine against an absent JS-WebGPU bridge.
+- **Quartz** (`ferroui-quartz`) and **Direct2D** (`ferroui-direct2d`) confine native device contexts cleanly to the compositor's lock or render-thread model while sharing immutable geometries, brushes, and decoded bitmaps across threads.
+
+## Browser multithreading deep dive
+
+Browser multithreading has unique platform constraints (`SharedArrayBuffer`, Cross-Origin Isolation, `OffscreenCanvas`, and per-worker JS realms). FerroUI solves all of them end-to-end across both Skia (WebGL2) and ProGPU (WebGPU):
+
+### 1. Thread layout: UI on main thread, rendering on `RenderWorker`
+
+In `--threads` and `--both` builds (`scripts/build-browser.sh <app> --both`), FerroUI intentionally keeps the **UI thread on the browser's main thread** and runs the **server compositor and GPU backend on a dedicated Emscripten pthread (`RenderWorker`)**:
+
+- Keeping UI on the main thread preserves synchronous DOM event handling (`preventDefault`), IME / `EditContext`, `ResizeObserver`, and accessibility DOM synchronization without cross-thread DOM proxying.
+- Moving rendering to `RenderWorker` frees the main thread from rasterization and GPU command encoding, and keeps composition animations running smoothly at display refresh rate even while heavy synchronous work executes on the main thread.
+- The canvas element is created on the main thread and transferred once via `HTMLCanvasElement.prototype.transferControlToOffscreen()` to `RenderWorker`. From that point forward, `RenderWorker` owns its own `requestAnimationFrame` loop, WebGL2 or WebGPU context, and swapchain with **zero proxied graphics calls per frame (`proxied = 0`)**.
+
+### 2. Cross-Origin Isolation (COI) and service worker lifecycle
+
+Browsers expose `SharedArrayBuffer` (required by Emscripten pthreads) only when `globalThis.crossOriginIsolated === true`, which requires:
+
+- `Cross-Origin-Opener-Policy: same-origin`
+- `Cross-Origin-Embedder-Policy: require-corp`
+- `Cross-Origin-Resource-Policy: cross-origin` on embedded and cached responses (including decoded brotli `.wasm` entries stored in Cache Storage `ferroui-modules`).
+
+On static hosts that cannot send custom HTTP headers (such as GitHub Pages), FerroUI's loader (`ferroui-loader.js` / `ferroui-threads.js`) registers `./ferroui-sw.js?coi=1` and obeys three strict invariants:
+
+1. **Exact `?coi=1` activation wait:** The loader never relies on plain `navigator.serviceWorker.ready` (which resolves immediately if an older non-COI `./ferroui-sw.js` worker is already active for the scope). It waits explicitly until the registered worker whose `scriptURL` matches `./ferroui-sw.js?coi=1` reaches `state === "activated"` before triggering the one-time reload.
+2. **No COI downgrade:** When the platform initializes `registerServiceWorker("./ferroui-sw.js")`, it checks whether a `?coi=1` worker is already registered or whether the page carries `<meta name="ferroui-modules">` (`--both` dual-module site) and preserves `?coi=1` so subsequent visits never lose isolation.
+3. **Zero DevTools warnings & zero wasted GPU devices:** Capability probing constructs `new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true })` without accessing `.buffer` (avoiding Chrome DevTools `SharedArrayBuffer` issues prior to isolation), and defers main-thread early WebGPU acquisition until module selection confirms main-thread rendering (discarding it on worker-rendered threaded paths unless `?RenderThread=false`).
+
+### 3. ProGPU WebGPU inside the browser `RenderWorker`
+
+When `BrowserRenderer::ProGpu` runs in a threaded browser build:
+
+- The C++ ProGPU engine writes flat, 8-byte-aligned `PGPU` v1 binary command packets inside `RenderWorker` and hands them directly to `RenderWorker`'s own `ProGpuWebGpuBridge` (`navigator.gpu` inside the worker), submitting WebGPU command buffers directly to the transferred `OffscreenCanvas` without touching the main thread.
+- Because each Web Worker has its own independent JS handle table behind a synthetic `WGPUDevice` pointer — and `progpu_native_browser_bridge_reset()` restarts dynamic handle IDs on device loss — ProGPU isolates `device_pipeline_store` per thread (`thread_local`) and per bridge reset generation (`(WGPUDevice, generation)`), and skips stale handle releases in `~device_pipeline_store()` when a store's generation has been superseded.
+
+## Diagnostics, switches, and CI regression gates
+
+| Control / Switch | Effect |
+| --- | --- |
+| `FERROUI_RENDER_THREAD=0` | Forces desktop compositor rendering onto the UI thread for debugging |
+| `X11PlatformOptions::should_render_on_ui_thread` | Runs X11 / Linux Framebuffer rendering on the UI thread |
+| `?Threads=false` / `?Threads=true` | Forces plain or threaded module on `--both` browser sites |
+| `?RenderThread=false` | Keeps a threaded browser build rendering on the main thread |
+| `globalThis.ferrouiModule` | Inspects chosen browser module, isolation reason, and brotli cache status in DevTools |
+| `FERROUI_PROGPU_PERF=<N>` | Logs per-window ProGPU frame, upload, and submission averages every `N` frames |
+
+Every pull request in FerroUI runs a fast automated multithreading documentation and invariant gate alongside Node behavioral unit tests for the browser COI loader and service worker, plus cross-platform compositor `render_thread_tests`, per-backend `decode_async` worker tests, and ProGPU's `progpu_native_browser_pipeline_store_tests` suite.
+
+## Further reading
+
+- [Threads and the dispatcher]({{BASE}}/concepts/threading/) — UI-thread rules, priorities, futures, and timers.
+- [Platforms and rendering architecture]({{BASE}}/overview/platform-and-backend-architecture/) — full crate layering, platform backends, and rendering backends.
+- [Rendering and the compositor]({{BASE}}/concepts/compositor/) — retained visuals, composition animations, and simulations.
+- [Run FerroUI in the browser]({{BASE}}/platforms/browser/) — building `--threads`, `--both`, and `--brotli` browser sites.
+- Design records in the FerroUI repository: [render thread](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/render-thread.md), [browser render worker](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/browser-render-worker.md), [ProGPU backend](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/progpu-backend.md), and [Android platform](https://github.com/wieslawsoltes/FerroUI/blob/{{COMMIT}}/docs/porting/android-platform.md).
