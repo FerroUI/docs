@@ -303,6 +303,18 @@ const memoryTopics: TopicGroup = {
 export function topicsFor(version: string): TopicGroup[] {
   if (version !== 'next') return sharedTopics;
   return sharedTopics.flatMap((group) => (group.id === 'concepts' ? [group, memoryTopics] : [group])).map((group) => {
+    if (group.id === 'how-it-works') {
+      const idx = group.items.findIndex(([, slug]) => slug === 'overview/architecture');
+      const items = [...group.items];
+      items.splice(idx >= 0 ? idx + 1 : items.length, 0, ['Platforms & rendering architecture', 'overview/platform-and-backend-architecture']);
+      return { ...group, items };
+    }
+    if (group.id === 'concepts') {
+      const idx = group.items.findIndex(([, slug]) => slug === 'concepts/threading');
+      const items = [...group.items];
+      items.splice(idx >= 0 ? idx + 1 : items.length, 0, ['Multithreading across platforms', 'concepts/multithreading-platforms']);
+      return { ...group, items };
+    }
     if (group.id === 'data') {
       const idx = group.items.findIndex(([, slug]) => slug === 'guides/async');
       const items = [...group.items];

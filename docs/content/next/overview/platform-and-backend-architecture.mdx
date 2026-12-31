@@ -1,0 +1,151 @@
+---
+title: "Platforms and rendering architecture"
+description: "How FerroUI is architected across standalone Layer 0-3 crates, every operating-system platform backend, all six rendering backends, text engines, and language bindings."
+---
+
+FerroUI separates **platform windowing**, **retained composition**, **2D/3D rendering**, and the **full UI framework** into explicit architectural layers connected by narrow traits. Applications can adopt the full UI stack (`ferroui-base`, `ferroui-controls`, themes, declarative Rust or compiled XAML, or `.NET` / C ABI bindings), or embed only the decoupled standalone crates (`ferroui-window`, `ferroui-render`, `ferroui-compositor`, `ferroui-host-capi`) with zero UI-framework dependencies.
+
+## Decoupled layers and standalone crate boundary
+
+<figure class="diagram not-content">
+<svg viewBox="0 0 760 446" role="img" aria-labelledby="stack-title stack-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="stack-title">FerroUI full stack and standalone Layer 0-3 architecture</title>
+<desc id="stack-desc">Upper UI layers sit above a strict isolation boundary over Layer 3 facades, Layer 2 compositor and rendering/windowing backends, Layer 1 graphics and contract crates, and Layer 0 geometry and platform core.</desc>
+<rect class="accent" x="10" y="10" width="740" height="44" rx="8"/>
+<text class="label" x="24" y="30">Applications &amp; language hosts</text>
+<text class="small" x="24" y="45">Declarative Rust (ferroui-view), compiled XAML (ferroui-markup-xaml), C ABI &amp; bindings (FerroUI.DotNet, C++, Go, Swift, Python, Zig, Dart, Blood)</text>
+<rect class="box" x="10" y="62" width="740" height="44" rx="8"/>
+<text class="label" x="24" y="82">UI framework layer (Layer 4+)</text>
+<text class="small" x="24" y="97">ferroui-base, ferroui-controls, themes, dialogs, printing, ferroui-platform-integration, ferroui-desktop</text>
+<line class="arrow" x1="10" y1="118" x2="750" y2="118" stroke-dasharray="6 4"/>
+<text class="small" x="24" y="132">Standalone isolation boundary — Layer 0-3 crates never depend on ferroui-base, ferroui-controls, themes, or dialogs</text>
+<rect class="accent" x="10" y="142" width="740" height="46" rx="8"/>
+<text class="label" x="24" y="162">Layer 3 — Standalone ergonomic facades &amp; Host C ABI</text>
+<text class="small" x="24" y="178">ferroui-window (event loop &amp; windows), ferroui-render (2D canvas &amp; offscreen PNG), ferroui-host-capi ('FHS1'/'FHE1' binary rings)</text>
+<rect class="box" x="10" y="196" width="740" height="46" rx="8"/>
+<text class="label" x="24" y="216">Layer 2 — Retained compositor</text>
+<text class="small" x="24" y="232">ferroui-compositor: client/server visual tree, PixelRegion dirty bands, opaque occlusion, animations, hit-testing, batch transport</text>
+<rect class="box" x="10" y="250" width="366" height="62" rx="8"/>
+<text class="label" x="24" y="270">Layer 2 — Rendering &amp; text backends</text>
+<text class="small" x="24" y="286">ferroui-skia (Graphite/Ganesh/Dawn/SVG), ferroui-progpu,</text>
+<text class="small" x="24" y="302">ferroui-progpu-rust, ferroui-vello, ferroui-quartz, ferroui-direct2d, ferroui-harfbuzz</text>
+<rect class="box" x="384" y="250" width="366" height="62" rx="8"/>
+<text class="label" x="398" y="270">Layer 2 — OS platform backends</text>
+<text class="small" x="398" y="286">ferroui-native (macOS), ferroui-win32, ferroui-x11, ferroui-wayland,</text>
+<text class="small" x="398" y="302">ferroui-linuxframebuffer, ferroui-ios, ferroui-android, ferroui-browser, ferroui-headless</text>
+<rect class="box" x="10" y="320" width="740" height="54" rx="8"/>
+<text class="label" x="24" y="340">Layer 1 — Contracts &amp; GPU device abstractions</text>
+<text class="small" x="24" y="356">ferroui-graphics-contracts, ferroui-rendering-contracts, ferroui-windowing-contracts, ferroui-accessibility-contracts,</text>
+<text class="small" x="24" y="368">ferroui-metal, ferroui-opengl, ferroui-vulkan, ferroui-dawn, ferroui-media, ferroui-render3d</text>
+<rect class="box" x="10" y="382" width="740" height="54" rx="8"/>
+<text class="label" x="24" y="402">Layer 0 — Zero-UI foundations</text>
+<text class="small" x="24" y="418">ferroui-geometry (zero required deps), ferroui-platform-core (raw-window-handle 0.6, Dispatcher, RenderLoop, Logger),</text>
+<text class="small" x="24" y="430">ferroui-system (ferro_thread_local!, async tasks, observables)</text>
+</svg>
+<figcaption>FerroUI's layered crate architecture. Every Layer 0-3 crate is verified by CI isolation checks to remain independent of UI controls and themes.</figcaption>
+</figure>
+
+### Standalone Layer 0-3 crates
+
+The lower four layers can be embedded directly into custom engines, game tools, CAD viewports, or non-Rust host frameworks without pulling in controls, XAML, or themes:
+
+- **Layer 0 (`ferroui-geometry`, `ferroui-platform-core`):** Pure geometric primitives (`Point`, `Size`, `Rect`, `Matrix`, `PixelSize`) with zero required dependencies, plus unified `raw-window-handle` 0.6 platform handles, `Dispatcher`, `RenderLoop`, `IRenderTimer`, and performance counters.
+- **Layer 1 (Contracts & GPU APIs):** Pure trait crates for graphics devices (`ferroui-graphics-contracts`), 2D/text rendering (`ferroui-rendering-contracts`), windowing & input (`ferroui-windowing-contracts`), and accessibility (`ferroui-accessibility-contracts`), alongside GPU API crates (`ferroui-metal`, `ferroui-opengl`, `ferroui-vulkan`, `ferroui-dawn`, `ferroui-render3d`).
+- **Layer 2 (Independent backends & compositor):** Every platform backend and every rendering backend implements only Layer 0-1 contracts; OS windowing backends never depend on rendering backends, `ferroui-wayland` never depends on `ferroui-x11`, and `ferroui-compositor` has zero dependencies on either windowing or rendering implementations.
+- **Layer 3 (`ferroui-window`, `ferroui-render`, `ferroui-host-capi`):** Ergonomic standalone windowing and 2D rendering facades, plus a zero-UI host C ABI exposing retained visual-tree composition (`'FHS1'` binary command ring) and packed input/window events (`'FHE1'` binary event ring) in a single FFI call per frame.
+- **Layer 4+ (`ferroui-platform-integration`, `ferroui-desktop`, `ferroui-base`, `ferroui-controls`):** Wires platform and rendering crates into `AppBuilder`, `FerroLocator`, `MediaContext`, printing, native dialogs, themes, declarative Rust, compiled XAML, and language bindings.
+
+## Platform backends architecture
+
+Each operating system backend implements `IWindowingPlatform`, `ITopLevelImpl` / `IWindowImpl`, raw input translation, IME / text input, clipboard, drag-and-drop, native menus (`INativeMenuModel`), accessibility bridges (`IAccessibilityNode`), display/DPI metrics, an `IRenderTimer`, and graphics surface creation (`IPlatformGraphics`).
+
+| Platform | Crate(s) | Native Windowing & Loop | Graphics Surfaces | Accessibility & Menus |
+| --- | --- | --- | --- | --- |
+| **[macOS]({{BASE}}/platforms/macos/)** | `ferroui-native` | AppKit (`NSApplication`, `NSWindow`, `NSView`, `NSTextInputClient`) | Metal (`CAMetalLayer`, `IOSurface`), OpenGL (CGL), Software framebuffer | VoiceOver (`NSAccessibility`), macOS menu bar (`NSMenu`) |
+| **[Windows (Win32)]({{BASE}}/platforms/windows/)** | `ferroui-win32` | Win32 `HWND`, PerMonitorV2 DPI, OLE clipboard & drag-and-drop, TSF IME | ANGLE (EGL/D3D11), Direct3D 11 (Direct2D), Direct3D 12 (ProGPU/Vello), WGL, Vulkan, Software; composed via Windows.UI.Composition (Mica/Acrylic), DirectComposition, or redirection surface | Windows UI Automation (UIA), native tray & window chrome |
+| **[Windows (WinUI 3 host)]({{BASE}}/platforms/windows/)** | `ferroui-winui` | Embedded inside WinUI 3 XAML Islands / `SwapChainPanel` | DXGI / Dawn swapchain attachment (`WinUIDawnSurface`) | UIA bridge over `IAccessibilityNode` |
+| **[Linux X11]({{BASE}}/platforms/linux/)** | `ferroui-x11`, `ferroui-freedesktop`, `ferroui-linux-common` | Xlib / XCB, XInput2, XIM / IBus, EWMH, XDND | GLX, EGL, Vulkan, Software (MIT-SHM / XImage) | AT-SPI2 over D-Bus, DBusMenu, XDG Desktop Portals |
+| **[Linux Wayland]({{BASE}}/platforms/linux/)** | `ferroui-wayland`, `ferroui-freedesktop`, `ferroui-linux-common` | Dedicated `WaylandWorker`, `xdg-shell`, `wp-fractional-scale-v1`, `text-input-v3` | EGL (`wl_egl_window`), Linux dmabuf swapchain, `wl_shm` shared memory | AT-SPI2 over D-Bus, DBusMenu, XDG Desktop Portals (zero X11 dependency) |
+| **[Linux Framebuffer]({{BASE}}/platforms/linux/)** | `ferroui-linuxframebuffer`, `ferroui-linux-common` | DRM/KMS + `libinput` / `evdev` kiosk & embedded display | EGL on GBM (KMS), Software (`/dev/fb0`) | Direct input & optional headless diagnostics |
+| **[iOS]({{BASE}}/platforms/ios/)** | `ferroui-ios` | UIKit (`UIApplication`, `UIWindow`, `UIView`, `UITextInput`) | Metal (`CAMetalLayer`), OpenGL ES (`EAGL`) | UIAccessibility |
+| **[Android]({{BASE}}/platforms/android/)** | `ferroui-android` | Android Activity / `SurfaceView` / JNI bridge, `Choreographer` | EGL (OpenGL ES), Vulkan, Software (`ANativeWindow`) | Android AccessibilityNodeProvider |
+| **[Browser / WebAssembly]({{BASE}}/platforms/browser/)** | `ferroui-browser`, `ferroui-browser-brotli` | `wasm32-unknown-emscripten` + TypeScript host (`ferroui.ts`, `EditContext`, `ResizeObserver`) | WebGL 2, WebGPU (`PGPU` binary JS-WebGPU bridge), 2D Canvas; `OffscreenCanvas` in `--threads` mode | Synchronized semantic DOM / ARIA accessibility tree |
+| **[Headless & VNC]({{BASE}}/platforms/headless/)** | `ferroui-headless`, `ferroui-headless-vnc` | Deterministic virtual windowing & RFB/VNC framebuffer server | Software / Skia / Vello CPU / ProGPU offscreen targets | Automated testing, golden screenshots, Appium/CDP |
+
+## Rendering and text backends architecture
+
+Every rendering backend implements `IPlatformRenderInterface`, `IDrawingContextImpl`, `IRenderTarget`, and off-UI-thread `BitmapDecoder` (`set_backend_bitmap_decoder`). Controls record vector, text, image, clip, transform, and effect commands once on the UI thread into `CompositionRenderData`; the server compositor replays only dirty regions (`PixelRegion`) into whichever backend is linked.
+
+<figure class="diagram not-content">
+<svg viewBox="0 0 760 228" role="img" aria-labelledby="render-pipe-title render-pipe-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="render-pipe-title">Compositor to rendering backends and GPU APIs</title>
+<desc id="render-pipe-desc">Controls record DrawingContext commands into ferroui-compositor, which dispatches dirty regions through IPlatformRenderInterface to Skia, ProGPU C++ and Rust, Vello, Quartz, or Direct2D, targeting Metal, Vulkan, Direct3D 11/12, OpenGL/WebGL2, WebGPU, or CPU.</desc>
+<defs><marker id="rp-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+<rect class="accent" x="10" y="70" width="150" height="86" rx="8"/>
+<text class="label" x="22" y="96">Compositor</text>
+<text class="small" x="22" y="114">Dirty PixelRegion</text>
+<text class="small" x="22" y="130">Opaque occlusion</text>
+<text class="small" x="22" y="146">IDrawingContextImpl</text>
+
+<rect class="box" x="196" y="10" width="236" height="34" rx="6"/>
+<text class="label" x="208" y="31">Skia</text>
+<text class="small" x="250" y="31">Graphite / Ganesh / Dawn / SVG</text>
+<rect class="box" x="196" y="52" width="236" height="34" rx="6"/>
+<text class="label" x="208" y="73">ProGPU (C++ &amp; Rust)</text>
+<text class="small" x="348" y="73">WGSL</text>
+<rect class="box" x="196" y="94" width="236" height="34" rx="6"/>
+<text class="label" x="208" y="115">Vello</text>
+<text class="small" x="250" y="115">CPU / Hybrid / GPU Compute</text>
+<rect class="box" x="196" y="136" width="236" height="34" rx="6"/>
+<text class="label" x="208" y="157">Quartz</text>
+<text class="small" x="266" y="157">Core Graphics &amp; Metal</text>
+<rect class="box" x="196" y="178" width="236" height="34" rx="6"/>
+<text class="label" x="208" y="199">Direct2D</text>
+<text class="small" x="276" y="199">D2D on Direct3D 11</text>
+
+<rect class="lane" x="468" y="10" width="282" height="202" rx="8"/>
+<text class="label" x="484" y="34">Hardware &amp; OS Graphics APIs</text>
+<text class="small" x="484" y="58">Metal (macOS, iOS)</text>
+<text class="small" x="484" y="80">Direct3D 12 &amp; Direct3D 11 (Windows)</text>
+<text class="small" x="484" y="102">Vulkan &amp; EGL / GLX (Linux, Android, Win)</text>
+<text class="small" x="484" y="124">WebGPU (wgpu 30, Dawn, Browser PGPU)</text>
+<text class="small" x="484" y="146">WebGL 2 &amp; 2D Canvas (Browser)</text>
+<text class="small" x="484" y="168">Core Text, DirectWrite, HarfBuzz, ProGPU Text</text>
+<text class="small" x="484" y="190">Zero-copy external GPU textures &amp; media</text>
+
+<line class="arrow" x1="160" y1="113" x2="194" y2="27" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="160" y1="113" x2="194" y2="69" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="160" y1="113" x2="194" y2="111" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="160" y1="113" x2="194" y2="153" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="160" y1="113" x2="194" y2="195" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="432" y1="27" x2="466" y2="27" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="432" y1="69" x2="466" y2="69" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="432" y1="111" x2="466" y2="111" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="432" y1="153" x2="466" y2="153" marker-end="url(#rp-arrow)"/>
+<line class="arrow" x1="432" y1="195" x2="466" y2="195" marker-end="url(#rp-arrow)"/>
+</svg>
+<figcaption>All rendering backends implement the same compositor contracts so controls, themes, effects, and custom visuals run identically across GPU APIs.</figcaption>
+</figure>
+
+| Renderer | Crate(s) | GPU / Raster Pipeline | Text Stack | Key Architectural Highlights |
+| --- | --- | --- | --- | --- |
+| **[Skia]({{BASE}}/rendering/skia/)** | `ferroui-skia`, `ferroui-skia-core`, `-ganesh`, `-graphite`, `-dawn`, `ferroui-skia-svg` | Graphite (Metal, Vulkan), Ganesh (OpenGL, ANGLE, WebGL2, Vulkan), Software | HarfBuzz (`ferroui-harfbuzz`) | Default reference backend across every platform; Graphite `PipelinedLayer` parallel band rasterization; deterministic vector `.svg`/`.svgz` export |
+| **[ProGPU (C++)]({{BASE}}/rendering/progpu/)** | `ferroui-progpu`, `progpu-native-sys` | Native C++ WebGPU/WGSL engine over `wgpu` 30 / Dawn (Metal, D3D12, Vulkan) and `PGPU` v1 binary JS-WebGPU bridge in browser | Integrated ProGPU text stack + persistent GPU glyph atlas (or HarfBuzz) | Retained GPU scenes, `ProGpuPipelinedLayer` parallel band rasterization, lazy shader compilation, `PGPR` & Metal PSO pipeline caches, worker prewarm |
+| **[ProGPU (Rust)]({{BASE}}/rendering/progpu/)** | `ferroui-progpu-rust` | Pure-Rust WebGPU/WGSL engine (zero C++ engine dependency) | ProGPU text / HarfBuzz | Full startup & pipeline cache parity (`PGPR`, Metal PSO archives), `ProGpuPipelinedLayer`, off-UI-thread async bitmap decoding |
+| **[Vello]({{BASE}}/rendering/vello/)** | `ferroui-vello` | `vello_cpu` (CPU), `vello_gpu` Hybrid (wgpu / WebGL2), GPU Compute (`vello` on wgpu) | HarfBuzz (`ferroui-harfbuzz`) | Zero Skia dependency; compact browser modules; non-blocking GPU waits and cooperative Metal live resize |
+| **[Quartz]({{BASE}}/rendering/quartz/)** | `ferroui-quartz` | Apple Core Graphics and direct Metal GPU pipeline | Core Text | Native Apple rendering, text shaping, and ImageIO codecs on macOS 13+ and iOS 16+; optional WGSL-to-MSL runtime shaders |
+| **[Direct2D]({{BASE}}/rendering/direct2d/)** | `ferroui-direct2d` | Direct2D on hardware Direct3D 11 + DXGI / DirectComposition | DirectWrite | Native Windows rendering, text shaping, and WIC codecs on Windows 10 1709+; zero Skia or HarfBuzz |
+
+### Shared architectural invariants across all backends
+
+- **Retained dirty-region redraw:** `ferroui-compositor` computes Y-X banded dirty regions (`PixelRegion`), skips fully occluded opaque subtrees (`opaque_occlusion`), and reuses cached subtree layers (`SubtreeSurfaceCache`) or GPU scrolled-pixel blits so unchanged regions pay zero rasterization cost.
+- **Cooperative live window resize:** On macOS (Metal) and Windows (Direct2D), synchronous commit-and-render passes gate stale-size frames cooperatively across Skia, ProGPU, Quartz Metal, Vello Metal, IOSurface, and Direct2D to prevent rubber-banding or blank flashes.
+- **Bounded GPU & CPU memory:** Each backend enforces LRU GPU texture budgets, deterministic texture disposal, `MemoryTrimLevel` eviction hooks, and idle buffer shrinking (`ReleaseAtRest`). See [GPU memory and text caches]({{BASE}}/memory/gpu-and-text/).
+- **External GPU interop:** Video, camera, and custom 3D frames are imported as shared GPU textures (Metal `IOSurface`/`CVMetalTexture`, DXGI/D3D11 shared handles, Linux dmabuf/Vulkan, Android `AHardwareBuffer`, WebGL/WebGPU external textures) without CPU readback.
+
+## Continue
+
+- [Multithreading across platforms]({{BASE}}/concepts/multithreading-platforms/): how UI threads, compositor locks, strict confinement, parallel band workers, async bitmap decoders, and browser render workers work on every platform and backend.
+- [Architecture]({{BASE}}/overview/architecture/): high-level frame pipeline from property change to pixels.
+- [Inside the framework]({{BASE}}/overview/internals/): property store, styling, layout, and binary-size architecture.
+- [Choose a renderer]({{BASE}}/rendering/overview/): Cargo feature selection and graphics API defaults.

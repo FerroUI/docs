@@ -34,7 +34,7 @@ FerroUI is a stack of layers with narrow contracts between them. An application 
 <text class="small" x="24" y="317">Composition visuals on the UI thread, the server compositor on the render thread, effects, animations</text>
 <rect class="box" x="10" y="334" width="366" height="46" rx="8"/>
 <text class="label" x="24" y="355">Rendering backends</text>
-<text class="small" x="24" y="371">Skia, Vello, Quartz, Direct2D; HarfBuzz text shaping</text>
+<text class="small" x="24" y="371">Skia, ProGPU (C++/Rust), Vello, Quartz, Direct2D; HarfBuzz</text>
 <rect class="box" x="384" y="334" width="366" height="46" rx="8"/>
 <text class="label" x="398" y="355">Platform backends</text>
 <text class="small" x="398" y="371">macOS, Windows, X11, Wayland, framebuffer, iOS, Android, browser</text>
@@ -116,8 +116,9 @@ On the desktop the server compositor runs on a render thread, so the UI thread i
 | Themes | `ferroui-themes-winui`, `ferroui-themes-fluent`, `ferroui-themes-material`, `ferroui-themes-macos`, `ferroui-themes-simple`, `ferroui-fonts-inter` |
 | Controls | `ferroui-controls`, `ferroui-dialogs`, `ferroui-controls-treedatagrid`, `ferroui-controls-charts`, `ferroui-controls-livecharts`, `ferroui-controls-color-picker`, `ferroui-controls-repeater`, `ferroui-controls-inking`, `ferroui-edit`, `ferroui-media3d`, the media control crates, and the WinUI control crates (`ferroui-controls-flip-view`, `-items-view`, `-teaching-tip`, `-password-box`, `-split-menu`, `-icons`) |
 | Base library | `ferroui-base`, `ferroui-system` |
-| Rendering and text | `ferroui-skia`, `ferroui-vello`, `ferroui-quartz`, `ferroui-direct2d`, `ferroui-harfbuzz`, `ferroui-render3d`, and the graphics contracts `ferroui-metal`, `ferroui-opengl`, `ferroui-vulkan` |
-| Platforms | `ferroui-native` (macOS), `ferroui-win32`, `ferroui-winui`, `ferroui-x11`, `ferroui-wayland`, `ferroui-linuxframebuffer`, `ferroui-freedesktop`, `ferroui-ios`, `ferroui-android`, `ferroui-browser`, `ferroui-headless`, `ferroui-headless-vnc` |
+| Standalone Layer 0-3 &amp; compositor | `ferroui-geometry`, `ferroui-platform-core`, `ferroui-*-contracts`, `ferroui-compositor`, `ferroui-window`, `ferroui-render`, `ferroui-host-capi` |
+| Rendering and text | `ferroui-skia` (`-core`, `-ganesh`, `-graphite`, `-dawn`, `-svg`), `ferroui-progpu`, `ferroui-progpu-rust`, `ferroui-vello`, `ferroui-quartz`, `ferroui-direct2d`, `ferroui-harfbuzz`, `ferroui-render3d`, and the graphics contracts `ferroui-metal`, `ferroui-opengl`, `ferroui-vulkan`, `ferroui-dawn` |
+| Platforms | `ferroui-native` (macOS), `ferroui-win32`, `ferroui-winui`, `ferroui-x11`, `ferroui-wayland`, `ferroui-linuxframebuffer`, `ferroui-freedesktop`, `ferroui-ios`, `ferroui-android`, `ferroui-browser`, `ferroui-headless`, `ferroui-headless-vnc`, `ferroui-platform-integration` |
 | Libraries beside the stack | Reactive and MVVM (`ferroui-reactive`, `ferroui-dynamic-data`, `ferroui-reactiveui`, `ferroui-reactiveui-controls`, `ferroui-splat`, `ferroui-dependency-injection`), behaviors (`ferroui-xaml-behaviors` and its parts), localization (`ferroui-protranslate` and its parts), text (`ferroui-pretext`, `ferroui-fonts-web`), tools (`ferroui-diagnostics`, `ferroui-devtools`, `ferroui-mcp`, `ferroui-hot-reload`, the designer crates) |
 
 The reactive, dependency injection, and localization core crates do not depend on the user interface, so view models and services built on them are tested without a window. The [crate index]({{BASE}}/reference/crates/) lists every package by purpose, and the [API reference]({{BASE}}/api/) documents each one.
@@ -130,6 +131,8 @@ See [choose a renderer]({{BASE}}/rendering/overview/) and the [platform pages]({
 
 ## Continue
 
+- [Platforms and rendering architecture]({{BASE}}/overview/platform-and-backend-architecture/): standalone Layer 0-3 crate isolation, every platform backend, and all six rendering backends.
+- [Multithreading across platforms]({{BASE}}/concepts/multithreading-platforms/): compositor threading models, render threads, parallel band workers, async bitmap decoding, and browser Web Worker rendering.
 - [Inside the framework]({{BASE}}/overview/internals/): the property system, events, layout, styling, the compositor, backends, text, threading, and size design.
 - [Programming patterns]({{BASE}}/overview/patterns/).
 - [Application model]({{BASE}}/concepts/application-model/).
