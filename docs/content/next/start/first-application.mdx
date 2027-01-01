@@ -7,7 +7,17 @@ sidebar:
 
 Start from the repository's smallest complete applications. They give you a working platform entry point, theme, and font setup before you add your own features. The primary way to write a FerroUI interface is declarative Rust with `ferroui-view`; XAML compiled to Rust is the second, equal option, shown at the end of this page.
 
-## Run a complete example
+## Start with `ferroui init` or a sample
+
+The quickest way to create a standalone application is with the [`ferroui` CLI]({{BASE}}/tools/cli/):
+
+```sh
+ferroui doctor
+ferroui init my-app --template rsx --theme fluent --yes
+cd my-app && cargo run
+```
+
+Inside a FerroUI repository checkout, you can also run the repository's smallest complete sample directly:
 
 ```sh
 cargo run -p hello-world-hooks

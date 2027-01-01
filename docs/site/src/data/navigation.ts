@@ -365,6 +365,7 @@ export function topicsFor(version: string): TopicGroup[] {
     }
     if (group.id === 'tools') {
       const items = [...group.items];
+      items.unshift(['FerroUI CLI', 'tools/cli']);
       const testIdx = items.findIndex(([, slug]) => slug === 'tools/testing');
       items.splice(
         testIdx >= 0 ? testIdx + 1 : items.length,
@@ -374,7 +375,7 @@ export function topicsFor(version: string): TopicGroup[] {
       );
       return {
         ...group,
-        description: 'Inspect, reload, automate, visually regression-test, and diagnose a running application, and edit XAML visually.',
+        description: 'Onboard with the FerroUI CLI, inspect, reload, automate, visually regression-test, and diagnose applications, and edit XAML visually.',
         items,
       };
     }
