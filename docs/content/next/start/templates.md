@@ -3,11 +3,51 @@ title: "Create a project from a template"
 description: "Start a FerroUI application, control library, or cross-platform repository with the official templates, then add windows, controls, and resources."
 ---
 
-The [FerroUI templates](https://github.com/FerroUI/templates) create a working project in one command. They use [cargo-generate](https://github.com/cargo-generate/cargo-generate) and are the quickest way to start: each project already has its theme, build script, tests, and [build profiles]({{BASE}}/performance/build-profiles/).
+Create a working FerroUI application, control library, or cross-platform repository in one command with [`ferroui init`]({{BASE}}/tools/cli/). `ferroui init` hydrates your saved global defaults from `ferroui setup` (`config.toml`), requires no `cargo-generate` or Python, and configures themes, renderers, build scripts, tests, and [build profiles]({{BASE}}/performance/build-profiles/) automatically.
 
-## Create your first project
+## Create your first project with `ferroui init`
 
-You need Rust 1.89 or later and the [platform requirements]({{BASE}}/start/installation/). Install the generator once:
+Verify your environment and scaffold an application:
+
+```sh
+ferroui doctor
+ferroui init my-app --template rsx --theme fluent --yes
+cd my-app
+cargo run
+```
+
+Available templates (`--template`):
+
+| Template | Alias | Creates |
+| --- | --- | --- |
+| `rsx` | — | A desktop application written with `rsx!`, `#[component]`, signals, and hooks |
+| `builders` | `declarative` | A desktop application written with zero-macro `ferroui-view` builders and signals |
+| `xaml-mvvm` | `app` | A desktop application in compiled XAML with `{x:Bind}` and MVVM |
+| `xaml-codebehind` | `app-codebehind` | A desktop application in compiled XAML with code-behind |
+| `cross-platform` | — | A multi-host workspace (Desktop, Browser, Android, iOS) |
+| `control-lib` | `control-library` | A reusable FerroUI control library crate |
+| `https://...` | — | Custom remote Git template repository (with path-traversal checks) |
+
+Add items or new platform targets to an existing project at any time:
+
+```sh
+ferroui add view SettingsPage
+ferroui add control StatusBadge
+ferroui add window AboutWindow
+ferroui add target browser
+```
+
+For submodule workspaces (`--mode submodule`), keep `Cargo.toml` synchronized with `FerroUI/Cargo.toml` natively in Rust:
+
+```sh
+ferroui init my-app --template cross-platform --mode submodule --yes
+ferroui sync-workspace --check
+```
+
+<details>
+<summary>Alternative: scaffold using cargo-generate and FerroUI/templates directly</summary>
+
+The [FerroUI templates](https://github.com/FerroUI/templates) repository also works directly with [cargo-generate](https://github.com/cargo-generate/cargo-generate). Install the generator once:
 
 ```sh
 cargo install cargo-generate
@@ -20,6 +60,8 @@ cargo generate --git https://github.com/FerroUI/templates app --name my-app
 cd my-app
 cargo run
 ```
+
+</details>
 
 The generator asks for each option it needs. Leave out the template name to choose from a list. The first build downloads a prebuilt Skia and compiles HarfBuzz, so it takes longer than later builds.
 

@@ -11,20 +11,44 @@ FerroUI is a cross-platform UI framework for Rust. An application is an ordinary
 These pages track development on the FerroUI main branch. This build uses framework version `{{PACKAGE_VERSION}}`; publication is independent of that manifest value. Use the 0.6.0 release for production, and keep every FerroUI dependency at exactly the same version.
 :::
 
-## Requirements
+## Quick start with `ferroui` CLI (recommended)
 
-Install Rust with rustup and a native C/C++ toolchain. Desktop requires Rust 1.89 or later; the browser uses the toolchain pinned by the repository's browser setup script.
+The unified [`ferroui` CLI]({{BASE}}/tools/cli/) checks your host toolchain, installs missing prerequisites through a guided wizard (native FerroUI window, local browser UI, or terminal TUI), and scaffolds your first application without needing `cargo-generate` or platform setup scripts.
+
+```sh
+# Install the lightweight ferroui CLI (zero Skia/C++ dependencies)
+cargo install ferroui-cli --locked
+
+# Diagnose your local toolchain, SDKs, and rendering backends
+ferroui doctor
+
+# Run the guided setup wizard (or `ferroui setup --cli` over SSH/containers)
+ferroui setup
+
+# Create and run your first application
+ferroui init my-app --template rsx --yes
+cd my-app && cargo run
+```
+
+Prebuilt binaries are also available via `scripts/cli/install.sh` (macOS/Linux), `scripts/cli/install.ps1` (Windows), and `cargo binstall ferroui-cli`.
+
+<details>
+<summary>Manual prerequisites and platform requirements</summary>
+
+Install Rust with rustup and a native C/C++ toolchain. Desktop requires Rust 1.101 or later on `next` (Rust 1.89 for the published 0.6.0 release); the browser uses the toolchain pinned by `scripts/browser/setup.sh` (`ferroui doctor --target browser` checks exact versions automatically).
 
 | Target | Development requirements |
 |---|---|
 | macOS | Xcode Command Line Tools and macOS 11 or later |
 | Windows | MSVC build tools; libclang for the default ANGLE backend |
-| Linux | fontconfig and FreeType development packages; an X11 or Wayland session |
-| iOS | Xcode, iOS SDK, simulator or device Rust target |
-| Android | Android SDK, NDK, and the aarch64-linux-android Rust target |
-| Browser | Emscripten, the wasm32-unknown-emscripten target, and the exact wasm-bindgen CLI version |
+| Linux | `pkg-config`, `fontconfig`, and FreeType development packages; an X11 or Wayland session |
+| iOS | Full Xcode, iOS SDK, `aarch64-apple-ios` / `aarch64-apple-ios-sim` Rust targets |
+| Android | Android SDK, pinned NDK (`28.2.13676358`), build-tools, and `aarch64-linux-android` Rust target |
+| Browser | Emscripten (`6.0.10`), `wasm32-unknown-emscripten` + `wasm32-unknown-unknown` targets, and pinned `wasm-bindgen-cli` |
 
 The first graphics build downloads a matching Skia binary, or builds it when no matching binary is available. HarfBuzz also needs a C++ compiler. Allow more time for the first build than for subsequent application changes.
+
+</details>
 
 ## Try the current source
 
@@ -84,6 +108,7 @@ To try unpublished APIs, use the exact source checkout above or the Git revision
 
 ## Choose your next step
 
+- [FerroUI CLI reference]({{BASE}}/tools/cli/): `doctor`, `setup`, `init`, `update`, and `mcp`.
 - [Create a project from a template]({{BASE}}/start/templates/), the quickest way to start your own application.
 - [Create your first application]({{BASE}}/start/first-application/) with a component, then the same screen in XAML.
 - [Learn the declarative API]({{BASE}}/declarative/overview/): builders, `rsx!`, and signals.

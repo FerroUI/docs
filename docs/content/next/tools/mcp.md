@@ -42,6 +42,28 @@ cargo run -p control-catalog-desktop --features mcp -- --mcp-http=8765
 
 Use the startup URL `http://127.0.0.1:8765/mcp` and the fresh bearer token printed to stderr in your client's HTTP configuration. The token changes on restart. Port `0` selects a free port. Keep tokens out of committed configuration.
 
+## Diagnose environments and scaffold projects with `ferroui mcp`
+
+In addition to inspecting running UI applications, the [`ferroui` CLI]({{BASE}}/tools/cli/) includes a standalone, zero-GUI stdio JSON-RPC 2.0 MCP server so AI coding assistants can run diagnostics and scaffold valid FerroUI apps deterministically without guessing Cargo feature flags:
+
+```json
+{
+  "mcpServers": {
+    "ferroui-cli": {
+      "command": "ferroui",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Exposed tools (all with strict JSON schemas and `additionalProperties: false`):
+
+- `ferroui_doctor` (`readOnlyHint: true`) — runs parallel environment diagnostics and returns the structured JSON report.
+- `ferroui_setup_plan` (`readOnlyHint: true`) — computes a dry-run remediation plan without mutating system state.
+- `ferroui_config_get` (`readOnlyHint: true`) — inspects saved secret-free global CLI defaults.
+- `ferroui_init` (`readOnlyHint: false`) — scaffolds a new FerroUI project. Blocked by default until `--allow-write` is passed to `ferroui mcp` (or `Permissions { allow_property_writes: true, .. }` when embedding `ferroui_mcp::SetupToolsServiceProvider` via the optional `setup-tools` feature of `ferroui-mcp`).
+
 ## Embed the endpoint in your own application
 
 Make `ferroui-mcp` an optional dependency. After application setup, on the UI thread, retain the returned handle while the lifetime runs:

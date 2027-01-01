@@ -32,7 +32,13 @@ Use the same framework version, theme, and backend as your application. A workin
 
 ## Make a useful report
 
-Provide a minimal project, expected and actual behavior, platform/architecture, renderer, theme, and reproduction steps. Include whether the issue occurs in the ControlCatalog. Remove unrelated services or private data from the reproduction.
+Start by running the environment doctor and copying its sanitized GitHub Markdown report:
+
+```sh
+ferroui doctor --markdown --copy
+```
+
+The command automatically redacts home usernames, secret tokens, and certificate fingerprints. Paste the output into the GitHub bug report form along with a minimal reproduction, expected vs. actual behavior, renderer, theme, and whether the issue occurs in the ControlCatalog. Remove unrelated services or private data from the reproduction.
 
 ## Work through an empty label
 
